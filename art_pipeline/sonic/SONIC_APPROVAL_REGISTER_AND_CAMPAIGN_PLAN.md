@@ -2,10 +2,14 @@
 
 **Baseline Commit:** `1e84fa1626c55a7785143fe2ec4ef5a034b2de38`
 **Previous Production Checkpoint:** `49245827e085014fc81b2285060a500ee83e25c7`
-**Locked Character Benchmark:** `app/src/main/res/drawable/sonic_turnaround_v8_1797652950820.jpg` (NOT subject to redesign approval)
-**Approved Production Vertical Slice:** `sonic_idle` (`app/src/main/res/drawable-nodpi/sonic_idle_atlas_v1.png`, 960×736 RGBA, 6× 320×368 frames)
+**Sole Canonical Character Benchmark (USER APPROVED & LOCKED):** `app/src/main/res/drawable/sonic_turnaround_v8_1797652950820.jpg` (`SHA-256: ff57fd23b1b4aefe4fed95655b4a42eef5399659e0adff5f94ddef21392a8638`, `668,591 B`) — preserved byte-for-byte; NOT subject to redesign, replacement, or regeneration.
+**Temporary Production Reference Vertical Slice:** `sonic_idle` (`app/src/main/res/drawable-nodpi/sonic_idle_atlas_v1.png`, 960×736 RGBA, 6× 320×368 frames, plus 6 extracted frames in `art_pipeline/sonic/idle/`) — verified Phase 2B playback slice; retained alongside all 48 `sonic_anim_*.jpg` strips as temporary production references until individually illustrated replacements matching `v8` are reviewed, integrated, and verified.
 
-> **Approval Governance Rule:** Old `APPROVED_PREVIEW` catalog statuses are **NOT** treated as final artistic approval. No user approval status is changed without explicit user sign-off, and no new final Sonic artwork will be generated until the user reviews the visual gallery sheets.
+> **Canonical Design Lock (`v8`) & Governance Rules:**
+> - **Sole Canonical Design Benchmark:** The user has explicitly approved `sonic_turnaround_v8_1797652950820.jpg`. All future Sonic artwork MUST match its character proportions and anatomy, royal sapphire blue (`#1448A8`) palette, quill length and silhouette, face/eyes/gloves/shoes, and overall pixel-art rendering style.
+> - **Obsolete Design Sheets Removed:** All 11 superseded turnaround/design sheets have been permanently removed from `app/src/main/res/drawable/` (`SUPERSEDED & REMOVED`).
+> - **Temporary Production References Preserved:** All 48 existing `sonic_anim_*.jpg` strips, `drawable-nodpi/sonic_idle_atlas_v1.png`, and `art_pipeline/sonic/idle/sonic_idle_frame_01..06.png` are preserved intact as temporary production references until individually illustrated replacements are reviewed, integrated, and verified.
+> - **Approval Governance:** Old `APPROVED_PREVIEW` catalog statuses are **NOT** treated as final artistic approval. Unreviewed animation strips remain `PENDING USER REVIEW` / `NEEDS CLEANUP` and are NOT marked artistically approved without explicit user sign-off. No new Sonic artwork will be generated until requested.
 
 ---
 
@@ -15,7 +19,7 @@ Generated directly from the actual repository JPEGs/PNGs (zero generated approxi
 
 | Group | Gallery File (`art_pipeline/sonic/galleries/`) | Coverage |
 |---|---|---|
-| 01 | `sonic_gallery_01_design_turnaround.png` | Locked turnaround `v8`, approved `sonic_idle_atlas_v1.png`, list of 11 superseded design/turnaround drafts |
+| 01 | `sonic_gallery_01_design_turnaround.png` | User-approved canonical turnaround `v8`, Phase 2B `sonic_idle_atlas_v1.png` reference slice, list of 11 `SUPERSEDED & REMOVED` design/turnaround sheets |
 | 02A | `sonic_gallery_02a_idle_expressions_1.png` | `sonic_idle`, `sonic_emo_surprise`, `sonic_emo_happy`, `sonic_emo_sad` |
 | 02B | `sonic_gallery_02b_idle_expressions_2.png` | `sonic_emo_angry`, `sonic_emo_curious`, `sonic_emo_low_health`, `sonic_emo_sleep`, `sonic_emo_afraid` [MISSING] |
 | 03 | `sonic_gallery_03_running_movement.png` | `sonic_idle_run`, `sonic_mission_run` + cross-ref to missing traversal entrances/exits |
@@ -33,18 +37,18 @@ Generated directly from the actual repository JPEGs/PNGs (zero generated approxi
 
 ## 2. Complete Sonic Approval Register (All 43 Canonical Clips + 3 Aliases + Turnaround Benchmark)
 
-Allowed review statuses: `APPROVED`, `REVISION REQUESTED`, `REJECTED`, `NEEDS GENERATION`, `NEEDS CLEANUP`, `SUPERSEDED` (plus `PENDING USER REVIEW` for unapproved existing preview strips awaiting first user decision).
+Allowed review statuses: `APPROVED`, `REVISION REQUESTED`, `REJECTED`, `NEEDS GENERATION`, `NEEDS CLEANUP`, `SUPERSEDED`, `SUPERSEDED & REMOVED` (plus `PENDING USER REVIEW` for unapproved existing preview strips awaiting explicit user artistic sign-off).
 
-### 2A. Character Benchmark & Packed Production Slice
+### 2A. Canonical Character Benchmark & Phase 2B Vertical Slice Reference
 | Asset ID | Group | Canonical File | Rev | Catalog Status | Approval Register Status | Notes |
 |---|---|---|---|---|---|---|
-| `sonic_turnaround_v8` | 01 | `sonic_turnaround_v8_1797652950820.jpg` | v8 | Locked Benchmark | **APPROVED (LOCKED)** | Locked seasoned-Sonic anatomy & palette `#1448A8`; 11 other design sheets are `SUPERSEDED` |
-| `sonic_idle` | 02A | `sonic_anim_idle_v3_1797653453716.jpg` → `drawable-nodpi/sonic_idle_atlas_v1.png` | v3 | `PACKED_ATLAS` | **APPROVED** | Phase 2B production vertical slice (6f @ 8fps LOOP); v1 & v2 are `SUPERSEDED` |
+| `sonic_turnaround_v8` | 01 | `app/src/main/res/drawable/sonic_turnaround_v8_1797652950820.jpg` | v8 | Canonical Benchmark | **APPROVED (SOLE CANONICAL BENCHMARK — LOCKED)** | Explicitly approved by user; SHA-256 `ff57fd23b1b4aefe4fed95655b4a42eef5399659e0adff5f94ddef21392a8638`; locks proportions/anatomy, royal sapphire `#1448A8` palette, quill length/silhouette, face/eyes/gloves/shoes, and pixel-art style. All 11 other design sheets are `SUPERSEDED & REMOVED`. |
+| `sonic_idle` | 02A | `sonic_anim_idle_v3_1797653453716.jpg` → `drawable-nodpi/sonic_idle_atlas_v1.png` | v3 | `PACKED_ATLAS` | **PHASE 2B VERIFIED SLICE (TEMPORARY PRODUCTION REFERENCE)** | Technical vertical slice (6f @ 8fps LOOP) preserved intact alongside `art_pipeline/sonic/idle/sonic_idle_frame_01..06.png` until replaced by a reviewed & verified `v8`-proportioned production atlas; v1 & v2 strips remain preserved as temporary references (`SUPERSEDED`). |
 
 ### 2B. All 42 Remaining Canonical Clips (43 Total Including `sonic_idle`)
 | # | Clip ID | Display Name | Group | Latest Source Filename | Rev (Superseded) | Frames / Timing | Catalog Status | Approval Status | Separation & Visual Audit Notes |
 |---:|---|---|---|---|---|---|---|---|---|
-| 1 | `sonic_idle` | Core Idle | 02A | `sonic_anim_idle_v3_1797653453716.jpg` | v3 (v1, v2) | 6f @ 8fps LOOP | `PACKED_ATLAS` | **APPROVED** | Packed in `sonic_idle_atlas_v1.png` |
+| 1 | `sonic_idle` | Core Idle | 02A | `sonic_anim_idle_v3_1797653453716.jpg` | v3 (v1, v2) | 6f @ 8fps LOOP | `PACKED_ATLAS` | **PHASE 2B SLICE (TEMP REF)** | Packed in `sonic_idle_atlas_v1.png`; preserved as temporary production reference until `v8` replacement is verified |
 | 2 | `sonic_idle_run` | Idle Jog | 03 | `sonic_anim_idle_run_v2_1797653637631.jpg` | v2 (v1) | 6f @ 12fps LOOP | `APPROVED_PREVIEW` | PENDING USER REVIEW | Clean separation; matches idle v3 pixel density |
 | 3 | `sonic_mission_run` | Mission Sprint | 03 | `sonic_anim_mission_run_1797653392188.jpg` | v1 | 6f @ 14fps LOOP | `APPROVED_PREVIEW` | **NEEDS CLEANUP** | Overlap between f3 hand/quills & f4 shoe; f5-f6 touch |
 | 4 | `sonic_combat_ready` | Combat Ready | 04A | `sonic_anim_combat_ready_v4_1797653471435.jpg` | v4 (v1-v3) | 6f @ 8fps LOOP | `APPROVED_PREVIEW` | PENDING USER REVIEW | Clean separation; matches idle v3 pixel density |
@@ -88,18 +92,29 @@ Allowed review statuses: `APPROVED`, `REVISION REQUESTED`, `REJECTED`, `NEEDS GE
 | 42 | `sonic_exit_withdraw` | Withdraw | 07 / 10 | *NONE* | — | 6f @ 14fps ONCE | `PENDING_GENERATION` | **NEEDS GENERATION** | Missing artwork |
 | 43 | `sonic_win_standard` | Standard Completion | 07 / 10 | *NONE* | — | 6f @ 12fps ONCE | `PENDING_GENERATION` | **NEEDS GENERATION** | Missing artwork |
 
-### 2C. Aliases (3 Preserved) & Superseded Files (31 Excluded from Galleries)
-- **Aliases:** `sonic_status_stunned -> sonic_react_stunned`, `sonic_status_unconscious -> sonic_react_unconscious`, `sonic_exit_victory -> sonic_emo_victory`.
-- **Superseded Turnaround/Design Sheets (11):** `sonic_design_sheet`, `sonic_approval_turnaround`, `sonic_turnaround_final`, `sonic_turnaround_approved_draft`, `sonic_turnaround_clean_v2`, `v3`, `v4`, `fresh_v5`, `v6`, `v7`, `v9`.
-- **Superseded Animation Strip Drafts (20):** `idle` (v1, v2), `idle_run` (v1), `combat_ready` (v1, v2, v3), `h01_ult` (v1), `light_hit` (v1), `knockback` (v1), `knockback_land` (v1), `guard` (v1), `dodge` (v1), `knockdown` (v1, v2), `unconscious` (v1, v2), `recover_stun` (v1), `curious` (v1, v2), `s_rank` (v1).
+### 2C. Aliases (3 Preserved), Removed Obsolete Design Sheets (11), & Preserved Superseded Animation Drafts (20)
+- **Aliases (3 Preserved):** `sonic_status_stunned -> sonic_react_stunned`, `sonic_status_unconscious -> sonic_react_unconscious`, `sonic_exit_victory -> sonic_emo_victory`.
+- **Obsolete Turnaround/Design Sheets — `SUPERSEDED & REMOVED` (11 files deleted from `app/src/main/res/drawable/`):**
+  1. `sonic_design_sheet_1797650594350.jpg` — `SUPERSEDED & REMOVED`
+  2. `sonic_approval_turnaround_1797651524361.jpg` — `SUPERSEDED & REMOVED`
+  3. `sonic_turnaround_final_1797651544266.jpg` — `SUPERSEDED & REMOVED`
+  4. `sonic_turnaround_approved_draft_1797651563018.jpg` — `SUPERSEDED & REMOVED`
+  5. `sonic_turnaround_clean_v2_1797651577171.jpg` — `SUPERSEDED & REMOVED`
+  6. `sonic_turnaround_v3_1797652699005.jpg` — `SUPERSEDED & REMOVED`
+  7. `sonic_turnaround_v4_1797652715154.jpg` — `SUPERSEDED & REMOVED`
+  8. `sonic_turnaround_fresh_v5_1797652731132.jpg` — `SUPERSEDED & REMOVED`
+  9. `sonic_turnaround_v6_1797652850977.jpg` — `SUPERSEDED & REMOVED`
+  10. `sonic_turnaround_v7_1797652869731.jpg` — `SUPERSEDED & REMOVED`
+  11. `sonic_turnaround_v9_1797652966980.jpg` — `SUPERSEDED & REMOVED`
+- **Superseded Animation Strip Drafts — `SUPERSEDED (PRESERVED AS TEMPORARY REFERENCE)` (20 files retained in `app/src/main/res/drawable/` alongside 28 latest strips = 48 `sonic_anim_*.jpg` total):** `idle` (v1, v2), `idle_run` (v1), `combat_ready` (v1, v2, v3), `h01_ult` (v1), `light_hit` (v1), `knockback` (v1), `knockback_land` (v1), `guard` (v1), `dodge` (v1), `knockdown` (v1, v2), `unconscious` (v1, v2), `recover_stun` (v1), `curious` (v1, v2), `s_rank` (v1). All 48 animation strips, `drawable-nodpi/sonic_idle_atlas_v1.png`, and `art_pipeline/sonic/idle/sonic_idle_frame_01..06.png` remain intact as temporary production references until individually illustrated replacements are reviewed, integrated, and verified.
 
 ---
 
 ## 3. Consolidated Sonic Production Campaign Plan (Parts C & D — Gated on User Approval)
 
 ### Production Standards
-- **Individually Illustrated Standard:** Every frame across all 43 clips is an individually illustrated sprite matching locked `sonic_turnaround_v8` (no skeletal/deforming rigs, no procedural approximations as final artwork, unique animation per Sonic move `h01_m1`, `h01_m2`, `h01_ult`).
-- **Proportion Consistency Decision Needed Before Packing:** Visual inspection revealed two scale clusters across the 28 existing strips (12 compact pixel-art strips matching `sonic_idle` v3 vs. 16 taller/finer strips matching `sonic_turnaround_v8`). Confirm during gallery review whether to normalize all strips to the `sonic_idle_atlas_v1` pixel density or standardize on the taller `v8` scale.
+- **Individually Illustrated Standard:** Every frame across all 43 clips is an individually illustrated sprite matching the explicitly approved `sonic_turnaround_v8_1797652950820.jpg` benchmark (no skeletal/deforming rigs, no procedural approximations as final artwork, unique animation per Sonic move `h01_m1`, `h01_m2`, `h01_ult`).
+- **Locked Visual Proportion & Style Benchmark (`sonic_turnaround_v8`):** Proportion standardization is **RESOLVED AND LOCKED** to `sonic_turnaround_v8_1797652950820.jpg`. All future Sonic animation artwork — whether cleaned/re-authored from temporary reference strips or newly generated — MUST match `v8`'s character proportions and anatomy, royal sapphire blue (`#1448A8`) palette, quill length and silhouette, face/eyes/gloves/shoes, and overall pixel-art rendering style. Existing strips (including the compact `sonic_idle` v3 cluster and taller existing strips) serve solely as temporary production references until replaced by reviewed, integrated, and verified `v8`-consistent production assets.
 - **Zero Baked VFX / Zero Baked Dust:** Strip baked dust specks and `h01_m2` cyan sparkles during cleanup/generation so live Stage 4 Glass VFX and Stage 5 biome dust render cleanly.
 
 ### 60 FPS Preferred / 30 FPS Fallback Playback Architecture (Part D)
