@@ -30,11 +30,22 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Accept Android SDK licenses and install required platform
         run: |
+          set -eu
           yes | sdkmanager --licenses > /dev/null
-          sdkmanager "platform-tools" "platforms;android-37"
+          if ! sdkmanager "platform-tools" "platforms;android-37"; then
+            echo "::error::Failed to install Android SDK platform 'platforms;android-37'."
+            exit 1
+          fi
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          if [ -z "$SDK_DIR" ] || [ ! -d "$SDK_DIR/platforms/android-37" ]; then
+            echo "::error::Android SDK platform 'platforms/android-37' was not found in '$SDK_DIR/platforms/' after installation."
+            exit 1
+          fi
 
       - name: Setup Gradle wrapper caching
         uses: gradle/actions/setup-gradle@v4
