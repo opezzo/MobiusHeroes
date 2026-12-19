@@ -8,8 +8,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,6 +22,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.domain.animation.AnimationClipSpec
+import com.example.domain.animation.AnimationLoopMode
 import com.example.domain.animation.CharacterSpriteManifest
 import com.example.domain.animation.CharacterSpriteRegistry
 import com.example.domain.animation.GlassVfxMotif
@@ -36,6 +40,31 @@ import com.example.ui.vfx.EnvironmentFxSpriteUnderlay
 import com.example.ui.vfx.GlassVfxStageContainer
 import com.example.ui.vfx.resolveGlassPalette
 import kotlinx.coroutines.isActive
+
+/**
+ * Non-snapshot monotonic clock accumulator remembered per sprite instance and clip.
+ * Keeps time progression out of Compose snapshot state so display vsyncs between discrete
+ * sprite frame boundaries do not trigger subtree recompositions.
+ */
+private class SpritePlaybackClockState {
+  var accumulatedNanos: Long = 0L
+}
+
+/**
+ * Returns true when a finite [AnimationClipSpec] ([AnimationLoopMode.ONCE] or [AnimationLoopMode.HOLD])
+ * has reached its terminal frame and no longer needs frame-boundary updates.
+ */
+internal fun isClipAtTerminalFrame(clip: AnimationClipSpec, elapsedMs: Long): Boolean {
+  if (clip.frameCount <= 1 || clip.fps <= 0) return true
+  return when (clip.loopMode) {
+    AnimationLoopMode.LOOP -> false
+    AnimationLoopMode.ONCE -> clip.frameIndexAt(elapsedMs) >= clip.frameCount - 1
+    AnimationLoopMode.HOLD -> {
+      val targetHold = (clip.holdFrameIndex ?: (clip.frameCount - 1)).coerceIn(0, clip.frameCount - 1)
+      clip.frameIndexAt(elapsedMs) >= targetHold
+    }
+  }
+}
 
 /**
  * Reusable Mobius Heroes character sprite renderer connecting:
@@ -96,28 +125,9 @@ fun HeroAnimatedSprite(
   val activeMotif = vfxOverride ?: clipSpec?.vfxMotif ?: GlassVfxMotif.NONE
   val maxShards = clipSpec?.maxGlassShards?.takeIf { it > 0 } ?: 10
   val shouldEmitDust = isRunning || (clipSpec?.dustEventFrames?.isNotEmpty() == true)
+  val needsContinuousVfx = activeMotif != GlassVfxMotif.NONE || shouldEmitDust
 
-  // Monotonic frame-clock keyed ONLY on character + canonical clip so recompositions never restart playback
-  var elapsedMs by remember(character.id, canonicalClipId) { mutableLongStateOf(0L) }
-  LaunchedEffect(character.id, canonicalClipId) {
-    var lastFrameNanos = withInfiniteAnimationFrameNanos { it }
-    var accumulatedNanos = 0L
-    while (isActive) {
-      val nowNanos = withInfiniteAnimationFrameNanos { it }
-      val rawDeltaNanos = (nowNanos - lastFrameNanos).coerceAtLeast(0L)
-      lastFrameNanos = nowNanos
-      accumulatedNanos += rawDeltaNanos.coerceAtMost(250_000_000L)
-      elapsedMs = accumulatedNanos / 1_000_000L
-    }
-  }
-
-  // Exact clip FPS drives frame index for LOOP, ONCE, and HOLD modes
-  val activeFrameIndex = when (clipResolution) {
-    is SpriteClipResolution.Ready -> clipResolution.frameIndexAt(elapsedMs)
-    is SpriteClipResolution.Unavailable -> clipSpec?.frameIndexAt(elapsedMs) ?: 0
-  }
-
-  // Separate cyclical progress for independent Glass VFX and Environmental FX layers
+  // Separate cyclical duration for independent Glass VFX and Environmental FX layers
   val vfxCycleDurationMs = remember(clipSpec) {
     if (clipSpec != null && clipSpec.fps > 0 && clipSpec.frameCount > 0) {
       ((clipSpec.frameCount * 1000L) / clipSpec.fps).coerceAtLeast(160L)
@@ -125,8 +135,63 @@ fun HeroAnimatedSprite(
       760L
     }
   }
-  val vfxProgress = ((elapsedMs % vfxCycleDurationMs).toFloat() / vfxCycleDurationMs.toFloat())
-    .coerceIn(0f, 1f)
+
+  val hasMultiFrameClip = clipSpec != null && clipSpec.frameCount > 1 && clipSpec.fps > 0
+  val shouldRunClock = needsContinuousVfx || hasMultiFrameClip
+
+  // Non-snapshot clock accumulator + discrete frame-index state keyed ONLY on character + canonical clip
+  val clockState = remember(character.id, canonicalClipId) { SpritePlaybackClockState() }
+  var activeFrameIndex by remember(character.id, canonicalClipId) { mutableIntStateOf(0) }
+  var vfxProgress by remember(character.id, canonicalClipId) { mutableFloatStateOf(0f) }
+
+  val latestResolution by rememberUpdatedState(clipResolution)
+  val latestClipSpec by rememberUpdatedState(clipSpec)
+  val latestNeedsContinuousVfx by rememberUpdatedState(needsContinuousVfx)
+  val latestVfxCycleDurationMs by rememberUpdatedState(vfxCycleDurationMs)
+
+  LaunchedEffect(character.id, canonicalClipId, shouldRunClock, needsContinuousVfx) {
+    if (!shouldRunClock) return@LaunchedEffect
+
+    // Sync immediately from existing accumulated time without resetting on pause/resume or VFX toggle
+    val initialElapsedMs = clockState.accumulatedNanos / 1_000_000L
+    val initialFrame = when (val res = latestResolution) {
+      is SpriteClipResolution.Ready -> res.frameIndexAt(initialElapsedMs)
+      is SpriteClipResolution.Unavailable -> latestClipSpec?.frameIndexAt(initialElapsedMs) ?: 0
+    }
+    if (initialFrame != activeFrameIndex) {
+      activeFrameIndex = initialFrame
+    }
+    if (!latestNeedsContinuousVfx && latestClipSpec?.let { isClipAtTerminalFrame(it, initialElapsedMs) } == true) {
+      return@LaunchedEffect
+    }
+
+    var lastFrameNanos = withInfiniteAnimationFrameNanos { it }
+    while (isActive) {
+      val nowNanos = withInfiniteAnimationFrameNanos { it }
+      val rawDeltaNanos = (nowNanos - lastFrameNanos).coerceAtLeast(0L)
+      lastFrameNanos = nowNanos
+      clockState.accumulatedNanos += rawDeltaNanos.coerceAtMost(250_000_000L)
+
+      val elapsedMs = clockState.accumulatedNanos / 1_000_000L
+      val nextFrame = when (val res = latestResolution) {
+        is SpriteClipResolution.Ready -> res.frameIndexAt(elapsedMs)
+        is SpriteClipResolution.Unavailable -> latestClipSpec?.frameIndexAt(elapsedMs) ?: 0
+      }
+      if (nextFrame != activeFrameIndex) {
+        activeFrameIndex = nextFrame
+      }
+
+      if (latestNeedsContinuousVfx) {
+        val cycleMs = latestVfxCycleDurationMs
+        val nextProgress = ((elapsedMs % cycleMs).toFloat() / cycleMs.toFloat()).coerceIn(0f, 1f)
+        if (nextProgress != vfxProgress) {
+          vfxProgress = nextProgress
+        }
+      } else if (latestClipSpec?.let { isClipAtTerminalFrame(it, elapsedMs) } == true) {
+        break
+      }
+    }
+  }
 
   val effectiveElevation = remember(elevationNormalized, clipSpec, activeFrameIndex) {
     val isAerialFrame = clipSpec?.aerialFrames?.contains(activeFrameIndex) == true

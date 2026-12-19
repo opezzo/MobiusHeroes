@@ -13,11 +13,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -26,7 +26,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.IntOffset
 import com.example.domain.model.EnvironmentBackdrop
 import com.example.ui.theme.EnvironmentAtmosphere
 import com.example.ui.theme.MobiusDeepVoid
@@ -35,11 +34,106 @@ import com.example.ui.theme.MobiusLightPalette
 import kotlin.math.roundToInt
 
 /**
+ * Pixel-aligned horizontal translations for the three seamless background parallax tiles.
+ */
+internal data class ParallaxTileOffsets(
+  val tileWidthPx: Float,
+  val tile0X: Float,
+  val tile1X: Float,
+  val tile2X: Float,
+)
+
+/**
+ * Computes pixel-aligned X offsets for the three seamlessly tiled background layers
+ * (normal, horizontally mirrored, normal) from normalized scroll progress [bgScroll] in 0f..1f.
+ */
+internal fun computeParallaxTileOffsets(
+  bgScroll: Float,
+  containerWidthPx: Float,
+): ParallaxTileOffsets {
+  val safeWidth = containerWidthPx.coerceAtLeast(1f)
+  val tileWidthPx = safeWidth * 1.35f
+  val baseOffsetPx = -(bgScroll * tileWidthPx)
+  return ParallaxTileOffsets(
+    tileWidthPx = tileWidthPx,
+    tile0X = baseOffsetPx.roundToInt().toFloat(),
+    tile1X = (baseOffsetPx + tileWidthPx).roundToInt().toFloat(),
+    tile2X = (baseOffsetPx + tileWidthPx * 2f).roundToInt().toFloat(),
+  )
+}
+
+/**
+ * Computes the horizontal checkerboard runway pixel shift from normalized foreground scroll [fgScroll].
+ */
+internal fun computeForegroundRunwayOffsetPx(
+  fgScroll: Float,
+  cellSizePx: Float,
+): Float = fgScroll * cellSizePx * 2f
+
+/**
+ * Mutable draw-phase cache for runway gradients and ring strokes keyed on canvas height and palette,
+ * avoiding per-frame Brush and Stroke allocations inside [ParallaxStageBackdrop]'s foreground Canvas.
+ */
+private class ParallaxRunwayDrawCache {
+  var cachedHeight: Float = -1f
+  var cachedGroundFraction: Float = -1f
+  var cachedAtmosphere: EnvironmentAtmosphere? = null
+  var turfBrush: Brush? = null
+  var pearlWashBrush: Brush? = null
+  var ringShadowStroke: Stroke? = null
+  var ringGoldStroke: Stroke? = null
+
+  fun ensureUpdated(
+    canvasHeight: Float,
+    groundHeightFraction: Float,
+    atmosphere: EnvironmentAtmosphere?,
+  ) {
+    if (
+      cachedHeight == canvasHeight &&
+      cachedGroundFraction == groundHeightFraction &&
+      cachedAtmosphere == atmosphere
+    ) {
+      return
+    }
+    cachedHeight = canvasHeight
+    cachedGroundFraction = groundHeightFraction
+    cachedAtmosphere = atmosphere
+
+    val groundTop = canvasHeight * (1f - groundHeightFraction)
+    val groundH = canvasHeight - groundTop
+    val cell = (groundH * 0.36f).coerceIn(14f, 42f)
+
+    if (atmosphere != null) {
+      turfBrush = Brush.verticalGradient(
+        colors = listOf(atmosphere.runwayTurfLight, atmosphere.runwayTurfDark),
+        startY = groundTop,
+        endY = groundTop + cell * 0.42f,
+      )
+      pearlWashBrush = Brush.verticalGradient(
+        0f to Color.Transparent,
+        0.65f to MobiusLightPalette.PureWhite.copy(alpha = 0.35f),
+        1f to MobiusLightPalette.PureWhite.copy(alpha = 0.75f),
+        startY = groundTop + cell * 0.6f,
+        endY = canvasHeight.coerceAtLeast(groundTop + cell * 0.6f + 1f),
+      )
+    } else {
+      turfBrush = null
+      pearlWashBrush = null
+    }
+
+    val ringRadius = (canvasHeight * 0.025f).coerceIn(6f, 14f)
+    ringShadowStroke = Stroke(width = ringRadius * 0.38f)
+    ringGoldStroke = Stroke(width = ringRadius * 0.34f)
+  }
+}
+
+/**
  * Side-scrolling parallax environment renderer combining generated HD pixel-art
  * backdrops with seamlessly scrolling checker-ground runway tiles and drifting rings.
  *
- * Reused across Team showcase, vertical Idle Banners, and Stage/Battlefield previews
- * so transitions preserve environment continuity.
+ * Background tile translation and foreground runway/ring scrolling are deferred to Compose's
+ * draw phase (`graphicsLayer` and `Canvas`) so continuous scrolling avoids per-frame subtree
+ * recomposition and layout passes.
  */
 @Composable
 fun ParallaxStageBackdrop(
@@ -52,7 +146,8 @@ fun ParallaxStageBackdrop(
   modifier: Modifier = Modifier,
 ) {
   val infiniteTransition = rememberInfiniteTransition(label = "parallax_${environment.id}")
-  val bgScroll by infiniteTransition.animateFloat(
+  // Keep as State<Float> (not delegated) so scroll values are read ONLY in graphicsLayer/Canvas draw phase
+  val bgScrollState = infiniteTransition.animateFloat(
     initialValue = 0f,
     targetValue = 1f,
     animationSpec = infiniteRepeatable(
@@ -61,7 +156,7 @@ fun ParallaxStageBackdrop(
     ),
     label = "bgScroll",
   )
-  val fgScroll by infiniteTransition.animateFloat(
+  val fgScrollState = infiniteTransition.animateFloat(
     initialValue = 0f,
     targetValue = 1f,
     animationSpec = infiniteRepeatable(
@@ -74,17 +169,25 @@ fun ParallaxStageBackdrop(
   val painter = painterResource(id = environment.backdropResId)
   val groundAccent = Color(environment.groundTintHex)
   val envAccent = Color(environment.accentColorHex)
+  val darkVignetteBrush = remember {
+    Brush.verticalGradient(
+      0f to MobiusDeepVoid.copy(alpha = 0.45f),
+      0.3f to Color.Transparent,
+      0.68f to Color.Transparent,
+      1f to MobiusDeepVoid.copy(alpha = 0.72f),
+    )
+  }
+  val runwayDrawCache = remember { ParallaxRunwayDrawCache() }
 
   BoxWithConstraints(
     modifier = modifier
+      .clipToBounds()
       .background(if (useWhiteAtmosphere) MobiusLightPalette.PearlSurface else MobiusDeepVoid),
   ) {
     val containerWidthPx = constraints.maxWidth.toFloat().coerceAtLeast(1f)
     val tileWidthDp = maxWidth * 1.35f
-    val tileWidthPx = containerWidthPx * 1.35f
-    val scrollOffsetPx = -(bgScroll * tileWidthPx)
 
-    // Seamlessly tiled background (tile 1 normal + tile 2 mirrored so edges never pop)
+    // Seamlessly tiled background (tile 1 normal + tile 2 mirrored + tile 3 normal) translated in draw phase
     Image(
       painter = painter,
       contentDescription = "${environment.name} side-scrolling backdrop",
@@ -92,7 +195,9 @@ fun ParallaxStageBackdrop(
       modifier = Modifier
         .fillMaxHeight()
         .requiredWidth(tileWidthDp)
-        .offset { IntOffset(scrollOffsetPx.roundToInt(), 0) },
+        .graphicsLayer {
+          translationX = computeParallaxTileOffsets(bgScrollState.value, containerWidthPx).tile0X
+        },
     )
     Image(
       painter = painter,
@@ -101,8 +206,10 @@ fun ParallaxStageBackdrop(
       modifier = Modifier
         .fillMaxHeight()
         .requiredWidth(tileWidthDp)
-        .offset { IntOffset((scrollOffsetPx + tileWidthPx).roundToInt(), 0) }
-        .graphicsLayer { scaleX = -1f },
+        .graphicsLayer {
+          translationX = computeParallaxTileOffsets(bgScrollState.value, containerWidthPx).tile1X
+          scaleX = -1f
+        },
     )
     Image(
       painter = painter,
@@ -111,7 +218,9 @@ fun ParallaxStageBackdrop(
       modifier = Modifier
         .fillMaxHeight()
         .requiredWidth(tileWidthDp)
-        .offset { IntOffset((scrollOffsetPx + tileWidthPx * 2f).roundToInt(), 0) },
+        .graphicsLayer {
+          translationX = computeParallaxTileOffsets(bgScrollState.value, containerWidthPx).tile2X
+        },
     )
 
     // Living atmospheric blend:
@@ -133,35 +242,34 @@ fun ParallaxStageBackdrop(
       Box(
         modifier = Modifier
           .fillMaxSize()
-          .background(
-            Brush.verticalGradient(
-              0f to MobiusDeepVoid.copy(alpha = 0.45f),
-              0.3f to Color.Transparent,
-              0.68f to Color.Transparent,
-              1f to MobiusDeepVoid.copy(alpha = 0.72f),
-            ),
-          ),
+          .background(darkVignetteBrush),
       )
     }
 
-    // Foreground parallax checker ground + floating collectible rings
+    // Foreground parallax checker ground + floating collectible rings (draw-phase state read)
     Canvas(modifier = Modifier.fillMaxSize()) {
+      val fgScroll = fgScrollState.value
       val groundTop = size.height * (1f - groundHeightFraction)
       val groundH = size.height - groundTop
       val cell = (groundH * 0.36f).coerceIn(14f, 42f)
-      val offsetPx = (fgScroll * cell * 2f)
+      val offsetPx = computeForegroundRunwayOffsetPx(fgScroll = fgScroll, cellSizePx = cell)
+
+      runwayDrawCache.ensureUpdated(
+        canvasHeight = size.height,
+        groundHeightFraction = groundHeightFraction,
+        atmosphere = if (useWhiteAtmosphere) atmosphere else null,
+      )
 
       if (useWhiteAtmosphere && atmosphere != null) {
         // Sunlit layered turf band matching the environment's color identity
-        drawRect(
-          brush = Brush.verticalGradient(
-            colors = listOf(atmosphere.runwayTurfLight, atmosphere.runwayTurfDark),
-            startY = groundTop,
-            endY = groundTop + cell * 0.42f,
-          ),
-          topLeft = Offset(0f, groundTop),
-          size = Size(size.width, cell * 0.42f),
-        )
+        val turfBrush = runwayDrawCache.turfBrush
+        if (turfBrush != null) {
+          drawRect(
+            brush = turfBrush,
+            topLeft = Offset(0f, groundTop),
+            size = Size(size.width, cell * 0.42f),
+          )
+        }
         // Crisp glossy white rim highlight reminiscent of DS Lite polish
         drawRect(
           color = Color.White.copy(alpha = 0.78f),
@@ -194,15 +302,14 @@ fun ParallaxStageBackdrop(
         }
 
         // Subtle pearl wash blending bottom edge of runway right into the white nav dock
-        drawRect(
-          brush = Brush.verticalGradient(
-            0f to Color.Transparent,
-            0.65f to MobiusLightPalette.PureWhite.copy(alpha = 0.35f),
-            1f to MobiusLightPalette.PureWhite.copy(alpha = 0.75f),
-          ),
-          topLeft = Offset(0f, groundTop + cell * 0.6f),
-          size = Size(size.width, (size.height - (groundTop + cell * 0.6f)).coerceAtLeast(1f)),
-        )
+        val pearlBrush = runwayDrawCache.pearlWashBrush
+        if (pearlBrush != null) {
+          drawRect(
+            brush = pearlBrush,
+            topLeft = Offset(0f, groundTop + cell * 0.6f),
+            size = Size(size.width, (size.height - (groundTop + cell * 0.6f)).coerceAtLeast(1f)),
+          )
+        }
       } else {
         // Original Milestone 1 turf strip & checker ground
         drawRect(
@@ -252,6 +359,8 @@ fun ParallaxStageBackdrop(
         val ringRadius = (size.height * 0.025f).coerceIn(6f, 14f)
         val spacing = size.width * 0.38f
         val ringY = groundTop - ringRadius * 3.1f
+        val shadowStroke = runwayDrawCache.ringShadowStroke ?: Stroke(width = ringRadius * 0.38f)
+        val goldStroke = runwayDrawCache.ringGoldStroke ?: Stroke(width = ringRadius * 0.34f)
         for (i in 0..4) {
           val rx = ((i * spacing) - fgScroll * spacing * 2f + spacing * 3f) % (size.width + spacing) - spacing * 0.3f
           if (useWhiteAtmosphere) {
@@ -259,14 +368,14 @@ fun ParallaxStageBackdrop(
               color = Color(0xFFB36B00).copy(alpha = 0.55f),
               radius = ringRadius,
               center = Offset(rx, ringY + 2f),
-              style = Stroke(width = ringRadius * 0.38f),
+              style = shadowStroke,
             )
           }
           drawCircle(
             color = MobiusGoldRing.copy(alpha = 0.95f),
             radius = ringRadius,
             center = Offset(rx, ringY),
-            style = Stroke(width = ringRadius * 0.34f),
+            style = goldStroke,
           )
           drawCircle(
             color = Color.White.copy(alpha = 0.8f),
