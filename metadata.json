@@ -1,0 +1,6 @@
+{
+  "name": "Mobius Heroes",
+  "description": "Foundational architecture for Mobius Heroes, a turn-based HD pixel-art RPG set on Planet Mobius.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

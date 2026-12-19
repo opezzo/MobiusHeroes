@@ -1,0 +1,41 @@
+<resources>
+    <string name="app_name">Mobius Heroes</string>
+    <string name="title_subtitle">Foundational Build · Placeholder Architecture</string>
+    <string name="title_enter_action">ENTER MOBIUS</string>
+    <string name="title_loading_label">Initializing Planet Mobius systems...</string>
+    <string name="title_no_mtx_note">No microtransactions · Gameplay progression only</string>
+
+    <string name="nav_team">Team</string>
+    <string name="nav_heroes">Heroes</string>
+    <string name="nav_idle">Idle</string>
+
+    <string name="hud_rings_desc">Gold Rings currency</string>
+    <string name="hud_shards_desc">Chaos Shards currency</string>
+    <string name="hud_profile_desc">Open Player Profile</string>
+
+    <string name="idle_tab_banners">Idle Banners</string>
+    <string name="idle_tab_friends">Friends</string>
+    <string name="idle_tab_shop">Shop</string>
+
+    <string name="team_showcase_label">SHOWCASE</string>
+    <string name="team_environment_label">ENVIRONMENT</string>
+    <string name="team_combat_deployment">COMBAT DEPLOYMENT (3 SLOTS)</string>
+    <string name="team_battle_preview">STAGE PREVIEW</string>
+    <string name="team_progression_label">MOVES</string>
+    <string name="team_roster_label">Roster</string>
+    <string name="team_roster_cd">Open character roster</string>
+
+    <string name="roster_title">ROSTER</string>
+    <string name="roster_subtitle">Tap any unlocked character to inspect stats &amp; moves</string>
+
+    <string name="progression_title">HERO PROGRESSION</string>
+    <string name="progression_subtitle">Attributes · Move Upgrades · 5 Passives / Move</string>
+
+    <string name="heroes_map_title">PLANET MOBIUS</string>
+    <string name="heroes_orbital_notice">Off-world orbital sectors remain locked until late-game progression</string>
+
+    <string name="profile_title">PLAYER PROFILE</string>
+    <string name="profile_favorite_independent">Independent from Team Showcase &amp; Combat Deployment</string>
+
+    <string name="placeholder_badge">PLACEHOLDER</string>
+</resources>
