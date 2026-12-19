@@ -80,9 +80,11 @@ object SonicAnimationCatalog {
   const val CLIP_S_RANK_VICTORY = "sonic_win_s_rank"
   const val ALIAS_EXIT_VICTORY = "sonic_exit_victory"
 
+  const val ATLAS_IDLE_V1 = "sonic_idle_atlas_v1"
+
   val manifest: CharacterSpriteManifest = CharacterSpriteManifest(
     characterId = CHARACTER_ID,
-    atlasResourceName = null, // Populated once final sliced PNG atlas is packed
+    atlasResourceName = ATLAS_IDLE_V1, // Phase 2B vertical slice: sonic_idle packed only (960x736)
     basePaletteHex = SONIC_FUR_BASE_HEX,
     glassCoreHex = SONIC_GLASS_CORE_HEX,
     glassRimHex = SONIC_GLASS_RIM_HEX,
@@ -102,7 +104,16 @@ object SonicAnimationCatalog {
         frameCount = 6,
         fps = 8,
         loopMode = AnimationLoopMode.LOOP,
-        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+        frames = listOf(
+          FrameRect(x = 0, y = 0, width = 320, height = 368),
+          FrameRect(x = 320, y = 0, width = 320, height = 368),
+          FrameRect(x = 640, y = 0, width = 320, height = 368),
+          FrameRect(x = 0, y = 368, width = 320, height = 368),
+          FrameRect(x = 320, y = 368, width = 320, height = 368),
+          FrameRect(x = 640, y = 368, width = 320, height = 368),
+        ),
+        pivot = SpritePivot(x = 0.5f, y = 1.0f),
+        artStatus = ClipArtStatus.PACKED_ATLAS,
       ),
       AnimationClipSpec(
         clipId = CLIP_IDLE_RUN,

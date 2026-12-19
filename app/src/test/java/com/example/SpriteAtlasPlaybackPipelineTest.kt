@@ -203,7 +203,11 @@ class SpriteAtlasPlaybackPipelineTest {
     )
     assertEquals(
       SpriteClipResolution.Unavailable(SpriteAtlasValidationFailure.MISSING_ATLAS_RESOURCE_NAME),
-      validateAndResolveClip(SonicAnimationCatalog.manifest, SonicAnimationCatalog.CLIP_IDLE, loadedAtlas),
+      validateAndResolveClip(buildSyntheticManifest(atlasResourceName = null), "synth_loop", loadedAtlas),
+    )
+    assertEquals(
+      SpriteClipResolution.Unavailable(SpriteAtlasValidationFailure.CLIP_NOT_PACKED),
+      validateAndResolveClip(SonicAnimationCatalog.manifest, SonicAnimationCatalog.CLIP_MISSION_RUN, loadedAtlas),
     )
     assertEquals(
       SpriteClipResolution.Unavailable(SpriteAtlasValidationFailure.MISSING_CLIP),
@@ -504,10 +508,10 @@ class SpriteAtlasPlaybackPipelineTest {
     composeTestRule.setContent {
       MobiusHeroesTheme {
         CompositionLocalProvider(LocalSpriteAtlasRepository provides testRepo) {
-          // 1. Default production Sonic manifest (atlasResourceName == null)
+          // 1. Unpacked production Sonic clip (remaining 42 clips remain on fallback)
           HeroAnimatedSprite(
             character = sonic,
-            clipId = SonicAnimationCatalog.CLIP_IDLE,
+            clipId = SonicAnimationCatalog.CLIP_MISSION_RUN,
             isRunning = false,
           )
           // 2. Missing atlas resource name

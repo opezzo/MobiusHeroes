@@ -55,12 +55,17 @@ class SpriteAtlasAndVfxTest {
     assertEquals(43, manifest.clips.map { it.clipId }.toSet().size)
     assertEquals(3, manifest.aliases.size)
 
-    // Verify 28 generated/reviewed strips vs 15 queued post-quota clips
-    val generatedCount = manifest.clips.count {
+    // Verify Phase 2B vertical slice: 1 packed production clip (sonic_idle) + 27 preview/cleanup + 15 queued
+    val packedClips = manifest.clips.filter { it.artStatus == ClipArtStatus.PACKED_ATLAS }
+    assertEquals(listOf(SonicAnimationCatalog.CLIP_IDLE), packedClips.map { it.clipId })
+    assertEquals(SonicAnimationCatalog.ATLAS_IDLE_V1, manifest.atlasResourceName)
+    assertEquals(6, packedClips.single().frames.size)
+
+    val previewOrCleanupCount = manifest.clips.count {
       it.artStatus == ClipArtStatus.APPROVED_PREVIEW || it.artStatus == ClipArtStatus.NEEDS_CLEANUP
     }
     val pendingCount = manifest.clips.count { it.artStatus == ClipArtStatus.PENDING_GENERATION }
-    assertEquals(28, generatedCount)
+    assertEquals(27, previewOrCleanupCount)
     assertEquals(15, pendingCount)
 
     // Alias resolution
@@ -85,25 +90,12 @@ class SpriteAtlasAndVfxTest {
 
   @Test
   fun `moshi manifest JSON round-trip preserves clips, aliases, and frame rects`() {
-    val base = SonicAnimationCatalog.manifest
-    val sampleWithPackedClip = base.copy(
-      atlasResourceName = "sonic_atlas_v1",
-      clips = base.clips.map { clip ->
-        if (clip.clipId == SonicAnimationCatalog.CLIP_IDLE) {
-          clip.copy(
-            artStatus = ClipArtStatus.PACKED_ATLAS,
-            frames = List(clip.frameCount) { idx -> FrameRect(x = idx * 128, y = 0, width = 128, height = 128) },
-          )
-        } else {
-          clip
-        }
-      },
-    )
+    val productionManifest = SonicAnimationCatalog.manifest
 
-    val json = SpriteManifestJson.toJson(sampleWithPackedClip)
+    val json = SpriteManifestJson.toJson(productionManifest)
     val decoded = SpriteManifestJson.fromJson(json)
     assertNotNull(decoded)
-    assertEquals(sampleWithPackedClip, decoded)
+    assertEquals(productionManifest, decoded)
     assertTrue(decoded!!.hasPackedAtlasFor(SonicAnimationCatalog.CLIP_IDLE))
     assertFalse(decoded.hasPackedAtlasFor(SonicAnimationCatalog.CLIP_MISSION_RUN))
   }
