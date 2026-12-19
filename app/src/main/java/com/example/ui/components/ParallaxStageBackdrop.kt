@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import com.example.domain.model.EnvironmentBackdrop
 import com.example.ui.theme.EnvironmentAtmosphere
@@ -44,6 +45,27 @@ internal data class ParallaxTileOffsets(
 )
 
 /**
+ * Computes the exact integer-pixel width of one seamlessly tiled parallax backdrop panel
+ * (1.35× container width) so adjacent tiles align with zero sub-pixel seam drift.
+ */
+internal fun computeParallaxTileWidthPx(containerWidthPx: Float): Int =
+  (containerWidthPx.coerceAtLeast(1f) * 1.35f).roundToInt().coerceAtLeast(1)
+
+/**
+ * Allocation-free draw-phase horizontal translation for tile [tileIndex] (0, 1, or 2)
+ * using an exact integer-pixel tile step so adjacent tiles never develop 1-pixel rounding gaps.
+ */
+internal fun computeParallaxTileTranslationX(
+  tileIndex: Int,
+  bgScroll: Float,
+  tileWidthPx: Int,
+): Float {
+  val safeTileWidth = tileWidthPx.coerceAtLeast(1)
+  val baseInt = (-(bgScroll * safeTileWidth.toFloat())).roundToInt()
+  return (baseInt + tileIndex * safeTileWidth).toFloat()
+}
+
+/**
  * Computes pixel-aligned X offsets for the three seamlessly tiled background layers
  * (normal, horizontally mirrored, normal) from normalized scroll progress [bgScroll] in 0f..1f.
  */
@@ -51,14 +73,12 @@ internal fun computeParallaxTileOffsets(
   bgScroll: Float,
   containerWidthPx: Float,
 ): ParallaxTileOffsets {
-  val safeWidth = containerWidthPx.coerceAtLeast(1f)
-  val tileWidthPx = safeWidth * 1.35f
-  val baseOffsetPx = -(bgScroll * tileWidthPx)
+  val tileWidthPx = computeParallaxTileWidthPx(containerWidthPx)
   return ParallaxTileOffsets(
-    tileWidthPx = tileWidthPx,
-    tile0X = baseOffsetPx.roundToInt().toFloat(),
-    tile1X = (baseOffsetPx + tileWidthPx).roundToInt().toFloat(),
-    tile2X = (baseOffsetPx + tileWidthPx * 2f).roundToInt().toFloat(),
+    tileWidthPx = tileWidthPx.toFloat(),
+    tile0X = computeParallaxTileTranslationX(0, bgScroll, tileWidthPx),
+    tile1X = computeParallaxTileTranslationX(1, bgScroll, tileWidthPx),
+    tile2X = computeParallaxTileTranslationX(2, bgScroll, tileWidthPx),
   )
 }
 
@@ -179,13 +199,16 @@ fun ParallaxStageBackdrop(
   }
   val runwayDrawCache = remember { ParallaxRunwayDrawCache() }
 
+  val density = LocalDensity.current
+
   BoxWithConstraints(
     modifier = modifier
       .clipToBounds()
       .background(if (useWhiteAtmosphere) MobiusLightPalette.PearlSurface else MobiusDeepVoid),
   ) {
     val containerWidthPx = constraints.maxWidth.toFloat().coerceAtLeast(1f)
-    val tileWidthDp = maxWidth * 1.35f
+    val tileWidthPx = computeParallaxTileWidthPx(containerWidthPx)
+    val tileWidthDp = with(density) { tileWidthPx.toDp() }
 
     // Seamlessly tiled background (tile 1 normal + tile 2 mirrored + tile 3 normal) translated in draw phase
     Image(
@@ -196,7 +219,7 @@ fun ParallaxStageBackdrop(
         .fillMaxHeight()
         .requiredWidth(tileWidthDp)
         .graphicsLayer {
-          translationX = computeParallaxTileOffsets(bgScrollState.value, containerWidthPx).tile0X
+          translationX = computeParallaxTileTranslationX(0, bgScrollState.value, tileWidthPx)
         },
     )
     Image(
@@ -207,7 +230,7 @@ fun ParallaxStageBackdrop(
         .fillMaxHeight()
         .requiredWidth(tileWidthDp)
         .graphicsLayer {
-          translationX = computeParallaxTileOffsets(bgScrollState.value, containerWidthPx).tile1X
+          translationX = computeParallaxTileTranslationX(1, bgScrollState.value, tileWidthPx)
           scaleX = -1f
         },
     )
@@ -219,7 +242,7 @@ fun ParallaxStageBackdrop(
         .fillMaxHeight()
         .requiredWidth(tileWidthDp)
         .graphicsLayer {
-          translationX = computeParallaxTileOffsets(bgScrollState.value, containerWidthPx).tile2X
+          translationX = computeParallaxTileTranslationX(2, bgScrollState.value, tileWidthPx)
         },
     )
 

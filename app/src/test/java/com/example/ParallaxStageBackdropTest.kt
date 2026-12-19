@@ -138,6 +138,62 @@ class ParallaxStageBackdropTest {
   }
 
   @Test
+  fun `parallax tile translations maintain exact zero-pixel seams across odd widths and fractional scroll steps`() {
+    val testWidths = listOf(411f, 720f, 1081f, 1179f, 1440f)
+    for (w in testWidths) {
+      for (step in 0..100) {
+        val scroll = step / 100f
+        val offsets = computeParallaxTileOffsets(bgScroll = scroll, containerWidthPx = w)
+        assertEquals(
+          "Zero seam gap required between tile 0 and tile 1 (w=$w, scroll=$scroll)",
+          offsets.tileWidthPx,
+          offsets.tile1X - offsets.tile0X,
+          0.0f,
+        )
+        assertEquals(
+          "Zero seam gap required between tile 1 and tile 2 (w=$w, scroll=$scroll)",
+          offsets.tileWidthPx,
+          offsets.tile2X - offsets.tile1X,
+          0.0f,
+        )
+      }
+    }
+  }
+
+  @Test
+  fun `ParallaxStageBackdrop dark vignette mode scrolls in draw phase without host recomposition`() {
+    val coast = PlaceholderMobiusRepository().getEnvironments().first()
+    var hostCompositionCount = 0
+
+    composeTestRule.mainClock.autoAdvance = false
+    composeTestRule.setContent {
+      MobiusHeroesTheme {
+        SideEffect { hostCompositionCount++ }
+        ParallaxStageBackdrop(
+          environment = coast,
+          useWhiteAtmosphere = false,
+          atmosphere = null,
+          showFloatingRings = true,
+          modifier = Modifier.size(width = 360.dp, height = 640.dp),
+        )
+      }
+    }
+
+    composeTestRule.mainClock.advanceTimeByFrame()
+    assertEquals(1, hostCompositionCount)
+    composeTestRule.onNodeWithContentDescription("${coast.name} side-scrolling backdrop").assertIsDisplayed()
+
+    repeat(20) {
+      composeTestRule.mainClock.advanceTimeBy(16L)
+    }
+    assertEquals(
+      "Dark vignette parallax scrolling must run in draw phase without recomposing host",
+      1,
+      hostCompositionCount,
+    )
+  }
+
+  @Test
   fun `MobiusViewModel environment selection updates active backdrop across all unlocked environments`() {
     val vm = MobiusViewModel()
     val unlocked = vm.uiState.value.environments.filter { it.isUnlocked }

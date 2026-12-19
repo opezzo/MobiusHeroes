@@ -205,6 +205,7 @@ fun EnvironmentFxSpriteUnderlay(
   environment: EnvironmentBackdrop?,
   elevationNormalized: Float = 0f,
   dustPhase: Float = 0f,
+  dustPhaseProvider: (() -> Float)? = null,
   showDust: Boolean = false,
   modifier: Modifier = Modifier,
   content: @Composable BoxScope.() -> Unit,
@@ -233,7 +234,8 @@ fun EnvironmentFxSpriteUnderlay(
       )
 
       if (showDust) {
-        val active = dustPool.populate(phase = dustPhase, count = 4)
+        val resolvedPhase = dustPhaseProvider?.invoke() ?: dustPhase
+        val active = dustPool.populate(phase = resolvedPhase, count = 4)
         dustPool.drawInto(this, biomeProfile.dustColor, active)
       }
     }

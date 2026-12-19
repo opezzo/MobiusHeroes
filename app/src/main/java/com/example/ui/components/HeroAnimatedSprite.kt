@@ -67,6 +67,57 @@ internal fun isClipAtTerminalFrame(clip: AnimationClipSpec, elapsedMs: Long): Bo
 }
 
 /**
+ * Returns true when [activeFrameIndex] is already at or beyond the terminal frame of a finite clip.
+ */
+internal fun isFrameIndexAtTerminal(clip: AnimationClipSpec?, activeFrameIndex: Int): Boolean {
+  if (clip == null || clip.frameCount <= 1) return false
+  return when (clip.loopMode) {
+    AnimationLoopMode.LOOP -> false
+    AnimationLoopMode.ONCE -> activeFrameIndex >= clip.frameCount - 1
+    AnimationLoopMode.HOLD -> {
+      val targetHold = (clip.holdFrameIndex ?: (clip.frameCount - 1)).coerceIn(0, clip.frameCount - 1)
+      activeFrameIndex >= targetHold
+    }
+  }
+}
+
+/**
+ * Identifies continuous running-locomotion clips whose dust emission follows the [isRunning] flag.
+ */
+internal fun isRunningLocomotionClip(clipId: String): Boolean =
+  clipId == SonicAnimationCatalog.CLIP_IDLE_RUN || clipId == SonicAnimationCatalog.CLIP_MISSION_RUN
+
+/**
+ * Determines whether biome dust VFX should actively animate for the current sprite state.
+ *
+ * - Manifest clips without [AnimationClipSpec.dustEventFrames] (such as `sonic_idle` and
+ *   `sonic_combat_ready`) never emit running dust even when [isRunning] defaults to `true`.
+ * - Running locomotion clips (`sonic_idle_run`, `sonic_mission_run`) emit dust only when [isRunning] is `true`.
+ * - Finite `ONCE`/`HOLD` clips with dust event frames emit dust while animating and stop once settled.
+ * - Procedural fallback sprites without a manifest clip follow [isRunning] directly.
+ */
+internal fun resolveSpriteDustEnabled(
+  clipSpec: AnimationClipSpec?,
+  isRunning: Boolean,
+  isAtTerminalFrame: Boolean,
+): Boolean {
+  if (clipSpec == null) {
+    return isRunning
+  }
+  if (clipSpec.dustEventFrames.isEmpty()) {
+    return false
+  }
+  if (isAtTerminalFrame) {
+    return false
+  }
+  return if (isRunningLocomotionClip(clipSpec.clipId)) {
+    isRunning
+  } else {
+    true
+  }
+}
+
+/**
  * Reusable Mobius Heroes character sprite renderer connecting:
  * - Stage 3 Moshi sprite manifests ([CharacterSpriteRegistry]) with validated nearest-neighbor
  *   atlas slicing ([rememberSpriteAtlas] & [validateAndResolveClip])
@@ -92,6 +143,7 @@ fun HeroAnimatedSprite(
   modifier: Modifier = Modifier,
   manifestOverride: CharacterSpriteManifest? = null,
   onFrameRendered: ((SpriteRenderedFrameInfo) -> Unit)? = null,
+  onVfxProgressUpdated: ((Float) -> Unit)? = null,
 ) {
   val manifest = manifestOverride ?: remember(character.id) { CharacterSpriteRegistry.manifestFor(character.id) }
   val clipSpec = remember(manifest, clipId) { manifest?.resolveClip(clipId) }
@@ -122,9 +174,22 @@ fun HeroAnimatedSprite(
     )
   }
 
+  // Non-snapshot clock accumulator + discrete frame-index state keyed ONLY on character + canonical clip
+  val clockState = remember(character.id, canonicalClipId) { SpritePlaybackClockState() }
+  var activeFrameIndex by remember(character.id, canonicalClipId) { mutableIntStateOf(0) }
+  // Keep vfxProgressState as State (NOT delegated) so it is read ONLY in VFX Canvas draw blocks, never composition
+  val vfxProgressState = remember(character.id, canonicalClipId) { mutableFloatStateOf(0f) }
+
   val activeMotif = vfxOverride ?: clipSpec?.vfxMotif ?: GlassVfxMotif.NONE
   val maxShards = clipSpec?.maxGlassShards?.takeIf { it > 0 } ?: 10
-  val shouldEmitDust = isRunning || (clipSpec?.dustEventFrames?.isNotEmpty() == true)
+  val isAtTerminalFrame = remember(clipSpec, activeFrameIndex) {
+    isFrameIndexAtTerminal(clipSpec, activeFrameIndex)
+  }
+  val shouldEmitDust = resolveSpriteDustEnabled(
+    clipSpec = clipSpec,
+    isRunning = isRunning,
+    isAtTerminalFrame = isAtTerminalFrame,
+  )
   val needsContinuousVfx = activeMotif != GlassVfxMotif.NONE || shouldEmitDust
 
   // Separate cyclical duration for independent Glass VFX and Environmental FX layers
@@ -137,17 +202,14 @@ fun HeroAnimatedSprite(
   }
 
   val hasMultiFrameClip = clipSpec != null && clipSpec.frameCount > 1 && clipSpec.fps > 0
-  val shouldRunClock = needsContinuousVfx || hasMultiFrameClip
-
-  // Non-snapshot clock accumulator + discrete frame-index state keyed ONLY on character + canonical clip
-  val clockState = remember(character.id, canonicalClipId) { SpritePlaybackClockState() }
-  var activeFrameIndex by remember(character.id, canonicalClipId) { mutableIntStateOf(0) }
-  var vfxProgress by remember(character.id, canonicalClipId) { mutableFloatStateOf(0f) }
+  val shouldRunClock = needsContinuousVfx || (hasMultiFrameClip && !isAtTerminalFrame)
 
   val latestResolution by rememberUpdatedState(clipResolution)
   val latestClipSpec by rememberUpdatedState(clipSpec)
   val latestNeedsContinuousVfx by rememberUpdatedState(needsContinuousVfx)
   val latestVfxCycleDurationMs by rememberUpdatedState(vfxCycleDurationMs)
+  val latestPhaseOffset = rememberUpdatedState(phaseOffset)
+  val latestOnVfxProgressUpdated by rememberUpdatedState(onVfxProgressUpdated)
 
   LaunchedEffect(character.id, canonicalClipId, shouldRunClock, needsContinuousVfx) {
     if (!shouldRunClock) return@LaunchedEffect
@@ -184,8 +246,9 @@ fun HeroAnimatedSprite(
       if (latestNeedsContinuousVfx) {
         val cycleMs = latestVfxCycleDurationMs
         val nextProgress = ((elapsedMs % cycleMs).toFloat() / cycleMs.toFloat()).coerceIn(0f, 1f)
-        if (nextProgress != vfxProgress) {
-          vfxProgress = nextProgress
+        if (nextProgress != vfxProgressState.floatValue) {
+          vfxProgressState.floatValue = nextProgress
+          latestOnVfxProgressUpdated?.invoke(nextProgress)
         }
       } else if (latestClipSpec?.let { isClipAtTerminalFrame(it, elapsedMs) } == true) {
         break
@@ -198,17 +261,24 @@ fun HeroAnimatedSprite(
     if (isAerialFrame) maxOf(elevationNormalized, 0.72f) else elevationNormalized
   }
 
+  val dustPhaseProvider = remember(vfxProgressState, latestPhaseOffset) {
+    { vfxProgressState.floatValue + latestPhaseOffset.value }
+  }
+  val glassProgressProvider = remember(vfxProgressState) {
+    { vfxProgressState.floatValue }
+  }
+
   EnvironmentFxSpriteUnderlay(
     environment = environment,
     elevationNormalized = effectiveElevation,
-    dustPhase = vfxProgress + phaseOffset,
+    dustPhaseProvider = dustPhaseProvider,
     showDust = shouldEmitDust,
     modifier = modifier,
   ) {
     GlassVfxStageContainer(
       motif = activeMotif,
       palette = glassPalette,
-      progress = vfxProgress,
+      progressProvider = glassProgressProvider,
       maxShards = maxShards,
     ) {
       if (clipResolution is SpriteClipResolution.Ready) {

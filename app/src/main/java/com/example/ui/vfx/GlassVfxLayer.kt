@@ -264,6 +264,7 @@ fun GlassVfxStageContainer(
   motif: GlassVfxMotif,
   palette: GlassPalette = SonicGlassPalette,
   progress: Float = 0f,
+  progressProvider: (() -> Float)? = null,
   maxShards: Int = 12,
   pngAssetBank: GlassPngAssetBank? = null,
   preferPngAssets: Boolean = true,
@@ -281,10 +282,11 @@ fun GlassVfxStageContainer(
   ) {
     if (motif != GlassVfxMotif.NONE) {
       Canvas(modifier = Modifier.matchParentSize()) {
+        val resolvedProgress = (progressProvider?.invoke() ?: progress).coerceIn(0f, 1f)
         drawBackGlassWake(
           motif = motif,
           palette = palette,
-          progress = progress.coerceIn(0f, 1f),
+          progress = resolvedProgress,
           reusablePath = reusablePath,
         )
       }
@@ -294,15 +296,16 @@ fun GlassVfxStageContainer(
 
     if (motif != GlassVfxMotif.NONE) {
       Canvas(modifier = Modifier.matchParentSize()) {
+        val resolvedProgress = (progressProvider?.invoke() ?: progress).coerceIn(0f, 1f)
         shardPool.populateForMotif(
           motif = motif,
           maxShards = maxShards,
-          progress = progress,
+          progress = resolvedProgress,
         )
         drawFrontGlassSpecular(
           motif = motif,
           palette = palette,
-          progress = progress.coerceIn(0f, 1f),
+          progress = resolvedProgress,
           shardPool = shardPool,
           reusablePath = reusablePath,
           pngAssetBank = activeBank,
