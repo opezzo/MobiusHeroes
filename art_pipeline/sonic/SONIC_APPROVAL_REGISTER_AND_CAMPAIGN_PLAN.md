@@ -1,6 +1,6 @@
 # Mobius Heroes — Sonic Approval Register & Consolidated Production Campaign Plan
 
-**Baseline Commit:** `1e84fa1626c55a7785143fe2ec4ef5a034b2de38`
+**Expected GitHub Baseline Commit:** `5eaafa7049d1cfff1998f6c4553ebe5b5a9079c3` (sandbox `.git` not mounted; Phase 0 checksum manifest persisted at `art_pipeline/sonic/production/PHASE0_CHECKPOINT_MANIFEST.json`)
 **Previous Production Checkpoint:** `49245827e085014fc81b2285060a500ee83e25c7`
 **Sole Canonical Character Benchmark (USER APPROVED & LOCKED):** `app/src/main/res/drawable/sonic_turnaround_v8_1797652950820.jpg` (`SHA-256: ff57fd23b1b4aefe4fed95655b4a42eef5399659e0adff5f94ddef21392a8638`, `668,591 B`) — preserved byte-for-byte; NOT subject to redesign, replacement, or regeneration.
 **Temporary Production Reference Vertical Slice:** `sonic_idle` (`app/src/main/res/drawable-nodpi/sonic_idle_atlas_v1.png`, 960×736 RGBA, 6× 320×368 frames, plus 6 extracted frames in `art_pipeline/sonic/idle/`) — verified Phase 2B playback slice; retained alongside all 48 `sonic_anim_*.jpg` strips as temporary production references until individually illustrated replacements matching `v8` are reviewed, integrated, and verified.
@@ -9,7 +9,7 @@
 > - **Sole Canonical Design Benchmark:** The user has explicitly approved `sonic_turnaround_v8_1797652950820.jpg`. All future Sonic artwork MUST match its character proportions and anatomy, royal sapphire blue (`#1448A8`) palette, quill length and silhouette, face/eyes/gloves/shoes, and overall pixel-art rendering style.
 > - **Obsolete Design Sheets Removed:** All 11 superseded turnaround/design sheets have been permanently removed from `app/src/main/res/drawable/` (`SUPERSEDED & REMOVED`).
 > - **Temporary Production References Preserved:** All 48 existing `sonic_anim_*.jpg` strips, `drawable-nodpi/sonic_idle_atlas_v1.png`, and `art_pipeline/sonic/idle/sonic_idle_frame_01..06.png` are preserved intact as temporary production references until individually illustrated replacements are reviewed, integrated, and verified.
-> - **Approval Governance:** Old `APPROVED_PREVIEW` catalog statuses are **NOT** treated as final artistic approval. Unreviewed animation strips remain `PENDING USER REVIEW` / `NEEDS CLEANUP` and are NOT marked artistically approved without explicit user sign-off. No new Sonic artwork will be generated until requested.
+> - **Approval Governance:** Technical validation (`TECH=PASS`) does **NOT** grant artistic approval. All newly produced Wave 1 `v8` assets are marked **`PENDING USER APPROVAL`** until explicit user sign-off. Old `APPROVED_PREVIEW` catalog statuses are **NOT** treated as final artistic approval.
 
 ---
 
@@ -127,12 +127,34 @@ Allowed review statuses: `APPROVED`, `REVISION REQUESTED`, `REJECTED`, `NEEDS GE
   - Group Sonic's 43 clips into logical `drawable-nodpi` RGBA atlases (capped at `<= 2048×2048` px per atlas for safe GPU upload on `minSdk 24`, e.g., **Atlas A: Core Combat & Locomotion**, **Atlas B: Reactions & Recovery**, **Atlas C: Emotions, Status, Support & Mission**), keeping nearest-neighbor (`FilterQuality.None`) rendering and `SpriteAtlasRepository` single-decode caching.
   - Real-device frame pacing (60 FPS vs 30 FPS fallback) will be verified only via physical-device profiling once atlases are packed — never extrapolated from Robolectric timings.
 
-### Campaign Execution Waves (ONLY AFTER User Gallery Review & Sign-Off)
-1. **Wave 1 — Clean Extraction & Packing of Approved Clean Strips (18–19 clips):** Extract, alpha-clean, baseline-lock (`pivot = (0.5, 1.0)`), and pack cleanly separated user-approved strips (`idle_run`, `combat_ready`, `def_guard`, `def_dodge`, `atk_h01_m1`, `atk_h01_ult`, `hit_light`, `knockback_land`, `stunned`, `knockdown`, `unconscious`, `recover_stun`, `recover_knockdown`, `surprise`, `sad`, `angry`, `curious`, `low_health`).
-2. **Wave 2 — Cleanup & Separation Repairs (9 clips):** Repair sequence/design defects on `sonic_emo_sleep` and `sonic_emo_defeat`, strip baked VFX on `sonic_atk_h01_m2`, and separate overlapping limbs on `sonic_mission_run`, `sonic_react_hit_heavy`, `sonic_react_hit_powerful`, `sonic_react_knockback`, `sonic_emo_happy`, and `sonic_win_s_rank` (plus any user-requested revisions).
-3. **Wave 3 — New Individually Illustrated Generation (15 missing clips):** Generate in themed batches anchored strictly to `sonic_turnaround_v8` for approval before packing:
-   - *Batch 3A (Emotions & Victory — 3):* `sonic_emo_afraid`, `sonic_emo_victory`, `sonic_win_standard`
-   - *Batch 3B (Status Effects — 3):* `sonic_status_burned`, `sonic_status_poisoned`, `sonic_status_frozen`
-   - *Batch 3C (Support Actions — 4):* `sonic_support_heal_ally`, `sonic_support_shield_ally`, `sonic_support_boost_ally`, `sonic_support_revive_ally`
-   - *Batch 3D (Entrances & Exits — 5):* `sonic_enter_battle`, `sonic_enter_deployment`, `sonic_enter_to_combat_ready`, `sonic_exit_defeat`, `sonic_exit_withdraw`
-4. **Wave 4 — Final Multi-Atlas Packing, Catalog Wiring & Regression Verification:** Pack all 43 clips into `drawable-nodpi` atlases, wire manifest rectangles/aliases, and run full test + APK verification.
+### Campaign Execution Progress & Waves (43 Canonical Clips + 3 Aliases)
+
+#### Wave 1 — Core Presentation & Locomotion (13 / 13 Clips Produced — `TECH=PASS`, `PENDING USER APPROVAL`)
+All Wave 1 production assets are persisted durably in `art_pipeline/sonic/production/wave1/` (`raw/`, `frames/<clip_id>/`, `sheets/<clip_id>_sheet_v1.png`, `galleries/`, `WAVE1_VALIDATION_REPORT.json`). Existing 48 JPEG references and `sonic_idle_atlas_v1.png` remain untouched until Wave 1 is approved, integrated, and verified.
+
+| # | Clip ID | Display Name | Frames / Grid | Timing | Sheet Size (RGBA) | Technical Validation | Approval Status |
+|---:|---|---|---|---|---|---|---|
+| 1 | `sonic_idle` | Core Idle (8f Upgraded) | 8f (4×2) | 8 fps LOOP | 1280×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
+| 2 | `sonic_idle_run` | Idle Jog (8f) | 8f (4×2) | 12 fps LOOP | 1280×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
+| 3 | `sonic_mission_run` | Mission Sprint | 6f (3×2) | 14 fps LOOP | 960×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
+| 4 | `sonic_combat_ready` | Combat Ready | 6f (3×2) | 8 fps LOOP | 960×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
+| 5 | `sonic_emo_sleep` | Sleep (8f) | 8f (4×2) | 5 fps LOOP | 1280×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
+| 6 | `sonic_emo_happy` | Happy | 6f (3×2) | 12 fps ONCE | 960×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
+| 7 | `sonic_emo_sad` | Sad | 6f (3×2) | 7 fps LOOP | 960×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
+| 8 | `sonic_emo_angry` | Angry | 6f (3×2) | 10 fps HOLD(f5) | 960×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
+| 9 | `sonic_emo_curious` | Curious (8f) | 8f (4×2) | 9 fps LOOP | 1280×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
+| 10 | `sonic_emo_surprise` | Surprise | 6f (3×2) | 12 fps ONCE | 960×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
+| 11 | `sonic_emo_afraid` | Afraid [NEW] | 6f (3×2) | 10 fps LOOP | 960×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
+| 12 | `sonic_emo_low_health` | Low Health | 6f (3×2) | 8 fps LOOP | 960×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
+| 13 | `sonic_emo_victory` | Victory [NEW · alias `sonic_exit_victory`] | 6f (3×2) | 12 fps ONCE | 960×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
+
+**Wave 1 Visual Approval Galleries (`art_pipeline/sonic/production/wave1/galleries/`):**
+- `sonic_wave1_gallery_01_core_locomotion.png` (`sonic_idle`, `sonic_idle_run`, `sonic_mission_run`, `sonic_combat_ready`)
+- `sonic_wave1_gallery_02_emotions_a.png` (`sonic_emo_sleep`, `sonic_emo_happy`, `sonic_emo_sad`, `sonic_emo_angry`, `sonic_emo_curious`)
+- `sonic_wave1_gallery_03_emotions_b.png` (`sonic_emo_surprise`, `sonic_emo_afraid`, `sonic_emo_low_health`, `sonic_emo_victory`)
+
+#### Remaining Production Waves (30 Canonical Clips Remaining)
+- **Wave 2 — Combat & Defense (15 clips — NEXT):** `sonic_atk_h01_m1`, `sonic_atk_h01_m2`, `sonic_atk_h01_ult`, `sonic_def_guard`, `sonic_def_dodge`, `sonic_react_hit_light`, `sonic_react_hit_heavy`, `sonic_react_hit_powerful`, `sonic_react_knockback`, `sonic_react_knockback_land`, `sonic_react_stunned` (alias `sonic_status_stunned`), `sonic_react_knockdown`, `sonic_react_unconscious` (alias `sonic_status_unconscious`), `sonic_react_recover_stun`, `sonic_react_recover_knockdown`.
+- **Wave 3 — Status Effects & Team Support (7 clips):** `sonic_status_burned`, `sonic_status_poisoned`, `sonic_status_frozen`, `sonic_support_heal_ally`, `sonic_support_shield_ally`, `sonic_support_boost_ally`, `sonic_support_revive_ally`.
+- **Wave 4 — Battle Presentation (8 clips):** `sonic_enter_battle`, `sonic_enter_deployment`, `sonic_enter_to_combat_ready`, `sonic_emo_defeat`, `sonic_exit_defeat`, `sonic_exit_withdraw`, `sonic_win_standard`, `sonic_win_s_rank` (plus alias `sonic_exit_victory -> sonic_emo_victory`).
+- **Final Integration & Verification (Phases 5 & 6):** Pack approved Wave 1–4 RGBA sheets into `drawable-nodpi` multi-atlases (`<= 2048×2048` px each), wire `SonicAnimationCatalog` + all in-game Sonic presentation hooks, retire superseded temporary reference JPEGs only after replacement verification, and run full test + APK verification.

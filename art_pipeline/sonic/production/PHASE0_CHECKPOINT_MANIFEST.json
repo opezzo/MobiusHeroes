@@ -1,0 +1,313 @@
+{
+  "expected_github_baseline": "5eaafa7049d1cfff1998f6c4553ebe5b5a9079c3",
+  "sandbox_git_dir_exists": false,
+  "sandbox_git_head": null,
+  "canonical_benchmark": {
+    "path": "app/src/main/res/drawable/sonic_turnaround_v8_1797652950820.jpg",
+    "size_bytes": 668591,
+    "sha256": "ff57fd23b1b4aefe4fed95655b4a42eef5399659e0adff5f94ddef21392a8638",
+    "matches_locked_hash": true
+  },
+  "packed_idle_atlas": {
+    "path": "app/src/main/res/drawable-nodpi/sonic_idle_atlas_v1.png",
+    "size_bytes": 633419,
+    "sha256": "04bdf4e4fb6e0b17f1dfacce65c996739fdf58672691c4acf78103fbb21308e1"
+  },
+  "extracted_idle_frames": [
+    {
+      "path": "art_pipeline/sonic/idle/sonic_idle_frame_01.png",
+      "size_bytes": 105526,
+      "sha256": "e7a4452d038ff92e881bd9d17490f48e6b83d3b52a19590d63fd59b5f86e84fd"
+    },
+    {
+      "path": "art_pipeline/sonic/idle/sonic_idle_frame_02.png",
+      "size_bytes": 108265,
+      "sha256": "4a26824ff9982f01fc731e50ef063647f80bc7afd3ef6fb5a3dc39a2f895ec1c"
+    },
+    {
+      "path": "art_pipeline/sonic/idle/sonic_idle_frame_03.png",
+      "size_bytes": 107715,
+      "sha256": "50ad760e7814370e030c303aadb780bb666bef83959b043697a41272fb77e5c1"
+    },
+    {
+      "path": "art_pipeline/sonic/idle/sonic_idle_frame_04.png",
+      "size_bytes": 108016,
+      "sha256": "b4b88015d27e15f6749d154616a1567c93045bd18bee9fc3a9d70630836c5b10"
+    },
+    {
+      "path": "art_pipeline/sonic/idle/sonic_idle_frame_05.png",
+      "size_bytes": 104568,
+      "sha256": "7af279b842e3581eea221fa516534ab7e53306f566b0522c8a69130c07d5b131"
+    },
+    {
+      "path": "art_pipeline/sonic/idle/sonic_idle_frame_06.png",
+      "size_bytes": 105416,
+      "sha256": "6d0ee923b06d8b296f4bf0dfac02eeaa5ae30edd895cc052848cbfc7ed9095f0"
+    }
+  ],
+  "sonic_anim_jpeg_references_count": 48,
+  "sonic_anim_jpeg_references": [
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_angry_1797655363276.jpg",
+      "size_bytes": 468092,
+      "sha256": "e82000c79b415535bdd2959eb058760bb99ea077931fbef6c76b7bc20bb3f857"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_combat_ready_1797653393467.jpg",
+      "size_bytes": 697730,
+      "sha256": "85f786eb4dc8cbaaa9c6cd7b74668371208193c654e9a07349b48f8605163b3d"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_combat_ready_v2_1797653434397.jpg",
+      "size_bytes": 677779,
+      "sha256": "db9affae84ba55779fc35fd964336cba376df514dc3c35a518512cb3bc0136dc"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_combat_ready_v3_1797653454757.jpg",
+      "size_bytes": 644638,
+      "sha256": "9901b0445eb535e902da9cdefd1c74a5fc86e15712a724da48f7746d3d0776ef"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_combat_ready_v4_1797653471435.jpg",
+      "size_bytes": 460429,
+      "sha256": "ccf08f857e7de1b6c140c173adbd7958be4d2edcf73a9eec9bef50431466a81d"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_curious_1797655362502.jpg",
+      "size_bytes": 507677,
+      "sha256": "dfdc9022da12ae255e6e7954f11ff7025c13efebcfc5fa8f091bf027dfb8d530"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_curious_v2_1797655692435.jpg",
+      "size_bytes": 571992,
+      "sha256": "bf6fbe8367ace23068d89582cce79ff1e3c1eb223de213d44dd277c9df8d09ba"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_curious_v3_1797655712327.jpg",
+      "size_bytes": 543131,
+      "sha256": "438dd55779f45df1d69424fdfd64c5b170d4fefc45ca119e5cd8c93894086c35"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_defeat_1797655831811.jpg",
+      "size_bytes": 468075,
+      "sha256": "2615aaa902517d6e101e9710d3321f43c2a35599c3fd5b8fa2c3efd9daa38093"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_dodge_1797654048504.jpg",
+      "size_bytes": 465383,
+      "sha256": "eb8aea1f712d6850c68722a887057756563548229a74acd029020d277b504d4e"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_dodge_v2_1797654460066.jpg",
+      "size_bytes": 358722,
+      "sha256": "91360b9dff19ad5e572263e71817fed0d53c541edf08fa2ad4d8fed31193660b"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_guard_1797654047772.jpg",
+      "size_bytes": 444671,
+      "sha256": "33cfa747e2f32edcaf002d26811da3895a41571a51a28ff65dd29e02eba66a65"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_guard_v2_1797654085888.jpg",
+      "size_bytes": 411212,
+      "sha256": "833627e6062ce9cc532e01de04cb766d392ff71767dadd616213c1bbd6e64a98"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_h01_m1_1797653613257.jpg",
+      "size_bytes": 447409,
+      "sha256": "98df275a463c52b0b225ba70a126995db5df76993ae380a05e5db82cebcabe40"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_h01_m2_1797653615319.jpg",
+      "size_bytes": 639360,
+      "sha256": "287fa9b24ba1cfb7cb1e2408d78b20df9fc516de18b3d87b52f8528e3bc36ac3"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_h01_ult_1797653615904.jpg",
+      "size_bytes": 715924,
+      "sha256": "897286b3c3ac72bdafe40247d3dadf21d548c41e38bba3a8e9fd94c29a2beaa0"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_h01_ult_v2_1797653638540.jpg",
+      "size_bytes": 497938,
+      "sha256": "6888d32983cbc59bdee6105ddca6055fc22078f1176a6e6a339d82def797a198"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_happy_1797655359153.jpg",
+      "size_bytes": 474187,
+      "sha256": "7f457d3dfa850e69e0a211e0f5030b2c30891b69cf811c4612d19f98981364c1"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_hit_heavy_1797653396494.jpg",
+      "size_bytes": 616663,
+      "sha256": "fc920d271a5ac2df9a6de39ad9bd28a26a337c94ad539d877b6e45df1aedff4f"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_idle_1797653389682.jpg",
+      "size_bytes": 717572,
+      "sha256": "8a86b3332a46f77ab3af85b188c629e17c3c7ec0e90af26a71d54608a1d67ba4"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_idle_run_1797653610384.jpg",
+      "size_bytes": 585634,
+      "sha256": "be22528f33a07b3fd5a39c6720609edf2371e4c65ca89792b10ccfd05842d604"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_idle_run_v2_1797653637631.jpg",
+      "size_bytes": 453242,
+      "sha256": "ccd030667925f5fd32bf3729dd47e76f9db4274acd0c78aa3a2fd8795e1e47f8"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_idle_v2_1797653432067.jpg",
+      "size_bytes": 702919,
+      "sha256": "bc31fb1152190010fc377389591c01b5c8d2601e16409da72bb7870be38146c8"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_idle_v3_1797653453716.jpg",
+      "size_bytes": 412116,
+      "sha256": "72de3a38ee57b5f9edbacd7af437a5215cd182115617fcb7bc3ec4977f51b5ac"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_knockback_1797654045239.jpg",
+      "size_bytes": 630953,
+      "sha256": "05f19d6fe973f343d7214a8a7d5d1369aa9d6fedbc7b316d265b3abd13251eaf"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_knockback_land_1797654045587.jpg",
+      "size_bytes": 651606,
+      "sha256": "6ac7fd3794d6cd3c02d7751f3b236c56bd420befc2e3292f19bbe5ddb05e2dc7"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_knockback_land_v2_1797654084861.jpg",
+      "size_bytes": 326484,
+      "sha256": "087a1eb46db587245d0574342734d5e0ef0a10ce1bb536db5c3465dfb9fe078e"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_knockback_v2_1797654083451.jpg",
+      "size_bytes": 422559,
+      "sha256": "c9192e36261158245e448c53bbd0427f845445a1f8dafd5fe672f20e6509ef7c"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_knockdown_1797655084093.jpg",
+      "size_bytes": 464772,
+      "sha256": "514dc118c87e5c748c430d8ede84418eb980fa7b9906629e657340792010d0c8"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_knockdown_v2_1797655109335.jpg",
+      "size_bytes": 319742,
+      "sha256": "d51c206b33a5b061b0498bdad45d3ee4d71eb880768b694753220ad6987ea638"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_knockdown_v3_1797655136102.jpg",
+      "size_bytes": 304492,
+      "sha256": "e966b01c24ee575001812d4ce54ff4e1c683971f836176842964ecd072f3603e"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_light_hit_1797654041022.jpg",
+      "size_bytes": 445471,
+      "sha256": "dc6ff0df88477a22ccda707e6595adb6d3580744c75a9fcb23382d1eea841d82"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_light_hit_v2_1797654081706.jpg",
+      "size_bytes": 466541,
+      "sha256": "8aae350c34354113485eabcbd617261b4230d9ae3ce06d7ff7fb426b2dde9357"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_low_health_1797655832904.jpg",
+      "size_bytes": 430541,
+      "sha256": "5533d0cd9cc2f7158601ffbc968387b30fb8052244a01b2ff76fd6f954624a32"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_mission_run_1797653392188.jpg",
+      "size_bytes": 550568,
+      "sha256": "0c58d008ef59f432baeed766fa0d0ffd6a07fbc13c3c5b491406b06d7ac8ed35"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_powerful_hit_1797654043512.jpg",
+      "size_bytes": 664287,
+      "sha256": "fccbad0c9517274eaa932553496154aa19aa8101767a5a91209faea4b9172a72"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_recover_knockdown_1797655088172.jpg",
+      "size_bytes": 392333,
+      "sha256": "931f8057a9e8d8e3569a07555306ae73157cec5edb82a412f25167b12f4d10ca"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_recover_stun_1797655087886.jpg",
+      "size_bytes": 460664,
+      "sha256": "9ae3ef8dfac8d8a38f16c47cb26f0972060becbaba6b6a6f2a177117a7dd3950"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_recover_stun_v2_1797655112389.jpg",
+      "size_bytes": 485156,
+      "sha256": "676ab4e0ff0cc29dca54698ba29ecff7e2b940909f625b1dff72c84aaed55a6a"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_s_rank_1797653397771.jpg",
+      "size_bytes": 644406,
+      "sha256": "e33eb1ee7b81baf91bc6ad772cd86dc992d5f6a85cb294d69838da640316f475"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_s_rank_v2_1797653435057.jpg",
+      "size_bytes": 581132,
+      "sha256": "c88dcd13abed444342660a14d16d791520fd378cb253cb88df9f52cd5767b059"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_sad_1797655360930.jpg",
+      "size_bytes": 513412,
+      "sha256": "b6eecaf3d2d3dd3127792015fefa908320f4613bd5844a5f60b7ffbdc464f2c1"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_sleep_1797655829268.jpg",
+      "size_bytes": 450427,
+      "sha256": "c316ebc1f5435e26205ea294f47f0dba4f188c35bc54677ec7a916f5a247b8d0"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_stunned_1797655082748.jpg",
+      "size_bytes": 498502,
+      "sha256": "84c09e0fcb10f1e0882b161ebdd0ccd001aab7fd93728ed11de465a4bb468ccd"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_surprise_1797655357574.jpg",
+      "size_bytes": 493667,
+      "sha256": "5b51819174af6f66b1c00aa6ae2be3604eda789ba712b55c0c5be85dcee47029"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_unconscious_1797655085606.jpg",
+      "size_bytes": 392580,
+      "sha256": "d51c73f8f70040276ad344ac75bdad43f5458398f0ae94d3ef1eda22176fc9bf"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_unconscious_v2_1797655112223.jpg",
+      "size_bytes": 434290,
+      "sha256": "c38d5a083c55842b70d27f95b8f4fe4e2a4a455f25992b5f7d28ef7cdecbbd6a"
+    },
+    {
+      "path": "app/src/main/res/drawable/sonic_anim_unconscious_v3_1797655136256.jpg",
+      "size_bytes": 271855,
+      "sha256": "4b8ae93da0b4fe263afa09a2fe3dfedd1dc35faf516fc223a636505a22dbaae5"
+    }
+  ],
+  "preserved_code_files": [
+    {
+      "name": "HeroAnimatedSprite.kt",
+      "path": "app/src/main/java/com/example/ui/components/HeroAnimatedSprite.kt",
+      "sha256": "a16ff19871dce8e7688bfb02765db6f7c90eafabecff9d7e132301068e7994d5"
+    },
+    {
+      "name": "SonicAnimationCatalog.kt",
+      "path": "app/src/main/java/com/example/domain/animation/SonicAnimationCatalog.kt",
+      "sha256": "6883617c35712ea58b51e440d2acc289b44d1644d25b44fca8e019cd2ecf5b4a"
+    },
+    {
+      "name": "SpriteAtlasLoader.kt",
+      "path": "app/src/main/java/com/example/ui/animation/SpriteAtlasLoader.kt",
+      "sha256": "b04b70ab831312c36521b555730487cbf95f461dab96b7bda39bc7d16d6eb521"
+    },
+    {
+      "name": "SpriteAtlasModels.kt",
+      "path": "app/src/main/java/com/example/domain/animation/SpriteAtlasModels.kt",
+      "sha256": "781bad7af081905075a410152e20f543eb7dfcfd0c59f40c3085a791ac828f66"
+    }
+  ]
+}
