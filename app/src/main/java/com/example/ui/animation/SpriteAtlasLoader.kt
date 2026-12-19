@@ -117,12 +117,14 @@ fun validateAndResolveClip(
   if (manifest == null) {
     return SpriteClipResolution.Unavailable(SpriteAtlasValidationFailure.MISSING_MANIFEST)
   }
-  val resourceName = manifest.atlasResourceName
+  val clip = manifest.resolveClip(clipOrAliasId)
+  val resourceName = manifest.resolveAtlasResourceName(clipOrAliasId)
   if (resourceName.isNullOrBlank()) {
     return SpriteClipResolution.Unavailable(SpriteAtlasValidationFailure.MISSING_ATLAS_RESOURCE_NAME)
   }
-  val clip = manifest.resolveClip(clipOrAliasId)
-    ?: return SpriteClipResolution.Unavailable(SpriteAtlasValidationFailure.MISSING_CLIP)
+  if (clip == null) {
+    return SpriteClipResolution.Unavailable(SpriteAtlasValidationFailure.MISSING_CLIP)
+  }
 
   if (clip.artStatus != ClipArtStatus.PACKED_ATLAS) {
     return SpriteClipResolution.Unavailable(SpriteAtlasValidationFailure.CLIP_NOT_PACKED)
@@ -137,6 +139,16 @@ fun validateAndResolveClip(
     return SpriteClipResolution.Unavailable(SpriteAtlasValidationFailure.FRAME_COUNT_MISMATCH)
   }
   if (atlas == null) {
+    return SpriteClipResolution.Unavailable(SpriteAtlasValidationFailure.ATLAS_LOAD_FAILED)
+  }
+  val sanitizedExpected = AndroidDrawableAtlasSource.sanitizeResourceName(resourceName)
+  val sanitizedLoaded = AndroidDrawableAtlasSource.sanitizeResourceName(atlas.resourceName)
+  if (
+    atlas.resourceName != "inline_atlas" &&
+    sanitizedExpected != null &&
+    sanitizedLoaded != null &&
+    sanitizedLoaded != sanitizedExpected
+  ) {
     return SpriteClipResolution.Unavailable(SpriteAtlasValidationFailure.ATLAS_LOAD_FAILED)
   }
   if (atlas.width <= 0 || atlas.height <= 0) {
@@ -334,7 +346,7 @@ class SpriteAtlasRepository(
   }
 
   companion object {
-    const val DEFAULT_MAX_CACHE_KB: Int = 16 * 1024 // 16 MB pixel-atlas budget
+    const val DEFAULT_MAX_CACHE_KB: Int = 48 * 1024 // 48 MB pixel-atlas budget (holds multi-atlas Wave 1 concurrently)
   }
 }
 

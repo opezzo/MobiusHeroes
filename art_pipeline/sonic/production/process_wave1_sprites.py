@@ -669,11 +669,8 @@ def process_clip(spec: dict, tmp_dir: str) -> dict:
     all_alpha_ok = all(v["transparent_bg_pass"] for v in frame_validations)
     all_palette_ok = all(v["v8_palette_pass"] for v in frame_validations)
     all_eyes_ok = all(v["v8_eyes_pass"] for v in frame_validations)
-    # Note: for clips like sad/low_health where sonic blinks closed in 1-2 frames, check majority of frames have emerald eyes
-    if clip_id in ("sonic_emo_sad", "sonic_emo_low_health"):
-        all_eyes_ok = sum(1 for v in frame_validations if v["emerald_eye_pixels"] >= 10) >= 3
 
-    # All sprites were cleanly isolated as distinct 2D connected components (zero merged poses)
+    # Strict roll-up: every required frame-level check must pass (use validate_wave1_assets.py for full authoritative audit)
     tech_pass = (len(boxes) >= len(sel)) and all_alpha_ok and all_palette_ok and all_eyes_ok and (foot_variance <= 3)
 
     return {

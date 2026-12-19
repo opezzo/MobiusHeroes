@@ -70,7 +70,8 @@ import com.example.R
 import com.example.domain.model.AttributeSnapshot
 import com.example.domain.model.DefiningAttribute
 import com.example.domain.model.HeroCharacter
-import com.example.ui.components.ChibiRunnerCanvasSprite
+import com.example.domain.animation.SonicPresentationRouter
+import com.example.ui.components.HeroAnimatedSprite
 import com.example.ui.state.MobiusUiState
 import com.example.ui.theme.CharacterVisualTheme
 import com.example.ui.theme.MobiusLightPalette
@@ -426,10 +427,15 @@ private fun RosterHeroSlide(
             shape = CircleShape,
           ),
       ) {
-        ChibiRunnerCanvasSprite(
+        HeroAnimatedSprite(
           character = character,
+          clipId = SonicPresentationRouter.rosterShowcaseClip(
+            isActivePage = isActivePage,
+            isDeployed = isDeployed,
+            isFavorite = isFavorite,
+          ),
           spriteSize = 112.dp,
-          isRunning = isActivePage,
+          isRunning = false,
           showCodeLabel = false,
           useLightFoundation = true,
         )

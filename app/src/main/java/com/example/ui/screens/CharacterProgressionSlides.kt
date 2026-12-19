@@ -54,7 +54,8 @@ import com.example.domain.model.DefiningAttribute
 import com.example.domain.model.HeroCharacter
 import com.example.domain.model.MoveSlot
 import com.example.domain.model.UpgradeMaterial
-import com.example.ui.components.ChibiRunnerCanvasSprite
+import com.example.domain.animation.SonicPresentationRouter
+import com.example.ui.components.HeroAnimatedSprite
 import com.example.ui.state.MobiusUiState
 import com.example.ui.theme.CharacterVisualTheme
 import com.example.ui.theme.MobiusLightPalette
@@ -122,10 +123,14 @@ internal fun ProgressionOverviewSlide(
               shape = CircleShape,
             ),
         ) {
-          ChibiRunnerCanvasSprite(
+          HeroAnimatedSprite(
             character = hero,
+            clipId = SonicPresentationRouter.progressionSlideClip(
+              slide = ProgressionSlide.OVERVIEW,
+              recentlyLeveledUp = progState.level > 1 && progState.level == config.maxLevel,
+            ),
             spriteSize = 72.dp,
-            isRunning = true,
+            isRunning = false,
             useLightFoundation = true,
           )
         }

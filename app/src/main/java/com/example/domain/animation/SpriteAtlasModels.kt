@@ -101,6 +101,7 @@ data class AnimationClipSpec(
   val aerialFrames: List<Int> = emptyList(),
   val linkedMoveId: String? = null,
   val artStatus: ClipArtStatus = ClipArtStatus.PENDING_GENERATION,
+  val atlasResourceName: String? = null,
 ) {
   /**
    * Resolves the 0-based frame index at [elapsedMs] respecting [loopMode] and [holdFrameIndex].
@@ -154,10 +155,19 @@ data class CharacterSpriteManifest(
     clips.firstOrNull { it.linkedMoveId == moveId }
 
   /**
+   * Resolves the packed atlas resource name for [clipOrAliasId], preferring a per-clip atlas
+   * override when specified and falling back to the manifest-level [atlasResourceName].
+   */
+  fun resolveAtlasResourceName(clipOrAliasId: String): String? {
+    val clipAtlas = resolveClip(clipOrAliasId)?.atlasResourceName?.takeIf { it.isNotBlank() }
+    return clipAtlas ?: atlasResourceName?.takeIf { it.isNotBlank() }
+  }
+
+  /**
    * Returns true if the manifest points to a packed PNG atlas and the clip has sliced frame rects.
    */
   fun hasPackedAtlasFor(clipOrAliasId: String): Boolean =
-    !atlasResourceName.isNullOrBlank() && (resolveClip(clipOrAliasId)?.isPackedAtlasReady == true)
+    !resolveAtlasResourceName(clipOrAliasId).isNullOrBlank() && (resolveClip(clipOrAliasId)?.isPackedAtlasReady == true)
 }
 
 /**

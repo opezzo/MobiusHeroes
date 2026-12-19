@@ -64,7 +64,8 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.domain.model.HeroCharacter
 import com.example.domain.model.ShowcaseMode
-import com.example.ui.components.ChibiRunnerCanvasSprite
+import com.example.domain.animation.SonicPresentationRouter
+import com.example.ui.components.HeroAnimatedSprite
 import com.example.ui.components.ParallaxStageBackdrop
 import com.example.ui.components.PlaceholderTag
 import com.example.ui.state.MobiusUiState
@@ -131,9 +132,11 @@ fun TeamScreen(
       verticalAlignment = Alignment.Bottom,
     ) {
       showcaseRunners.forEachIndexed { idx, character ->
-        ChibiRunnerCanvasSprite(
+        HeroAnimatedSprite(
           character = character,
+          clipId = SonicPresentationRouter.teamRunwayClip(isScrolling = true),
           spriteSize = if (showcaseRunners.size <= 3) 82.dp else 68.dp,
+          environment = environment,
           isRunning = true,
           phaseOffset = idx * 0.9f,
           showCodeLabel = true,
@@ -616,8 +619,9 @@ private fun CombatDeploymentSlotCard(
     verticalAlignment = Alignment.CenterVertically,
   ) {
     if (character != null) {
-      ChibiRunnerCanvasSprite(
+      HeroAnimatedSprite(
         character = character,
+        clipId = SonicPresentationRouter.teamSlotClip(isDeployed = true),
         spriteSize = 34.dp,
         isRunning = false,
         useLightFoundation = true,
@@ -747,8 +751,9 @@ fun CharacterPickerRow(
       modifier = Modifier.padding(10.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      ChibiRunnerCanvasSprite(
+      HeroAnimatedSprite(
         character = character,
+        clipId = SonicPresentationRouter.teamSlotClip(isDeployed = isSelected),
         spriteSize = 48.dp,
         isRunning = isSelected,
         useLightFoundation = useLightFoundation,

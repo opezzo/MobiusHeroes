@@ -63,9 +63,10 @@ import androidx.compose.ui.unit.dp
 import com.example.domain.animation.CharacterSpriteRegistry
 import com.example.domain.animation.GlassVfxMotif
 import com.example.domain.animation.SonicAnimationCatalog
+import com.example.domain.animation.SonicPresentationRouter
 import com.example.domain.model.EnvironmentBackdrop
 import com.example.domain.model.HeroCharacter
-import com.example.ui.components.ChibiRunnerCanvasSprite
+import com.example.ui.components.HeroAnimatedSprite
 import com.example.ui.components.ParallaxStageBackdrop
 import com.example.ui.components.PlaceholderTag
 import com.example.ui.theme.EnvironmentAtmosphere
@@ -377,12 +378,15 @@ fun GlassVfxPreviewStage(
                 .fillMaxSize()
                 .offset(y = spriteLiftDp),
             ) {
-              ChibiRunnerCanvasSprite(
+              HeroAnimatedSprite(
                 character = hero,
+                clipId = SonicPresentationRouter.vfxLabClip(selectedPreset.clipId),
                 spriteSize = 112.dp,
+                environment = null,
                 isRunning = selectedPreset.motif == GlassVfxMotif.CHEVRON_SURGE,
                 showCodeLabel = false,
                 useLightFoundation = !darkCrystalMode,
+                vfxOverride = GlassVfxMotif.NONE,
               )
             }
           }

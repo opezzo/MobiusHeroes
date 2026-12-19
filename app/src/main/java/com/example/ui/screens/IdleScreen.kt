@@ -60,7 +60,8 @@ import com.example.domain.model.IdleSubTab
 import com.example.domain.model.ShopCurrency
 import com.example.domain.model.ShopListing
 import com.example.ui.components.ChaosShardIcon
-import com.example.ui.components.ChibiRunnerCanvasSprite
+import com.example.domain.animation.SonicPresentationRouter
+import com.example.ui.components.HeroAnimatedSprite
 import com.example.ui.components.GoldRingIcon
 import com.example.ui.components.ParallaxStageBackdrop
 import com.example.ui.components.PlaceholderTag
@@ -403,9 +404,15 @@ private fun IdleBannerCard(
       )
 
       // Left: Running single character showcase inside the banner (tap to inspect moves & stats)
-      ChibiRunnerCanvasSprite(
+      val bannerClipId = SonicPresentationRouter.idleBannerClip(
+        recentlyClaimed = banner.pendingRings == 0 && banner.pendingShards == 0 && banner.progressFraction < 0.05f,
+        isGathering = true,
+      )
+      HeroAnimatedSprite(
         character = character,
+        clipId = bannerClipId,
         spriteSize = 86.dp,
+        environment = env,
         isRunning = true,
         showCodeLabel = false,
         useLightFoundation = true,
@@ -597,8 +604,9 @@ private fun FriendAssistCard(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       if (favoriteHero != null) {
-        ChibiRunnerCanvasSprite(
+        HeroAnimatedSprite(
           character = favoriteHero,
+          clipId = SonicPresentationRouter.friendAssistClip(isSelected = isSelected),
           spriteSize = 54.dp,
           isRunning = isSelected,
           useLightFoundation = true,

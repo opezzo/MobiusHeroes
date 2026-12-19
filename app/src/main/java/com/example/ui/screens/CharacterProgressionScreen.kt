@@ -57,7 +57,8 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.domain.model.MoveSlot
 import com.example.domain.progression.CharacterProgressionEngine
-import com.example.ui.components.ChibiRunnerCanvasSprite
+import com.example.domain.animation.SonicAnimationCatalog
+import com.example.ui.components.HeroAnimatedSprite
 import com.example.ui.state.MobiusUiState
 import com.example.ui.theme.MobiusLightPalette
 import com.example.ui.theme.resolveCharacterVisualTheme
@@ -223,8 +224,9 @@ fun CharacterProgressionScreen(
             .testTag("progression_hero_${hero.id}"),
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          ChibiRunnerCanvasSprite(
+          HeroAnimatedSprite(
             character = hero,
+            clipId = if (selected) SonicAnimationCatalog.CLIP_COMBAT_READY else SonicAnimationCatalog.CLIP_IDLE,
             spriteSize = 26.dp,
             isRunning = false,
             useLightFoundation = true,

@@ -58,7 +58,8 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.domain.model.CustomizationSlot
 import com.example.domain.model.ProfileCustomizationOption
-import com.example.ui.components.ChibiRunnerCanvasSprite
+import com.example.domain.animation.SonicPresentationRouter
+import com.example.ui.components.HeroAnimatedSprite
 import com.example.ui.components.PlaceholderTag
 import com.example.ui.state.MobiusUiState
 import com.example.ui.theme.MobiusLightPalette
@@ -194,8 +195,9 @@ fun ProfileScreen(
                   .border(1.25.dp, frameColor.copy(alpha = 0.5f), RoundedCornerShape(18.dp))
                   .padding(8.dp),
               ) {
-                ChibiRunnerCanvasSprite(
+                HeroAnimatedSprite(
                   character = favHero,
+                  clipId = SonicPresentationRouter.profilePoseClip(poseOption?.id),
                   spriteSize = 74.dp,
                   isRunning = poseOption?.id == "pose_sprint",
                   useLightFoundation = true,

@@ -66,30 +66,36 @@ class SonicIdleProductionSliceTest {
   val composeTestRule = createComposeRule()
 
   @Test
-  fun `sonic_idle production atlas decodes cleanly and is the sole packed clip in Sonic manifest`() {
+  fun `sonic_idle production atlas decodes cleanly with 8 frames while preserving Phase 2B recovery atlas and Wave 2-4 fallbacks`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val manifest = CharacterSpriteRegistry.manifestFor(SonicAnimationCatalog.CHARACTER_ID)
     assertNotNull(manifest)
     manifest!!
 
-    assertEquals(SonicAnimationCatalog.ATLAS_IDLE_V1, manifest.atlasResourceName)
+    assertEquals(SonicAnimationCatalog.ATLAS_WAVE1_CORE_V1, manifest.atlasResourceName)
     assertEquals(43, manifest.clips.size)
     assertEquals(3, manifest.aliases.size)
 
     val repo = SpriteAtlasRepository()
     val loaded = repo.loadAtlasSync(context, manifest.atlasResourceName)
-    assertNotNull("Production drawable sonic_idle_atlas_v1 must decode via AndroidDrawableAtlasSource", loaded)
+    assertNotNull("Production drawable sonic_wave1_core_atlas_v1 must decode via AndroidDrawableAtlasSource", loaded)
     loaded!!
 
-    assertEquals(960, loaded.width)
-    assertEquals(736, loaded.height)
+    assertEquals(1920, loaded.width)
+    assertEquals(1840, loaded.height)
     assertEquals(1, repo.decodeAttempts)
 
-    // sonic_idle resolves cleanly to Ready with 6 non-overlapping 320x368 FrameRects
+    // Verify preserved Phase 2B recovery atlas remains intact in drawable-nodpi
+    val legacyRecovery = repo.loadAtlasSync(context, SonicAnimationCatalog.ATLAS_IDLE_V1)
+    assertNotNull("Preserved Phase 2B recovery atlas sonic_idle_atlas_v1 must remain decodable", legacyRecovery)
+    assertEquals(960, legacyRecovery!!.width)
+    assertEquals(736, legacyRecovery.height)
+
+    // sonic_idle resolves cleanly to Ready with 8 non-overlapping 320x368 FrameRects
     val resolution = validateAndResolveClip(manifest, SonicAnimationCatalog.CLIP_IDLE, loaded)
     assertTrue("Expected sonic_idle to resolve to Ready, got $resolution", resolution is SpriteClipResolution.Ready)
     val ready = resolution as SpriteClipResolution.Ready
-    assertEquals(6, ready.clip.frameCount)
+    assertEquals(8, ready.clip.frameCount)
     assertEquals(8, ready.clip.fps)
     assertEquals(AnimationLoopMode.LOOP, ready.clip.loopMode)
     assertEquals(SpritePivot(0.5f, 1.0f), ready.clip.pivot)
@@ -98,30 +104,39 @@ class SonicIdleProductionSliceTest {
         FrameRect(0, 0, 320, 368),
         FrameRect(320, 0, 320, 368),
         FrameRect(640, 0, 320, 368),
+        FrameRect(960, 0, 320, 368),
+        FrameRect(1280, 0, 320, 368),
+        FrameRect(1600, 0, 320, 368),
         FrameRect(0, 368, 320, 368),
         FrameRect(320, 368, 320, 368),
-        FrameRect(640, 368, 320, 368),
       ),
       ready.clip.frames,
     )
 
-    // Strictly verify all 42 other clips and all 3 aliases stay unpacked and preserve fallback
-    val otherClips = manifest.clips.filter { it.clipId != SonicAnimationCatalog.CLIP_IDLE }
-    assertEquals(42, otherClips.size)
-    for (clip in otherClips) {
-      assertTrue("Clip ${clip.clipId} must not be PACKED_ATLAS in Phase 2B", clip.artStatus != ClipArtStatus.PACKED_ATLAS)
-      assertTrue("Clip ${clip.clipId} must not have packed FrameRects in Phase 2B", clip.frames.isEmpty())
+    // Strictly verify all 30 non-Wave-1 clips and the 2 non-Wave-1 aliases stay unpacked and preserve fallback
+    val nonWave1Clips = manifest.clips.filter { it.clipId !in SonicAnimationCatalog.WAVE1_PACKED_CLIP_IDS }
+    assertEquals(30, nonWave1Clips.size)
+    for (clip in nonWave1Clips) {
+      assertTrue("Clip ${clip.clipId} must not be PACKED_ATLAS before Wave 2+", clip.artStatus != ClipArtStatus.PACKED_ATLAS)
+      assertTrue("Clip ${clip.clipId} must not have packed FrameRects before Wave 2+", clip.frames.isEmpty())
       assertFalse(manifest.hasPackedAtlasFor(clip.clipId))
       assertEquals(
         SpriteClipResolution.Unavailable(SpriteAtlasValidationFailure.CLIP_NOT_PACKED),
         validateAndResolveClip(manifest, clip.clipId, loaded),
       )
     }
-    for (alias in manifest.aliases.keys) {
-      assertFalse("Alias $alias must stay unpacked in Phase 2B", manifest.hasPackedAtlasFor(alias))
+    assertTrue(
+      "Preserved alias sonic_exit_victory must resolve to packed Wave 1 sonic_emo_victory",
+      manifest.hasPackedAtlasFor(SonicAnimationCatalog.ALIAS_EXIT_VICTORY),
+    )
+    for (unpackedAlias in listOf(
+      SonicAnimationCatalog.ALIAS_STATUS_STUNNED,
+      SonicAnimationCatalog.ALIAS_STATUS_UNCONSCIOUS,
+    )) {
+      assertFalse("Alias $unpackedAlias must stay unpacked before Wave 2+", manifest.hasPackedAtlasFor(unpackedAlias))
       assertEquals(
         SpriteClipResolution.Unavailable(SpriteAtlasValidationFailure.CLIP_NOT_PACKED),
-        validateAndResolveClip(manifest, alias, loaded),
+        validateAndResolveClip(manifest, unpackedAlias, loaded),
       )
     }
   }
@@ -135,45 +150,20 @@ class SonicIdleProductionSliceTest {
     assertNotNull("Expected sonic_idle_atlas_v1 ImageBitmap to decode in native Skia mode", imageBitmap)
     imageBitmap!!
     val androidAtlas = imageBitmap.asAndroidBitmap()
-    assertEquals(960, androidAtlas.width)
-    assertEquals(736, androidAtlas.height)
+    assertEquals(1920, androidAtlas.width)
+    assertEquals(1840, androidAtlas.height)
 
     val repo = SpriteAtlasRepository()
     val loadedAtlas = repo.loadAtlasSync(context, manifest.atlasResourceName)!!
     val ready = validateAndResolveClip(manifest, SonicAnimationCatalog.CLIP_IDLE, loadedAtlas) as SpriteClipResolution.Ready
 
-    // Render all 6 frames through the exact production draw spec (128x148 stage cells)
-    // and build a side-by-side preview sheet on both dark-stage and sunlit-stage backdrops
+    // Render all 8 approved Wave 1 idle frames through the exact production draw spec (128x148 stage cells)
     val cellW = 128
     val cellH = 148
-    val compositeW = cellW * 6
-    val compositeH = cellH * 2
-    val composite = Bitmap.createBitmap(compositeW, compositeH, Bitmap.Config.ARGB_8888)
-    for (y in 0 until compositeH) {
-      val bg = if (y < cellH) {
-        // Dark Mobius crystal stage backdrop (#0D1838) with subtle gold baseline on bottom 2px
-        if (y >= cellH - 2) AndroidColor.argb(255, 255, 202, 44) else AndroidColor.argb(255, 13, 24, 56)
-      } else {
-        // Sunlit Green Hill stage backdrop (sky blue top + meadow grass bottom)
-        val localY = y - cellH
-        if (localY >= cellH - 2) {
-          AndroidColor.argb(255, 42, 118, 52)
-        } else if (localY >= cellH - 26) {
-          AndroidColor.argb(255, 86, 174, 82)
-        } else {
-          AndroidColor.argb(255, 138, 208, 255)
-        }
-      }
-      for (x in 0 until compositeW) {
-        composite.setPixel(x, y, bg)
-      }
-    }
-    val compositeCanvas = ComposeCanvas(composite.asImageBitmap())
-
     val frameBitmaps = mutableListOf<Bitmap>()
     val bottomOpaqueRows = mutableListOf<Int>()
 
-    for (idx in 0 until 6) {
+    for (idx in 0 until 8) {
       val rect = ready.frameRectAt(idx * 125L)
 
       // 1. Source cell alpha checks (corners transparent, character opaque, feet on bottom row)
@@ -205,26 +195,6 @@ class SonicIdleProductionSliceTest {
       )
       frameBitmaps.add(renderedCell)
 
-      // Also composite onto both dark and sunlit backdrop rows for visual inspection
-      val darkOffset = drawSpec.dstOffset.copy(x = drawSpec.dstOffset.x + idx * cellW)
-      compositeCanvas.drawImageRect(
-        image = loadedAtlas.bitmap,
-        srcOffset = drawSpec.srcOffset,
-        srcSize = drawSpec.srcSize,
-        dstOffset = darkOffset,
-        dstSize = drawSpec.dstSize,
-        paint = nearestPaint,
-      )
-      val lightOffset = drawSpec.dstOffset.copy(x = drawSpec.dstOffset.x + idx * cellW, y = drawSpec.dstOffset.y + cellH)
-      compositeCanvas.drawImageRect(
-        image = loadedAtlas.bitmap,
-        srcOffset = drawSpec.srcOffset,
-        srcSize = drawSpec.srcSize,
-        dstOffset = lightOffset,
-        dstSize = drawSpec.dstSize,
-        paint = nearestPaint,
-      )
-
       // Measure opaque pixel count and bottom-most rendered foot row
       var opaqueCount = 0
       var maxY = -1
@@ -240,16 +210,16 @@ class SonicIdleProductionSliceTest {
       bottomOpaqueRows.add(maxY)
     }
 
-    // All 6 rendered frames must lock their shoe baseline tightly at the bottom of the stage cell
+    // All 8 rendered frames must lock their shoe baseline tightly at the bottom of the stage cell
     val baselineSpread = bottomOpaqueRows.max() - bottomOpaqueRows.min()
     assertTrue(
-      "Expected rock-steady bottom-center foot alignment across 6 frames (rows=$bottomOpaqueRows)",
+      "Expected rock-steady bottom-center foot alignment across 8 frames (rows=$bottomOpaqueRows)",
       baselineSpread <= 1,
     )
 
     // Adjacent frames must actually animate (distinct pixel content between consecutive poses)
-    for (idx in 0 until 6) {
-      val nextIdx = (idx + 1) % 6
+    for (idx in 0 until 8) {
+      val nextIdx = (idx + 1) % 8
       val a = frameBitmaps[idx]
       val b = frameBitmaps[nextIdx]
       var changedPixels = 0
@@ -265,24 +235,15 @@ class SonicIdleProductionSliceTest {
         changedPixels > 200,
       )
     }
-
-    // Persist rendered preview to the session artifacts folder when running inside AI Studio for visual inspection
-    val artifactDir = File("/app/applet/.aistudio/artifacts/brain/73b94c7d-04f9-4674-9e2f-81c84bc288d2")
-    if (artifactDir.isDirectory) {
-      val previewFile = File(artifactDir, "phase2b_rendered_playback_preview.png")
-      FileOutputStream(previewFile).use { out ->
-        composite.compress(Bitmap.CompressFormat.PNG, 100, out)
-      }
-    }
   }
 
   @Test
-  fun `HeroAnimatedSprite plays production sonic_idle across all 6 frames, loops smoothly, and preserves fallback on other clips`() {
+  fun `HeroAnimatedSprite plays production sonic_idle across all 8 frames, loops smoothly, and preserves fallback on unpacked Wave 2+ clips`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val sonic = PlaceholderMobiusRepository().getCharacters().first { it.id == SonicAnimationCatalog.CHARACTER_ID }
     val prodRepo = SpriteAtlasRepository()
     // Pre-warm real Android drawable cache so frame 0 is synchronous under manual Compose test clock
-    val preloaded = prodRepo.loadAtlasSync(context, SonicAnimationCatalog.ATLAS_IDLE_V1)
+    val preloaded = prodRepo.loadAtlasSync(context, SonicAnimationCatalog.ATLAS_WAVE1_CORE_V1)
     assertNotNull(preloaded)
 
     val renderedFrames = mutableListOf<SpriteRenderedFrameInfo>()
@@ -302,10 +263,10 @@ class SonicIdleProductionSliceTest {
             phaseOffset = recompositionSignal * 0.01f,
             onFrameRendered = { renderedFrames.add(it) },
           )
-          // Another Sonic clip must stay safely on ChibiRunnerCanvasSprite fallback
+          // Unpacked Wave 2+ Sonic clip must stay safely on ChibiRunnerCanvasSprite fallback
           HeroAnimatedSprite(
             character = sonic.copy(id = "sonic_unpacked_check"),
-            clipId = SonicAnimationCatalog.CLIP_MISSION_RUN,
+            clipId = SonicAnimationCatalog.CLIP_ATK_H01_M1,
             spriteSize = 72.dp,
             isRunning = false,
             manifestOverride = SonicAnimationCatalog.manifest,
@@ -323,10 +284,10 @@ class SonicIdleProductionSliceTest {
 
     assertTrue(renderedFrames.isNotEmpty())
     assertEquals(0, renderedFrames.last().frameIndex)
-    assertEquals(SonicAnimationCatalog.ATLAS_IDLE_V1, renderedFrames.last().atlasResourceName)
+    assertEquals(SonicAnimationCatalog.ATLAS_WAVE1_CORE_V1, renderedFrames.last().atlasResourceName)
     assertEquals(FilterQuality.None, renderedFrames.last().filterQuality)
 
-    // Step through all 6 frames at 8 fps (125ms per frame)
+    // Step through all 8 frames at 8 fps (125ms per frame)
     composeTestRule.mainClock.advanceTimeBy(140L)
     assertEquals(1, renderedFrames.last().frameIndex)
     composeTestRule.onNodeWithTag("hero_atlas_sprite_${sonic.id}").assert(
@@ -354,11 +315,17 @@ class SonicIdleProductionSliceTest {
     composeTestRule.mainClock.advanceTimeBy(125L)
     assertEquals(5, renderedFrames.last().frameIndex)
 
-    // Loop wrap back to frame 0 (6 * 125ms = 750ms)
+    composeTestRule.mainClock.advanceTimeBy(125L)
+    assertEquals(6, renderedFrames.last().frameIndex)
+
+    composeTestRule.mainClock.advanceTimeBy(125L)
+    assertEquals(7, renderedFrames.last().frameIndex)
+
+    // Loop wrap back to frame 0 (8 * 125ms = 1000ms)
     composeTestRule.mainClock.advanceTimeBy(125L)
     assertEquals(0, renderedFrames.last().frameIndex)
 
-    assertEquals(setOf(0, 1, 2, 3, 4, 5), renderedFrames.map { it.frameIndex }.toSet())
+    assertEquals(setOf(0, 1, 2, 3, 4, 5, 6, 7), renderedFrames.map { it.frameIndex }.toSet())
     assertTrue(renderedFrames.all { it.filterQuality == FilterQuality.None })
     assertTrue(renderedFrames.all { it.clipId == SonicAnimationCatalog.CLIP_IDLE })
   }

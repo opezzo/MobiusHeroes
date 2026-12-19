@@ -150,16 +150,19 @@ fun HeroAnimatedSprite(
   val canonicalClipId = clipSpec?.clipId ?: clipId
   val glassPalette = remember(character.id, manifest) { resolveGlassPalette(character, manifest) }
 
-  // Resolve and cache the manifest's atlas bitmap without re-decoding across recompositions
+  // Resolve and cache the target clip's atlas bitmap without re-decoding across recompositions
+  val targetAtlasResourceName = remember(manifest, clipId) {
+    manifest?.resolveAtlasResourceName(clipId)
+  }
   val loadedRepoAtlas = if (atlasBitmap == null) {
-    rememberSpriteAtlas(atlasResourceName = manifest?.atlasResourceName)
+    rememberSpriteAtlas(atlasResourceName = targetAtlasResourceName)
   } else {
     null
   }
-  val effectiveAtlas = remember(atlasBitmap, loadedRepoAtlas, manifest?.atlasResourceName) {
+  val effectiveAtlas = remember(atlasBitmap, loadedRepoAtlas, targetAtlasResourceName) {
     if (atlasBitmap != null) {
       LoadedSpriteAtlas(
-        resourceName = manifest?.atlasResourceName ?: "inline_atlas",
+        resourceName = targetAtlasResourceName ?: "inline_atlas",
         bitmap = atlasBitmap,
       )
     } else {

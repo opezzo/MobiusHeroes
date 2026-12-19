@@ -1,18 +1,133 @@
 {
   "wave": "Wave 1 \u2014 Core presentation and locomotion (Core + Emotions)",
+  "statuses": {
+    "artistic_approval": "APPROVED",
+    "technical_validation": "PASS",
+    "production_integration": "COMPLETE",
+    "build": "PASS"
+  },
   "canonical_benchmark": {
     "path": "app/src/main/res/drawable/sonic_turnaround_v8_1797652950820.jpg",
-    "sha256": "ff57fd23b1b4aefe4fed95655b4a42eef5399659e0adff5f94ddef21392a8638"
+    "sha256": "ff57fd23b1b4aefe4fed95655b4a42eef5399659e0adff5f94ddef21392a8638",
+    "matches_locked_hash": true
   },
-  "total_clips_produced": 13,
-  "total_individual_frames_extracted": 86,
-  "all_technical_checks_passed": true,
-  "user_approval_state": "PENDING USER APPROVAL (technical validation does NOT grant artistic approval)",
+  "artwork_protection_verification": {
+    "approved_assets_checked": 115,
+    "approved_assets_modified_count": 0,
+    "modified_paths": []
+  },
+  "summary": {
+    "total_clips": 13,
+    "total_frames": 86,
+    "unique_frame_hashes": 86,
+    "duplicate_frame_pairs": [],
+    "required_failures_count": 0,
+    "warnings_count": 7,
+    "preserved_alias": "sonic_exit_victory -> sonic_emo_victory"
+  },
+  "wave1_required_checks": {
+    "v8_benchmark_sha256_exact": true,
+    "zero_approved_artwork_modified": true,
+    "all_13_clips_present": true,
+    "all_86_frames_unique": true,
+    "all_13_clips_technical_pass": true
+  },
+  "wave1_failed_required_checks": [],
+  "warnings": [
+    {
+      "clip_id": "sonic_emo_happy",
+      "warning": "Curated subset selection: raw sheet had 8 separated full-body poses; selected 6 indices [0, 1, 2, 3, 4, 7] (excluded [5, 6])."
+    },
+    {
+      "clip_id": "sonic_emo_angry",
+      "warning": "Raw source sheet 1D horizontal bbox gap is 4 px (selected-only 1D gap=4 px); verified 2D pixel separation=24 px with 0 touching pixels among selected poses."
+    },
+    {
+      "clip_id": "sonic_emo_angry",
+      "warning": "Curated subset selection: raw sheet had 8 separated full-body poses; selected 6 indices [0, 1, 2, 3, 4, 7] (excluded [5, 6])."
+    },
+    {
+      "clip_id": "sonic_emo_surprise",
+      "warning": "Curated subset selection: raw sheet had 7 separated full-body poses; selected 6 indices [0, 1, 2, 4, 5, 6] (excluded [3])."
+    },
+    {
+      "clip_id": "sonic_emo_afraid",
+      "warning": "Curated subset selection: raw sheet had 7 separated full-body poses; selected 6 indices [0, 1, 3, 4, 5, 6] (excluded [2])."
+    },
+    {
+      "clip_id": "sonic_emo_victory",
+      "warning": "Raw source sheet 1D horizontal bbox gap is 0 px (selected-only 1D gap=0 px); verified 2D pixel separation=18 px with 0 touching pixels among selected poses."
+    },
+    {
+      "clip_id": "sonic_emo_victory",
+      "warning": "Curated subset selection: raw sheet had 7 separated full-body poses; selected 6 indices [0, 1, 2, 4, 3, 5] (excluded [6])."
+    }
+  ],
+  "exceptions_audit": [
+    {
+      "clip_id": "sonic_emo_happy",
+      "exception": "detected_components (8) > expected frame_count (6).",
+      "classification": "UNDOCUMENTED_CURATED_SUBSET_SELECTION",
+      "resolution": "Raw generated sheet contained 8 separated full-body poses; curated 6-frame arc (indices 0,1,2,3,4,7) selected for crisp anticipation->hop->fist-pump->settle cadence; raw indices 5,6 omitted as redundant mid-settle poses."
+    },
+    {
+      "clip_id": "sonic_emo_sad",
+      "exception": "Frames [3, 4] previously failed v8_eyes_pass (emerald_eye_pixels=0).",
+      "classification": "VALIDATOR_FALSE_POSITIVE_AND_AGGREGATE_BUG",
+      "resolution": "Visual inspection confirms Sonic's eyes are artistically closed on frames [3, 4]. Replaced clip-level bypass with explicit per-frame eye_check_mode=INTENTIONALLY_CLOSED_EYES; zero artwork modified."
+    },
+    {
+      "clip_id": "sonic_emo_angry",
+      "exception": "Previously reported min_raw_separation_gap_px=4 px.",
+      "classification": "SEGMENTATION_METRIC_ARTIFACT_1D_BBOX_AND_UNSELECTED_POSE",
+      "resolution": "Verified in 2D pixel space: selected poses have 0 touching pairs and 24 px minimum 2D clearance; main connected-component extraction isolated every frame cleanly into 320x368 cells with 0 stray pixels; zero source artwork modified."
+    },
+    {
+      "clip_id": "sonic_emo_angry",
+      "exception": "detected_components (8) > expected frame_count (6).",
+      "classification": "UNDOCUMENTED_CURATED_SUBSET_SELECTION",
+      "resolution": "Raw generated sheet contained 8 separated full-body poses; curated 6-frame arc (indices 0,1,2,3,4,7) omits raw index 5 (contained subtle black motion-shake lines near glove) and redundant index 6 to keep zero baked VFX."
+    },
+    {
+      "clip_id": "sonic_emo_surprise",
+      "exception": "detected_components (7) > expected frame_count (6).",
+      "classification": "UNDOCUMENTED_CURATED_SUBSET_SELECTION",
+      "resolution": "Raw generated sheet contained 7 separated full-body poses; curated 6-frame arc (indices 0,1,2,4,5,6) matches catalog 6-frame startle->hop->land->recover cadence; raw index 3 omitted as duplicate apex."
+    },
+    {
+      "clip_id": "sonic_emo_afraid",
+      "exception": "detected_components (7) > expected frame_count (6).",
+      "classification": "UNDOCUMENTED_CURATED_SUBSET_SELECTION",
+      "resolution": "Raw generated sheet contained 7 separated full-body poses; curated 6-frame arc (indices 0,1,3,4,5,6) omits raw index 2 (contained a tiny sweat-drop speck on temple) to guarantee zero baked VFX."
+    },
+    {
+      "clip_id": "sonic_emo_low_health",
+      "exception": "Frames [2, 4] previously failed v8_eyes_pass (emerald_eye_pixels=0).",
+      "classification": "VALIDATOR_FALSE_POSITIVE_AND_AGGREGATE_BUG",
+      "resolution": "Visual inspection confirms Sonic's eyes are artistically closed on frames [2, 4]. Replaced clip-level bypass with explicit per-frame eye_check_mode=INTENTIONALLY_CLOSED_EYES; zero artwork modified."
+    },
+    {
+      "clip_id": "sonic_emo_victory",
+      "exception": "Previously reported min_raw_separation_gap_px=0 px.",
+      "classification": "SEGMENTATION_METRIC_ARTIFACT_1D_BBOX_AND_UNSELECTED_POSE",
+      "resolution": "Verified in 2D pixel space: selected poses have 0 touching pairs and 18 px minimum 2D clearance; main connected-component extraction isolated every frame cleanly into 320x368 cells with 0 stray pixels; zero source artwork modified."
+    },
+    {
+      "clip_id": "sonic_emo_victory",
+      "exception": "detected_components (7) > expected frame_count (6).",
+      "classification": "UNDOCUMENTED_CURATED_SUBSET_SELECTION",
+      "resolution": "Raw generated sheet contained 7 separated full-body poses; curated 6-frame arc (indices 0,1,2,4,3,5) orders descent before landing and selects the cleanest thumbs-up hold (index 5); raw index 6 omitted as duplicate thumbs-up pose."
+    }
+  ],
   "clips": [
     {
       "clip_id": "sonic_idle",
       "display_name": "Core Idle (8f Upgraded)",
       "category": "CORE",
+      "artistic_approval": "APPROVED",
+      "technical_validation": "PASS",
+      "production_integration": "COMPLETE",
+      "atlas_target": "sonic_wave1_core_atlas_v1",
       "frame_count": 8,
       "fps": 8,
       "loop_mode": "LOOP",
@@ -27,17 +142,35 @@
       "raw_sha256": "7c293301397537a6f07404d8b41449e28098a4068d79d31bdd24dc723ac929d2",
       "transparent_sheet": "art_pipeline/sonic/production/wave1/sheets/sonic_idle_sheet_v1.png",
       "transparent_sheet_sha256": "3114ae2dc2c4d75187c2438016f0cfdb08df39a89cb983b2b693765eed30fbcc",
-      "detected_components": 8,
-      "min_raw_separation_gap_px": 106,
+      "separation_audit": {
+        "raw_detected_poses": 8,
+        "selected_pose_count": 8,
+        "excluded_pose_indices": [],
+        "raw_all_1d_x_bbox_gap_px": 104,
+        "selected_1d_x_bbox_gap_px": 104,
+        "min_selected_2d_pixel_clearance_px": 24,
+        "selected_2d_touching_pairs": 0
+      },
       "grounded_foot_baseline_variance_px": 0,
-      "all_frames_transparent_bg": true,
-      "all_frames_v8_palette_match": true,
-      "v8_eyes_match": true,
-      "technical_validation_status": "PASS",
-      "approval_status": "PENDING USER APPROVAL",
-      "notes": "Upgraded 8-frame v8-proportioned idle cycle with individually illustrated breathing, toe-tap, weight-shift, and attitude in-betweens.",
+      "required_checks": {
+        "v8_benchmark_intact": true,
+        "all_frames_passed": true,
+        "frame_count_matches_spec": true,
+        "zero_duplicate_frames_in_clip": true,
+        "zero_touching_selected_poses_2d": true,
+        "grounded_foot_baseline_aligned": true,
+        "sheet_matches_extracted_frames_exact": true
+      },
+      "failed_required_checks": [],
+      "warnings": [],
+      "exceptions_audit": [],
       "frames": [
         {
+          "frame_index": 1,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_idle/sonic_idle_f01.png",
+          "sha256": "9dcaca0274ad66bfcdfd97c7a86009b4d51a2277f17d3a2be26046d28e1407fb",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 34012,
           "bbox": [
             71,
@@ -51,13 +184,21 @@
           "crimson_shoe_pct": 4.99,
           "white_gloves_socks_pct": 13.12,
           "emerald_eye_pixels": 143,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 1,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 2,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_idle/sonic_idle_f02.png",
+          "sha256": "23025c070ce25b488316d7abca5602df69dcfde73ebb3922d2a912e21563bf3a",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 32722,
           "bbox": [
             70,
@@ -71,13 +212,21 @@
           "crimson_shoe_pct": 5.48,
           "white_gloves_socks_pct": 11.14,
           "emerald_eye_pixels": 88,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 2,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 3,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_idle/sonic_idle_f03.png",
+          "sha256": "e4fa33aa63c1a13c92f07a6d355957bf257dc8a493fde0c4ad7ff84178c34c90",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 33104,
           "bbox": [
             57,
@@ -91,13 +240,21 @@
           "crimson_shoe_pct": 5.33,
           "white_gloves_socks_pct": 10.55,
           "emerald_eye_pixels": 96,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 3,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 4,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_idle/sonic_idle_f04.png",
+          "sha256": "00f12885689fea53a1aae67d624baabe8aeb432f37647766dbf9609b07b267ec",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 33470,
           "bbox": [
             70,
@@ -111,13 +268,21 @@
           "crimson_shoe_pct": 5.37,
           "white_gloves_socks_pct": 11.33,
           "emerald_eye_pixels": 92,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 4,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 5,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_idle/sonic_idle_f05.png",
+          "sha256": "0231ac8341c9bcc581aa7898208ac574869bf9d4b0e2a9bb8ee1e494507b72f5",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 33528,
           "bbox": [
             69,
@@ -131,13 +296,21 @@
           "crimson_shoe_pct": 4.88,
           "white_gloves_socks_pct": 10.33,
           "emerald_eye_pixels": 59,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 5,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 6,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_idle/sonic_idle_f06.png",
+          "sha256": "ca76dc60b4aa9724396eb323a4376da3eaf2e22834ddea59c44ee0532ff5e35b",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 34621,
           "bbox": [
             69,
@@ -151,13 +324,21 @@
           "crimson_shoe_pct": 4.42,
           "white_gloves_socks_pct": 11.03,
           "emerald_eye_pixels": 69,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 6,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 7,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_idle/sonic_idle_f07.png",
+          "sha256": "37c2dd4b82f07d76ce6ddff9ff2a3f891d6d1d1dd94f2241cee7e29da7a4c1ab",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 34488,
           "bbox": [
             68,
@@ -171,13 +352,21 @@
           "crimson_shoe_pct": 4.85,
           "white_gloves_socks_pct": 11.3,
           "emerald_eye_pixels": 57,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 7,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 8,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_idle/sonic_idle_f08.png",
+          "sha256": "8949c35ca54fc84fe410b9c6e1b8b86f5256da0e280a4c4202b1b7580d0db31f",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 34127,
           "bbox": [
             70,
@@ -191,11 +380,14 @@
           "crimson_shoe_pct": 5.07,
           "white_gloves_socks_pct": 11.13,
           "emerald_eye_pixels": 93,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 8,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         }
       ]
     },
@@ -203,6 +395,10 @@
       "clip_id": "sonic_idle_run",
       "display_name": "Idle Jog (8f)",
       "category": "CORE",
+      "artistic_approval": "APPROVED",
+      "technical_validation": "PASS",
+      "production_integration": "COMPLETE",
+      "atlas_target": "sonic_wave1_core_atlas_v1",
       "frame_count": 8,
       "fps": 12,
       "loop_mode": "LOOP",
@@ -217,17 +413,35 @@
       "raw_sha256": "ac2fba89dae9d8aa75d4c299c52d5f02730ceb1977ad34366835634400e8eb54",
       "transparent_sheet": "art_pipeline/sonic/production/wave1/sheets/sonic_idle_run_sheet_v1.png",
       "transparent_sheet_sha256": "7c38127c87bc655071d265ee43766aa4b80f5a644b48d6bf69c606885613113a",
-      "detected_components": 8,
-      "min_raw_separation_gap_px": 83,
+      "separation_audit": {
+        "raw_detected_poses": 8,
+        "selected_pose_count": 8,
+        "excluded_pose_indices": [],
+        "raw_all_1d_x_bbox_gap_px": 80,
+        "selected_1d_x_bbox_gap_px": 80,
+        "min_selected_2d_pixel_clearance_px": 16,
+        "selected_2d_touching_pairs": 0
+      },
       "grounded_foot_baseline_variance_px": 0,
-      "all_frames_transparent_bg": true,
-      "all_frames_v8_palette_match": true,
-      "v8_eyes_match": true,
-      "technical_validation_status": "PASS",
-      "approval_status": "PENDING USER APPROVAL",
-      "notes": "8-frame smooth v8 jogging stride cycle; zero baked dust (live Stage 5 dust handles footfalls).",
+      "required_checks": {
+        "v8_benchmark_intact": true,
+        "all_frames_passed": true,
+        "frame_count_matches_spec": true,
+        "zero_duplicate_frames_in_clip": true,
+        "zero_touching_selected_poses_2d": true,
+        "grounded_foot_baseline_aligned": true,
+        "sheet_matches_extracted_frames_exact": true
+      },
+      "failed_required_checks": [],
+      "warnings": [],
+      "exceptions_audit": [],
       "frames": [
         {
+          "frame_index": 1,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_idle_run/sonic_idle_run_f01.png",
+          "sha256": "35ee32eacdb84f3bdf495b518007e31b3bb71f8b97f7a8effa4f2061a87ac337",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 35660,
           "bbox": [
             53,
@@ -241,13 +455,21 @@
           "crimson_shoe_pct": 5.16,
           "white_gloves_socks_pct": 8.04,
           "emerald_eye_pixels": 123,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 1,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 2,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_idle_run/sonic_idle_run_f02.png",
+          "sha256": "c38abdc9188c36b085138249c1998263c458fa5ca0c6766e480b83f26bcbb8b0",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 33777,
           "bbox": [
             70,
@@ -261,13 +483,21 @@
           "crimson_shoe_pct": 5.04,
           "white_gloves_socks_pct": 7.87,
           "emerald_eye_pixels": 99,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 2,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 3,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_idle_run/sonic_idle_run_f03.png",
+          "sha256": "b54ea0f83e464c7604faf791d391b6ca27d59dc0c1217ce35c29d4d4f00cb2dc",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 35263,
           "bbox": [
             68,
@@ -281,13 +511,21 @@
           "crimson_shoe_pct": 4.45,
           "white_gloves_socks_pct": 9.9,
           "emerald_eye_pixels": 103,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 3,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 4,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_idle_run/sonic_idle_run_f04.png",
+          "sha256": "0d0f1cac2b6600dbb4bd729d6eb04418f46be92a5ec134224c4290006dd0b3f9",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 36039,
           "bbox": [
             63,
@@ -301,13 +539,21 @@
           "crimson_shoe_pct": 4.51,
           "white_gloves_socks_pct": 10.49,
           "emerald_eye_pixels": 71,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 4,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 5,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_idle_run/sonic_idle_run_f05.png",
+          "sha256": "309750ed2746c6e2b178faa0326222c4d2f6676bfc06ce6af9da9cfc4519cc32",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 36844,
           "bbox": [
             54,
@@ -321,13 +567,21 @@
           "crimson_shoe_pct": 3.81,
           "white_gloves_socks_pct": 8.69,
           "emerald_eye_pixels": 132,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 5,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 6,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_idle_run/sonic_idle_run_f06.png",
+          "sha256": "8c2a71ab4d2f6e497dfe607cf6da029a2c82f8fd876044496baa5bf6f6c07597",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 35622,
           "bbox": [
             69,
@@ -341,13 +595,21 @@
           "crimson_shoe_pct": 4.85,
           "white_gloves_socks_pct": 7.96,
           "emerald_eye_pixels": 130,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 6,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 7,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_idle_run/sonic_idle_run_f07.png",
+          "sha256": "9d6fc73aab626fad66d0a3c083127fdfb9b07b0a304277796ea3ab8e7caf72a6",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 33328,
           "bbox": [
             60,
@@ -361,13 +623,21 @@
           "crimson_shoe_pct": 5.86,
           "white_gloves_socks_pct": 9.48,
           "emerald_eye_pixels": 178,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 7,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 8,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_idle_run/sonic_idle_run_f08.png",
+          "sha256": "04b0f8a1da58613f6c0ead666f3b24a9801a29330653829756df39f83026c9b7",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 35779,
           "bbox": [
             53,
@@ -381,11 +651,14 @@
           "crimson_shoe_pct": 4.45,
           "white_gloves_socks_pct": 8.18,
           "emerald_eye_pixels": 121,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 8,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         }
       ]
     },
@@ -393,6 +666,10 @@
       "clip_id": "sonic_mission_run",
       "display_name": "Mission Sprint",
       "category": "CORE",
+      "artistic_approval": "APPROVED",
+      "technical_validation": "PASS",
+      "production_integration": "COMPLETE",
+      "atlas_target": "sonic_wave1_core_atlas_v1",
       "frame_count": 6,
       "fps": 14,
       "loop_mode": "LOOP",
@@ -407,17 +684,35 @@
       "raw_sha256": "9e6cff5a3facf1fd2a135a4876caa88848143f815b487c360364500f777724d7",
       "transparent_sheet": "art_pipeline/sonic/production/wave1/sheets/sonic_mission_run_sheet_v1.png",
       "transparent_sheet_sha256": "ac7cbc9d6e3dda83f066ef94a8f2c2fca8c8bf5324c6676fc59c4c6a7440002b",
-      "detected_components": 6,
-      "min_raw_separation_gap_px": 141,
+      "separation_audit": {
+        "raw_detected_poses": 6,
+        "selected_pose_count": 6,
+        "excluded_pose_indices": [],
+        "raw_all_1d_x_bbox_gap_px": 138,
+        "selected_1d_x_bbox_gap_px": 138,
+        "min_selected_2d_pixel_clearance_px": 40,
+        "selected_2d_touching_pairs": 0
+      },
       "grounded_foot_baseline_variance_px": 0,
-      "all_frames_transparent_bg": true,
-      "all_frames_v8_palette_match": true,
-      "v8_eyes_match": true,
-      "technical_validation_status": "PASS",
-      "approval_status": "PENDING USER APPROVAL",
-      "notes": "6-frame high-speed forward-leaning sprint with both arms aerodynamically swept back in all frames; zero limb overlap, zero baked dust.",
+      "required_checks": {
+        "v8_benchmark_intact": true,
+        "all_frames_passed": true,
+        "frame_count_matches_spec": true,
+        "zero_duplicate_frames_in_clip": true,
+        "zero_touching_selected_poses_2d": true,
+        "grounded_foot_baseline_aligned": true,
+        "sheet_matches_extracted_frames_exact": true
+      },
+      "failed_required_checks": [],
+      "warnings": [],
+      "exceptions_audit": [],
       "frames": [
         {
+          "frame_index": 1,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_mission_run/sonic_mission_run_f01.png",
+          "sha256": "2c87ac6e97bebb9d41b112d72d95ab7f0b5fc6fad32ea278a83d3225f590bf59",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 35815,
           "bbox": [
             22,
@@ -431,13 +726,21 @@
           "crimson_shoe_pct": 4.22,
           "white_gloves_socks_pct": 8.7,
           "emerald_eye_pixels": 71,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 1,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 2,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_mission_run/sonic_mission_run_f02.png",
+          "sha256": "ad576dd33942444c64baca7486642714947661e0c330855b50653f094ccd2fd2",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 34765,
           "bbox": [
             46,
@@ -451,13 +754,21 @@
           "crimson_shoe_pct": 2.04,
           "white_gloves_socks_pct": 7.25,
           "emerald_eye_pixels": 96,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 2,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 3,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_mission_run/sonic_mission_run_f03.png",
+          "sha256": "b1ab896b99aa51b0c1af127c3394b25604f4f5529f2b43e795ceea289b4fb78c",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 36131,
           "bbox": [
             41,
@@ -471,13 +782,21 @@
           "crimson_shoe_pct": 3.89,
           "white_gloves_socks_pct": 8.26,
           "emerald_eye_pixels": 39,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 3,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 4,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_mission_run/sonic_mission_run_f04.png",
+          "sha256": "9990b12d9c2a8d4b300db1e595c3a5b0c433359fc04044e81f1eabd9cce54172",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 36179,
           "bbox": [
             18,
@@ -491,13 +810,21 @@
           "crimson_shoe_pct": 3.58,
           "white_gloves_socks_pct": 8.18,
           "emerald_eye_pixels": 39,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 4,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 5,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_mission_run/sonic_mission_run_f05.png",
+          "sha256": "55c629fb0a67463ea7b91462500798721fd2d42320c5f56193023ce9d0be7952",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 35735,
           "bbox": [
             49,
@@ -511,13 +838,21 @@
           "crimson_shoe_pct": 2.64,
           "white_gloves_socks_pct": 6.91,
           "emerald_eye_pixels": 34,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 5,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 6,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_mission_run/sonic_mission_run_f06.png",
+          "sha256": "5567e8984d8fd9f08208e4cf0e2fe1fd3b2639a2053902330be2625dadcba7dc",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 36207,
           "bbox": [
             21,
@@ -531,11 +866,14 @@
           "crimson_shoe_pct": 3.65,
           "white_gloves_socks_pct": 8.24,
           "emerald_eye_pixels": 11,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 6,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         }
       ]
     },
@@ -543,6 +881,10 @@
       "clip_id": "sonic_combat_ready",
       "display_name": "Combat Ready",
       "category": "CORE",
+      "artistic_approval": "APPROVED",
+      "technical_validation": "PASS",
+      "production_integration": "COMPLETE",
+      "atlas_target": "sonic_wave1_core_atlas_v1",
       "frame_count": 6,
       "fps": 8,
       "loop_mode": "LOOP",
@@ -557,17 +899,35 @@
       "raw_sha256": "24739cf6507235b141450bb91c8c327104f62282e896219593f77da8331e836e",
       "transparent_sheet": "art_pipeline/sonic/production/wave1/sheets/sonic_combat_ready_sheet_v1.png",
       "transparent_sheet_sha256": "8464b1656dbc1a288eedd5eadd0961ffd23d99df07b7e8d380081ac2dcd23267",
-      "detected_components": 6,
-      "min_raw_separation_gap_px": 149,
+      "separation_audit": {
+        "raw_detected_poses": 6,
+        "selected_pose_count": 6,
+        "excluded_pose_indices": [],
+        "raw_all_1d_x_bbox_gap_px": 146,
+        "selected_1d_x_bbox_gap_px": 146,
+        "min_selected_2d_pixel_clearance_px": 24,
+        "selected_2d_touching_pairs": 0
+      },
       "grounded_foot_baseline_variance_px": 0,
-      "all_frames_transparent_bg": true,
-      "all_frames_v8_palette_match": true,
-      "v8_eyes_match": true,
-      "technical_validation_status": "PASS",
-      "approval_status": "PENDING USER APPROVAL",
-      "notes": "6-frame athletic v8 combat-ready stance with FOCUSED expression and subtle rhythmic combat bounce.",
+      "required_checks": {
+        "v8_benchmark_intact": true,
+        "all_frames_passed": true,
+        "frame_count_matches_spec": true,
+        "zero_duplicate_frames_in_clip": true,
+        "zero_touching_selected_poses_2d": true,
+        "grounded_foot_baseline_aligned": true,
+        "sheet_matches_extracted_frames_exact": true
+      },
+      "failed_required_checks": [],
+      "warnings": [],
+      "exceptions_audit": [],
       "frames": [
         {
+          "frame_index": 1,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_combat_ready/sonic_combat_ready_f01.png",
+          "sha256": "42565154510973d50e82553a71837121d3076173b2531a2b2e5525ceb558b64d",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 36409,
           "bbox": [
             42,
@@ -581,13 +941,21 @@
           "crimson_shoe_pct": 4.68,
           "white_gloves_socks_pct": 10.28,
           "emerald_eye_pixels": 81,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 1,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 2,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_combat_ready/sonic_combat_ready_f02.png",
+          "sha256": "58389e51823302c3bb1e7ef873f6fbf023edcd0aabaeafd7ff0e5bf5db3f9dab",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 35460,
           "bbox": [
             49,
@@ -601,13 +969,21 @@
           "crimson_shoe_pct": 5.62,
           "white_gloves_socks_pct": 10.03,
           "emerald_eye_pixels": 79,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 2,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 3,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_combat_ready/sonic_combat_ready_f03.png",
+          "sha256": "c37b0f9efd6a428ca99b0f8aed2425d45b3295c8b189952157989e0a0203ea5b",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 36059,
           "bbox": [
             44,
@@ -621,13 +997,21 @@
           "crimson_shoe_pct": 5.01,
           "white_gloves_socks_pct": 9.23,
           "emerald_eye_pixels": 88,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 3,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 4,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_combat_ready/sonic_combat_ready_f04.png",
+          "sha256": "d5979564dfd3ffbdb2854f5127b2328023edd2e11fedf8da150f4858e00b81b3",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 36177,
           "bbox": [
             48,
@@ -641,13 +1025,21 @@
           "crimson_shoe_pct": 5.63,
           "white_gloves_socks_pct": 10.01,
           "emerald_eye_pixels": 108,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 4,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 5,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_combat_ready/sonic_combat_ready_f05.png",
+          "sha256": "ea4a4515ae9bb720b034b621d800de1a1ef1e87ea1bf1a78c1325612ac1358f8",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 37763,
           "bbox": [
             47,
@@ -661,13 +1053,21 @@
           "crimson_shoe_pct": 6.73,
           "white_gloves_socks_pct": 9.51,
           "emerald_eye_pixels": 128,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 5,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 6,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_combat_ready/sonic_combat_ready_f06.png",
+          "sha256": "4f00dbd8abd799ac2bf4961079356dbfde47317ffb6432457872c03e9dc6734c",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 38348,
           "bbox": [
             46,
@@ -681,11 +1081,14 @@
           "crimson_shoe_pct": 5.61,
           "white_gloves_socks_pct": 9.9,
           "emerald_eye_pixels": 117,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 6,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         }
       ]
     },
@@ -693,6 +1096,10 @@
       "clip_id": "sonic_emo_sleep",
       "display_name": "Sleep (8f)",
       "category": "EMOTION",
+      "artistic_approval": "APPROVED",
+      "technical_validation": "PASS",
+      "production_integration": "COMPLETE",
+      "atlas_target": "sonic_wave1_emo_a_atlas_v1",
       "frame_count": 8,
       "fps": 5,
       "loop_mode": "LOOP",
@@ -707,17 +1114,35 @@
       "raw_sha256": "6f607adc5cd621f99293fa68928d82ca4dc04f1431f7d2d015e413b51eb608ef",
       "transparent_sheet": "art_pipeline/sonic/production/wave1/sheets/sonic_emo_sleep_sheet_v1.png",
       "transparent_sheet_sha256": "c1227219761b720dffbaf1e2c235102530e903b268f929ed571ba7b082044423",
-      "detected_components": 8,
-      "min_raw_separation_gap_px": 109,
+      "separation_audit": {
+        "raw_detected_poses": 8,
+        "selected_pose_count": 8,
+        "excluded_pose_indices": [],
+        "raw_all_1d_x_bbox_gap_px": 106,
+        "selected_1d_x_bbox_gap_px": 106,
+        "min_selected_2d_pixel_clearance_px": 32,
+        "selected_2d_touching_pairs": 0
+      },
       "grounded_foot_baseline_variance_px": 0,
-      "all_frames_transparent_bg": true,
-      "all_frames_v8_palette_match": true,
-      "v8_eyes_match": true,
-      "technical_validation_status": "PASS",
-      "approval_status": "PENDING USER APPROVAL",
-      "notes": "8-frame drowsy standing doze loop; arms stay consistently crossed across chest in every frame (fixes old preview arm-drop defect).",
+      "required_checks": {
+        "v8_benchmark_intact": true,
+        "all_frames_passed": true,
+        "frame_count_matches_spec": true,
+        "zero_duplicate_frames_in_clip": true,
+        "zero_touching_selected_poses_2d": true,
+        "grounded_foot_baseline_aligned": true,
+        "sheet_matches_extracted_frames_exact": true
+      },
+      "failed_required_checks": [],
+      "warnings": [],
+      "exceptions_audit": [],
       "frames": [
         {
+          "frame_index": 1,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_sleep/sonic_emo_sleep_f01.png",
+          "sha256": "936f3e69323a17db55ce9827e9ddede1996c45e7129da2334f6ab2a1c2c5ad53",
+          "aerial": false,
+          "eye_check_mode": "INTENTIONALLY_CLOSED_EYES",
           "opaque_pixels": 35275,
           "bbox": [
             63,
@@ -731,13 +1156,21 @@
           "crimson_shoe_pct": 3.82,
           "white_gloves_socks_pct": 6.97,
           "emerald_eye_pixels": 0,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 1,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 2,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_sleep/sonic_emo_sleep_f02.png",
+          "sha256": "db8c0bb7f03d3cd837ea658f8d6625313762f23aa53e512493b646edec75fc76",
+          "aerial": false,
+          "eye_check_mode": "INTENTIONALLY_CLOSED_EYES",
           "opaque_pixels": 35334,
           "bbox": [
             62,
@@ -751,13 +1184,21 @@
           "crimson_shoe_pct": 3.7,
           "white_gloves_socks_pct": 6.96,
           "emerald_eye_pixels": 0,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 2,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 3,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_sleep/sonic_emo_sleep_f03.png",
+          "sha256": "e49f4e4f53959d8a9a63dc3ee92e0262782bc96d88efa40ae6fc45fbaba2568f",
+          "aerial": false,
+          "eye_check_mode": "INTENTIONALLY_CLOSED_EYES",
           "opaque_pixels": 35468,
           "bbox": [
             60,
@@ -771,13 +1212,21 @@
           "crimson_shoe_pct": 3.72,
           "white_gloves_socks_pct": 6.83,
           "emerald_eye_pixels": 0,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 3,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 4,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_sleep/sonic_emo_sleep_f04.png",
+          "sha256": "01e8b8a525ade97ef0367424c7923f91684c8258c2675127411fc76230c156c3",
+          "aerial": false,
+          "eye_check_mode": "INTENTIONALLY_CLOSED_EYES",
           "opaque_pixels": 35361,
           "bbox": [
             64,
@@ -791,13 +1240,21 @@
           "crimson_shoe_pct": 3.74,
           "white_gloves_socks_pct": 6.54,
           "emerald_eye_pixels": 0,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 4,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 5,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_sleep/sonic_emo_sleep_f05.png",
+          "sha256": "3a99c0b9e5c1c76b3c490397480dcc313cd84bb1ac4982f210bde80a95cb0a9d",
+          "aerial": false,
+          "eye_check_mode": "INTENTIONALLY_CLOSED_EYES",
           "opaque_pixels": 34901,
           "bbox": [
             64,
@@ -811,13 +1268,21 @@
           "crimson_shoe_pct": 3.7,
           "white_gloves_socks_pct": 6.47,
           "emerald_eye_pixels": 0,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 5,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 6,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_sleep/sonic_emo_sleep_f06.png",
+          "sha256": "bd8215f15c2d2954008e692ef94810bbbdb48cf1a4c37e00e9f29483fed3e782",
+          "aerial": false,
+          "eye_check_mode": "INTENTIONALLY_CLOSED_EYES",
           "opaque_pixels": 33960,
           "bbox": [
             62,
@@ -831,13 +1296,21 @@
           "crimson_shoe_pct": 3.8,
           "white_gloves_socks_pct": 6.15,
           "emerald_eye_pixels": 0,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 6,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 7,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_sleep/sonic_emo_sleep_f07.png",
+          "sha256": "454caca912cf977aeb5f63161b1bd32d53fbe7cdfb713bd92ad41aa0e334be40",
+          "aerial": false,
+          "eye_check_mode": "INTENTIONALLY_CLOSED_EYES",
           "opaque_pixels": 34220,
           "bbox": [
             63,
@@ -851,13 +1324,21 @@
           "crimson_shoe_pct": 3.52,
           "white_gloves_socks_pct": 6.09,
           "emerald_eye_pixels": 0,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 7,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 8,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_sleep/sonic_emo_sleep_f08.png",
+          "sha256": "3e80c39c575b475b4e0ee40933436684a56a35bb92586ba5abc1939ad3dcdaf3",
+          "aerial": false,
+          "eye_check_mode": "INTENTIONALLY_CLOSED_EYES",
           "opaque_pixels": 35398,
           "bbox": [
             62,
@@ -871,11 +1352,14 @@
           "crimson_shoe_pct": 3.51,
           "white_gloves_socks_pct": 6.43,
           "emerald_eye_pixels": 0,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 8,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         }
       ]
     },
@@ -883,6 +1367,10 @@
       "clip_id": "sonic_emo_happy",
       "display_name": "Happy",
       "category": "EMOTION",
+      "artistic_approval": "APPROVED",
+      "technical_validation": "PASS",
+      "production_integration": "COMPLETE",
+      "atlas_target": "sonic_wave1_emo_a_atlas_v1",
       "frame_count": 6,
       "fps": 12,
       "loop_mode": "ONCE",
@@ -897,17 +1385,47 @@
       "raw_sha256": "4044f1fd017cd697fe27778bbb6978e025a87faf397dc77b9af3f3eba9c52a4b",
       "transparent_sheet": "art_pipeline/sonic/production/wave1/sheets/sonic_emo_happy_sheet_v1.png",
       "transparent_sheet_sha256": "6a5baad9ac8c437469f501875b0f638edb189f89bfd2fa09540ec458869b20b9",
-      "detected_components": 8,
-      "min_raw_separation_gap_px": 80,
+      "separation_audit": {
+        "raw_detected_poses": 8,
+        "selected_pose_count": 6,
+        "excluded_pose_indices": [
+          5,
+          6
+        ],
+        "raw_all_1d_x_bbox_gap_px": 76,
+        "selected_1d_x_bbox_gap_px": 76,
+        "min_selected_2d_pixel_clearance_px": 34,
+        "selected_2d_touching_pairs": 0
+      },
       "grounded_foot_baseline_variance_px": 0,
-      "all_frames_transparent_bg": true,
-      "all_frames_v8_palette_match": true,
-      "v8_eyes_match": true,
-      "technical_validation_status": "PASS",
-      "approval_status": "PENDING USER APPROVAL",
-      "notes": "6-frame celebratory hop and fist-pump sequence; zero overlap, zero baked sparkles.",
+      "required_checks": {
+        "v8_benchmark_intact": true,
+        "all_frames_passed": true,
+        "frame_count_matches_spec": true,
+        "zero_duplicate_frames_in_clip": true,
+        "zero_touching_selected_poses_2d": true,
+        "grounded_foot_baseline_aligned": true,
+        "sheet_matches_extracted_frames_exact": true
+      },
+      "failed_required_checks": [],
+      "warnings": [
+        "Curated subset selection: raw sheet had 8 separated full-body poses; selected 6 indices [0, 1, 2, 3, 4, 7] (excluded [5, 6])."
+      ],
+      "exceptions_audit": [
+        {
+          "clip_id": "sonic_emo_happy",
+          "exception": "detected_components (8) > expected frame_count (6).",
+          "classification": "UNDOCUMENTED_CURATED_SUBSET_SELECTION",
+          "resolution": "Raw generated sheet contained 8 separated full-body poses; curated 6-frame arc (indices 0,1,2,3,4,7) selected for crisp anticipation->hop->fist-pump->settle cadence; raw indices 5,6 omitted as redundant mid-settle poses."
+        }
+      ],
       "frames": [
         {
+          "frame_index": 1,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_happy/sonic_emo_happy_f01.png",
+          "sha256": "9601f3fbac32a2dacc8592996da9118e88ee5ea02702eba89fccb193da94189d",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 36988,
           "bbox": [
             61,
@@ -921,13 +1439,21 @@
           "crimson_shoe_pct": 5.84,
           "white_gloves_socks_pct": 10.4,
           "emerald_eye_pixels": 176,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 1,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 2,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_happy/sonic_emo_happy_f02.png",
+          "sha256": "2252177f2bb08c19761ecdaf243d0b2ac75d025ea033ffda3fc5eb183e028196",
+          "aerial": true,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 35910,
           "bbox": [
             64,
@@ -941,13 +1467,21 @@
           "crimson_shoe_pct": 5.13,
           "white_gloves_socks_pct": 9.85,
           "emerald_eye_pixels": 116,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 2,
-          "aerial": true
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 3,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_happy/sonic_emo_happy_f03.png",
+          "sha256": "951c9ef72c88fc91e8a6ba4c44ef047dd0707b8e90bf2d3805512382688c42b7",
+          "aerial": true,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 39609,
           "bbox": [
             38,
@@ -961,13 +1495,21 @@
           "crimson_shoe_pct": 6.8,
           "white_gloves_socks_pct": 12.76,
           "emerald_eye_pixels": 228,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 3,
-          "aerial": true
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 4,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_happy/sonic_emo_happy_f04.png",
+          "sha256": "b297b19d92c4d108382e8ca1203924b09b88c94ab31cfb478ccaf376962d7e2a",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 37548,
           "bbox": [
             53,
@@ -981,13 +1523,21 @@
           "crimson_shoe_pct": 6.32,
           "white_gloves_socks_pct": 9.92,
           "emerald_eye_pixels": 199,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 4,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 5,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_happy/sonic_emo_happy_f05.png",
+          "sha256": "78fcfa5d223b8ec0310a1a41bc620f518818f22cfe021f496963645c1e82351b",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 36684,
           "bbox": [
             47,
@@ -1001,13 +1551,21 @@
           "crimson_shoe_pct": 6.76,
           "white_gloves_socks_pct": 11.28,
           "emerald_eye_pixels": 142,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 5,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 6,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_happy/sonic_emo_happy_f06.png",
+          "sha256": "32bf01dc36b90334b8e36fcc5d5c3a719533760554ea0d71c01373687f238adf",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 37845,
           "bbox": [
             67,
@@ -1021,11 +1579,14 @@
           "crimson_shoe_pct": 6.92,
           "white_gloves_socks_pct": 12.31,
           "emerald_eye_pixels": 145,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 6,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         }
       ]
     },
@@ -1033,6 +1594,10 @@
       "clip_id": "sonic_emo_sad",
       "display_name": "Sad",
       "category": "EMOTION",
+      "artistic_approval": "APPROVED",
+      "technical_validation": "PASS",
+      "production_integration": "COMPLETE",
+      "atlas_target": "sonic_wave1_emo_a_atlas_v1",
       "frame_count": 6,
       "fps": 7,
       "loop_mode": "LOOP",
@@ -1047,17 +1612,42 @@
       "raw_sha256": "0eadd94ab0dee904a5c5d599e203a5083a023fb7653cd48123f2bd22da8befd7",
       "transparent_sheet": "art_pipeline/sonic/production/wave1/sheets/sonic_emo_sad_sheet_v1.png",
       "transparent_sheet_sha256": "bf91afa825ab476a9beb8898d0802315b0f63baa90c8deb0fc88403cb92efd73",
-      "detected_components": 6,
-      "min_raw_separation_gap_px": 132,
+      "separation_audit": {
+        "raw_detected_poses": 6,
+        "selected_pose_count": 6,
+        "excluded_pose_indices": [],
+        "raw_all_1d_x_bbox_gap_px": 128,
+        "selected_1d_x_bbox_gap_px": 128,
+        "min_selected_2d_pixel_clearance_px": 28,
+        "selected_2d_touching_pairs": 0
+      },
       "grounded_foot_baseline_variance_px": 0,
-      "all_frames_transparent_bg": true,
-      "all_frames_v8_palette_match": true,
-      "v8_eyes_match": true,
-      "technical_validation_status": "PASS",
-      "approval_status": "PENDING USER APPROVAL",
-      "notes": "6-frame slumped somber sighing loop matching v8 proportions.",
+      "required_checks": {
+        "v8_benchmark_intact": true,
+        "all_frames_passed": true,
+        "frame_count_matches_spec": true,
+        "zero_duplicate_frames_in_clip": true,
+        "zero_touching_selected_poses_2d": true,
+        "grounded_foot_baseline_aligned": true,
+        "sheet_matches_extracted_frames_exact": true
+      },
+      "failed_required_checks": [],
+      "warnings": [],
+      "exceptions_audit": [
+        {
+          "clip_id": "sonic_emo_sad",
+          "exception": "Frames [3, 4] previously failed v8_eyes_pass (emerald_eye_pixels=0).",
+          "classification": "VALIDATOR_FALSE_POSITIVE_AND_AGGREGATE_BUG",
+          "resolution": "Visual inspection confirms Sonic's eyes are artistically closed on frames [3, 4]. Replaced clip-level bypass with explicit per-frame eye_check_mode=INTENTIONALLY_CLOSED_EYES; zero artwork modified."
+        }
+      ],
       "frames": [
         {
+          "frame_index": 1,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_sad/sonic_emo_sad_f01.png",
+          "sha256": "da08884adc680c15b1ec297e02cc47e410ca660c0635858efbb30ee101dac592",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 36578,
           "bbox": [
             61,
@@ -1071,13 +1661,21 @@
           "crimson_shoe_pct": 3.55,
           "white_gloves_socks_pct": 8.81,
           "emerald_eye_pixels": 91,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 1,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 2,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_sad/sonic_emo_sad_f02.png",
+          "sha256": "a71313db8496e7bba7ef7f82142788adc53054b8f1a22beb8aeaf519f128fcfd",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 36780,
           "bbox": [
             58,
@@ -1091,13 +1689,21 @@
           "crimson_shoe_pct": 3.55,
           "white_gloves_socks_pct": 8.54,
           "emerald_eye_pixels": 32,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 2,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 3,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_sad/sonic_emo_sad_f03.png",
+          "sha256": "95887beffa3b109f574b8e5fa57044eb2e3b76733b4674e57c5baf80ccee876d",
+          "aerial": false,
+          "eye_check_mode": "INTENTIONALLY_CLOSED_EYES",
           "opaque_pixels": 37601,
           "bbox": [
             58,
@@ -1111,13 +1717,21 @@
           "crimson_shoe_pct": 3.24,
           "white_gloves_socks_pct": 6.37,
           "emerald_eye_pixels": 0,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": false,
-          "frame_index": 3,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 4,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_sad/sonic_emo_sad_f04.png",
+          "sha256": "62632444f5a1cb519467eb363a77e66502aa26fbdb9c6f7f4c5a65f5a168163f",
+          "aerial": false,
+          "eye_check_mode": "INTENTIONALLY_CLOSED_EYES",
           "opaque_pixels": 39080,
           "bbox": [
             55,
@@ -1131,13 +1745,21 @@
           "crimson_shoe_pct": 3.69,
           "white_gloves_socks_pct": 7.25,
           "emerald_eye_pixels": 0,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": false,
-          "frame_index": 4,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 5,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_sad/sonic_emo_sad_f05.png",
+          "sha256": "e6b6b88e22ddee1be57fcd5fca469d5177fdda39baf2cc002f7b87152978fa7d",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 39366,
           "bbox": [
             53,
@@ -1151,13 +1773,21 @@
           "crimson_shoe_pct": 3.71,
           "white_gloves_socks_pct": 7.24,
           "emerald_eye_pixels": 38,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 5,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 6,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_sad/sonic_emo_sad_f06.png",
+          "sha256": "d84ce677887184fe963d4010a573690f3f47e61ceab86d1485f518928caf2786",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 39623,
           "bbox": [
             52,
@@ -1171,11 +1801,14 @@
           "crimson_shoe_pct": 3.61,
           "white_gloves_socks_pct": 8.51,
           "emerald_eye_pixels": 56,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 6,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         }
       ]
     },
@@ -1183,9 +1816,13 @@
       "clip_id": "sonic_emo_angry",
       "display_name": "Angry",
       "category": "EMOTION",
+      "artistic_approval": "APPROVED",
+      "technical_validation": "PASS",
+      "production_integration": "COMPLETE",
+      "atlas_target": "sonic_wave1_emo_b_atlas_v1",
       "frame_count": 6,
       "fps": 10,
-      "loop_mode": "HOLD(f5)",
+      "loop_mode": "HOLD",
       "cell_size": "320x368",
       "sheet_grid": "3x2",
       "sheet_size": "960x736",
@@ -1197,17 +1834,54 @@
       "raw_sha256": "aaf1464652d074dc29fa18b26fd1ac4af71f06e5eec0eafa3b79e9fc6fc0f709",
       "transparent_sheet": "art_pipeline/sonic/production/wave1/sheets/sonic_emo_angry_sheet_v1.png",
       "transparent_sheet_sha256": "39e0217f2c46090d57a8a1424cf10d273017c49bbb58c14bc21646ca779ea05f",
-      "detected_components": 8,
-      "min_raw_separation_gap_px": 8,
+      "separation_audit": {
+        "raw_detected_poses": 8,
+        "selected_pose_count": 6,
+        "excluded_pose_indices": [
+          5,
+          6
+        ],
+        "raw_all_1d_x_bbox_gap_px": 4,
+        "selected_1d_x_bbox_gap_px": 4,
+        "min_selected_2d_pixel_clearance_px": 24,
+        "selected_2d_touching_pairs": 0
+      },
       "grounded_foot_baseline_variance_px": 0,
-      "all_frames_transparent_bg": true,
-      "all_frames_v8_palette_match": true,
-      "v8_eyes_match": true,
-      "technical_validation_status": "PASS",
-      "approval_status": "PENDING USER APPROVAL",
-      "notes": "6-frame fierce stomp into bristling glare hold pose; omits vibration-line frame for zero baked VFX.",
+      "required_checks": {
+        "v8_benchmark_intact": true,
+        "all_frames_passed": true,
+        "frame_count_matches_spec": true,
+        "zero_duplicate_frames_in_clip": true,
+        "zero_touching_selected_poses_2d": true,
+        "grounded_foot_baseline_aligned": true,
+        "sheet_matches_extracted_frames_exact": true
+      },
+      "failed_required_checks": [],
+      "warnings": [
+        "Raw source sheet 1D horizontal bbox gap is 4 px (selected-only 1D gap=4 px); verified 2D pixel separation=24 px with 0 touching pixels among selected poses.",
+        "Curated subset selection: raw sheet had 8 separated full-body poses; selected 6 indices [0, 1, 2, 3, 4, 7] (excluded [5, 6])."
+      ],
+      "exceptions_audit": [
+        {
+          "clip_id": "sonic_emo_angry",
+          "exception": "Previously reported min_raw_separation_gap_px=4 px.",
+          "classification": "SEGMENTATION_METRIC_ARTIFACT_1D_BBOX_AND_UNSELECTED_POSE",
+          "resolution": "Verified in 2D pixel space: selected poses have 0 touching pairs and 24 px minimum 2D clearance; main connected-component extraction isolated every frame cleanly into 320x368 cells with 0 stray pixels; zero source artwork modified."
+        },
+        {
+          "clip_id": "sonic_emo_angry",
+          "exception": "detected_components (8) > expected frame_count (6).",
+          "classification": "UNDOCUMENTED_CURATED_SUBSET_SELECTION",
+          "resolution": "Raw generated sheet contained 8 separated full-body poses; curated 6-frame arc (indices 0,1,2,3,4,7) omits raw index 5 (contained subtle black motion-shake lines near glove) and redundant index 6 to keep zero baked VFX."
+        }
+      ],
       "frames": [
         {
+          "frame_index": 1,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_angry/sonic_emo_angry_f01.png",
+          "sha256": "5dd6e569810627deef0a4326fe97640a144b0343c509c3baff5dd49d3bb8be4c",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 34835,
           "bbox": [
             59,
@@ -1221,13 +1895,21 @@
           "crimson_shoe_pct": 6.14,
           "white_gloves_socks_pct": 9.47,
           "emerald_eye_pixels": 111,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 1,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 2,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_angry/sonic_emo_angry_f02.png",
+          "sha256": "09c065ec9874417bdb876fe5e746b1cf60a2bd69b762ae3f03f33fbf25a5f54c",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 36074,
           "bbox": [
             54,
@@ -1241,13 +1923,21 @@
           "crimson_shoe_pct": 5.66,
           "white_gloves_socks_pct": 8.4,
           "emerald_eye_pixels": 109,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 2,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 3,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_angry/sonic_emo_angry_f03.png",
+          "sha256": "32513a94337dff0a00ee94241085b3f23fbe908395d16fc7057b0dbebd6e6b77",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 35714,
           "bbox": [
             48,
@@ -1261,13 +1951,21 @@
           "crimson_shoe_pct": 5.32,
           "white_gloves_socks_pct": 8.81,
           "emerald_eye_pixels": 68,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 3,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 4,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_angry/sonic_emo_angry_f04.png",
+          "sha256": "942452b08908de35cd70cbeb8bca4aa42a34a8eb30e94abebfa3e03414eeafa8",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 36091,
           "bbox": [
             63,
@@ -1281,13 +1979,21 @@
           "crimson_shoe_pct": 6.68,
           "white_gloves_socks_pct": 8.85,
           "emerald_eye_pixels": 100,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 4,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 5,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_angry/sonic_emo_angry_f05.png",
+          "sha256": "c253e39deb877049609f0565bd87e96a7a34c3dccb1da5bccf8a462f5ec81830",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 35599,
           "bbox": [
             62,
@@ -1301,13 +2007,21 @@
           "crimson_shoe_pct": 5.88,
           "white_gloves_socks_pct": 9.14,
           "emerald_eye_pixels": 80,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 5,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 6,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_angry/sonic_emo_angry_f06.png",
+          "sha256": "721f302ab2d6545d91a1db4728e094ddeaf46e03b3ad5b0ebda1430342d680d8",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 35323,
           "bbox": [
             62,
@@ -1321,11 +2035,14 @@
           "crimson_shoe_pct": 4.53,
           "white_gloves_socks_pct": 9.32,
           "emerald_eye_pixels": 128,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 6,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         }
       ]
     },
@@ -1333,6 +2050,10 @@
       "clip_id": "sonic_emo_curious",
       "display_name": "Curious (8f)",
       "category": "EMOTION",
+      "artistic_approval": "APPROVED",
+      "technical_validation": "PASS",
+      "production_integration": "COMPLETE",
+      "atlas_target": "sonic_wave1_emo_b_atlas_v1",
       "frame_count": 8,
       "fps": 9,
       "loop_mode": "LOOP",
@@ -1347,17 +2068,35 @@
       "raw_sha256": "ccadd998de6cdd1502f9dc5fe60d96407ad471a99186603ae7e57e955a891a5a",
       "transparent_sheet": "art_pipeline/sonic/production/wave1/sheets/sonic_emo_curious_sheet_v1.png",
       "transparent_sheet_sha256": "d9dfa2c8d9ce6466ef1453169999b2c7cff6a98227c07a264e7be8ffa1c488c8",
-      "detected_components": 8,
-      "min_raw_separation_gap_px": 57,
+      "separation_audit": {
+        "raw_detected_poses": 8,
+        "selected_pose_count": 8,
+        "excluded_pose_indices": [],
+        "raw_all_1d_x_bbox_gap_px": 54,
+        "selected_1d_x_bbox_gap_px": 54,
+        "min_selected_2d_pixel_clearance_px": 22,
+        "selected_2d_touching_pairs": 0
+      },
       "grounded_foot_baseline_variance_px": 0,
-      "all_frames_transparent_bg": true,
-      "all_frames_v8_palette_match": true,
-      "v8_eyes_match": true,
-      "technical_validation_status": "PASS",
-      "approval_status": "PENDING USER APPROVAL",
-      "notes": "8-frame inquisitive chin-rub, head-tilt, and subtle toe-tap loop matching v8.",
+      "required_checks": {
+        "v8_benchmark_intact": true,
+        "all_frames_passed": true,
+        "frame_count_matches_spec": true,
+        "zero_duplicate_frames_in_clip": true,
+        "zero_touching_selected_poses_2d": true,
+        "grounded_foot_baseline_aligned": true,
+        "sheet_matches_extracted_frames_exact": true
+      },
+      "failed_required_checks": [],
+      "warnings": [],
+      "exceptions_audit": [],
       "frames": [
         {
+          "frame_index": 1,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_curious/sonic_emo_curious_f01.png",
+          "sha256": "f1e2ae6761dff8da654776705ac4af4ca2143e6d7edf436ce9fc41f0d24b7e2d",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 36191,
           "bbox": [
             65,
@@ -1371,13 +2110,21 @@
           "crimson_shoe_pct": 3.26,
           "white_gloves_socks_pct": 9.76,
           "emerald_eye_pixels": 72,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 1,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 2,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_curious/sonic_emo_curious_f02.png",
+          "sha256": "27eec2d82d53d680751e2e9b0d067ccf6f17a0d67536cd58c12f2a08bdcfa5fd",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 35293,
           "bbox": [
             64,
@@ -1391,13 +2138,21 @@
           "crimson_shoe_pct": 3.28,
           "white_gloves_socks_pct": 11.49,
           "emerald_eye_pixels": 50,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 2,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 3,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_curious/sonic_emo_curious_f03.png",
+          "sha256": "f20b0f4a1a199e5e7812f98973eda9cbab0ecfd4e55f0602fe14a4d7293a5749",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 35364,
           "bbox": [
             62,
@@ -1411,13 +2166,21 @@
           "crimson_shoe_pct": 3.48,
           "white_gloves_socks_pct": 9.84,
           "emerald_eye_pixels": 38,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 3,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 4,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_curious/sonic_emo_curious_f04.png",
+          "sha256": "a98faa19c3b879fb09de050f8feeb84ffa2a7f193991719f256ea3ebce44f01f",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 35865,
           "bbox": [
             63,
@@ -1431,13 +2194,21 @@
           "crimson_shoe_pct": 3.27,
           "white_gloves_socks_pct": 8.7,
           "emerald_eye_pixels": 31,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 4,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 5,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_curious/sonic_emo_curious_f05.png",
+          "sha256": "17e64f0445c10c927cdbffd2e4bc646eee858aab18f418cccf3dad5099d588ae",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 37124,
           "bbox": [
             49,
@@ -1451,13 +2222,21 @@
           "crimson_shoe_pct": 3.32,
           "white_gloves_socks_pct": 8.42,
           "emerald_eye_pixels": 48,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 5,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 6,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_curious/sonic_emo_curious_f06.png",
+          "sha256": "2e492310cf298aba648884fc3dcd0e7d22840650dc02a3adab13e4a5e0221589",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 39146,
           "bbox": [
             52,
@@ -1471,13 +2250,21 @@
           "crimson_shoe_pct": 3.94,
           "white_gloves_socks_pct": 7.88,
           "emerald_eye_pixels": 35,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 6,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 7,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_curious/sonic_emo_curious_f07.png",
+          "sha256": "9a831357d4cae44a51b435453a84c051e25e87c250e26d5f5bf11c294b0d7687",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 39092,
           "bbox": [
             46,
@@ -1491,13 +2278,21 @@
           "crimson_shoe_pct": 3.82,
           "white_gloves_socks_pct": 7.84,
           "emerald_eye_pixels": 78,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 7,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 8,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_curious/sonic_emo_curious_f08.png",
+          "sha256": "712f33e996336bce2cc4e7d2d523632a91ab7d33fc883a192ade9d87c2d368ab",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 40077,
           "bbox": [
             54,
@@ -1511,11 +2306,14 @@
           "crimson_shoe_pct": 3.85,
           "white_gloves_socks_pct": 10.09,
           "emerald_eye_pixels": 45,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 8,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         }
       ]
     },
@@ -1523,6 +2321,10 @@
       "clip_id": "sonic_emo_surprise",
       "display_name": "Surprise",
       "category": "EMOTION",
+      "artistic_approval": "APPROVED",
+      "technical_validation": "PASS",
+      "production_integration": "COMPLETE",
+      "atlas_target": "sonic_wave1_emo_b_atlas_v1",
       "frame_count": 6,
       "fps": 12,
       "loop_mode": "ONCE",
@@ -1537,17 +2339,46 @@
       "raw_sha256": "4a36677aee167ae9e116e598c64d89127e549206213b66cc0f7ccbf5f615277c",
       "transparent_sheet": "art_pipeline/sonic/production/wave1/sheets/sonic_emo_surprise_sheet_v1.png",
       "transparent_sheet_sha256": "09a7c6b76cce9c9fbdbeb8cdfa77f50aceb0f1c1cceb10e564c2caf7cb8158ce",
-      "detected_components": 7,
-      "min_raw_separation_gap_px": 60,
+      "separation_audit": {
+        "raw_detected_poses": 7,
+        "selected_pose_count": 6,
+        "excluded_pose_indices": [
+          3
+        ],
+        "raw_all_1d_x_bbox_gap_px": 58,
+        "selected_1d_x_bbox_gap_px": 58,
+        "min_selected_2d_pixel_clearance_px": 32,
+        "selected_2d_touching_pairs": 0
+      },
       "grounded_foot_baseline_variance_px": 0,
-      "all_frames_transparent_bg": true,
-      "all_frames_v8_palette_match": true,
-      "v8_eyes_match": true,
-      "technical_validation_status": "PASS",
-      "approval_status": "PENDING USER APPROVAL",
-      "notes": "6-frame alert -> startle jolt -> airborne mini-hop -> descent -> landing -> recovery.",
+      "required_checks": {
+        "v8_benchmark_intact": true,
+        "all_frames_passed": true,
+        "frame_count_matches_spec": true,
+        "zero_duplicate_frames_in_clip": true,
+        "zero_touching_selected_poses_2d": true,
+        "grounded_foot_baseline_aligned": true,
+        "sheet_matches_extracted_frames_exact": true
+      },
+      "failed_required_checks": [],
+      "warnings": [
+        "Curated subset selection: raw sheet had 7 separated full-body poses; selected 6 indices [0, 1, 2, 4, 5, 6] (excluded [3])."
+      ],
+      "exceptions_audit": [
+        {
+          "clip_id": "sonic_emo_surprise",
+          "exception": "detected_components (7) > expected frame_count (6).",
+          "classification": "UNDOCUMENTED_CURATED_SUBSET_SELECTION",
+          "resolution": "Raw generated sheet contained 7 separated full-body poses; curated 6-frame arc (indices 0,1,2,4,5,6) matches catalog 6-frame startle->hop->land->recover cadence; raw index 3 omitted as duplicate apex."
+        }
+      ],
       "frames": [
         {
+          "frame_index": 1,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_surprise/sonic_emo_surprise_f01.png",
+          "sha256": "641aead4659b957ad04f540787dfa63e45cced4c8ed3dd601797718142c3fe36",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 38636,
           "bbox": [
             59,
@@ -1561,13 +2392,21 @@
           "crimson_shoe_pct": 3.31,
           "white_gloves_socks_pct": 9.99,
           "emerald_eye_pixels": 115,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 1,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 2,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_surprise/sonic_emo_surprise_f02.png",
+          "sha256": "b52778df8a571830ab34edb95cd36601fcca2374dfb5c64dfed8fbeda96cdea4",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 37371,
           "bbox": [
             44,
@@ -1581,13 +2420,21 @@
           "crimson_shoe_pct": 3.45,
           "white_gloves_socks_pct": 8.69,
           "emerald_eye_pixels": 80,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 2,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 3,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_surprise/sonic_emo_surprise_f03.png",
+          "sha256": "65347af415cd3dcd9d7f59067b8e5b9cc45b2d57629f21656a96f981a1c0ef9a",
+          "aerial": true,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 36750,
           "bbox": [
             55,
@@ -1601,13 +2448,21 @@
           "crimson_shoe_pct": 3.53,
           "white_gloves_socks_pct": 8.59,
           "emerald_eye_pixels": 79,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 3,
-          "aerial": true
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 4,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_surprise/sonic_emo_surprise_f04.png",
+          "sha256": "8b9a17a2912083c2acf83f70cce280761fa0b87ec95128263e9c7fbf3f84ada6",
+          "aerial": true,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 39612,
           "bbox": [
             44,
@@ -1621,13 +2476,21 @@
           "crimson_shoe_pct": 3.57,
           "white_gloves_socks_pct": 8.58,
           "emerald_eye_pixels": 91,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 4,
-          "aerial": true
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 5,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_surprise/sonic_emo_surprise_f05.png",
+          "sha256": "ae558ef0b34d0bd7583c395d2f90e04d3daa3fb4e52f83dabdc99804dead7c49",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 40031,
           "bbox": [
             43,
@@ -1641,13 +2504,21 @@
           "crimson_shoe_pct": 3.75,
           "white_gloves_socks_pct": 8.78,
           "emerald_eye_pixels": 81,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 5,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 6,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_surprise/sonic_emo_surprise_f06.png",
+          "sha256": "509718d5d135c3f5c6fea0dbf85272b2b7336145ad0c451535bbeb02319b39e5",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 39387,
           "bbox": [
             52,
@@ -1661,11 +2532,14 @@
           "crimson_shoe_pct": 3.43,
           "white_gloves_socks_pct": 9.01,
           "emerald_eye_pixels": 85,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 6,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         }
       ]
     },
@@ -1673,6 +2547,10 @@
       "clip_id": "sonic_emo_afraid",
       "display_name": "Afraid [NEW]",
       "category": "EMOTION",
+      "artistic_approval": "APPROVED",
+      "technical_validation": "PASS",
+      "production_integration": "COMPLETE",
+      "atlas_target": "sonic_wave1_emo_c_atlas_v1",
       "frame_count": 6,
       "fps": 10,
       "loop_mode": "LOOP",
@@ -1687,17 +2565,46 @@
       "raw_sha256": "aeb534dbba6a160d9d95f0547e457f18f862a1cb102e52430a92c4bc92af0635",
       "transparent_sheet": "art_pipeline/sonic/production/wave1/sheets/sonic_emo_afraid_sheet_v1.png",
       "transparent_sheet_sha256": "bade349f129a5873e2207f3645803051a94e74e6dd9250fface552cc518781e9",
-      "detected_components": 7,
-      "min_raw_separation_gap_px": 51,
+      "separation_audit": {
+        "raw_detected_poses": 7,
+        "selected_pose_count": 6,
+        "excluded_pose_indices": [
+          2
+        ],
+        "raw_all_1d_x_bbox_gap_px": 48,
+        "selected_1d_x_bbox_gap_px": 48,
+        "min_selected_2d_pixel_clearance_px": 38,
+        "selected_2d_touching_pairs": 0
+      },
       "grounded_foot_baseline_variance_px": 0,
-      "all_frames_transparent_bg": true,
-      "all_frames_v8_palette_match": true,
-      "v8_eyes_match": true,
-      "technical_validation_status": "PASS",
-      "approval_status": "PENDING USER APPROVAL",
-      "notes": "NEW missing clip: 6-frame tense wary defensive recoil loop preserving seasoned Sonic silhouette; zero sweat drops or shake lines.",
+      "required_checks": {
+        "v8_benchmark_intact": true,
+        "all_frames_passed": true,
+        "frame_count_matches_spec": true,
+        "zero_duplicate_frames_in_clip": true,
+        "zero_touching_selected_poses_2d": true,
+        "grounded_foot_baseline_aligned": true,
+        "sheet_matches_extracted_frames_exact": true
+      },
+      "failed_required_checks": [],
+      "warnings": [
+        "Curated subset selection: raw sheet had 7 separated full-body poses; selected 6 indices [0, 1, 3, 4, 5, 6] (excluded [2])."
+      ],
+      "exceptions_audit": [
+        {
+          "clip_id": "sonic_emo_afraid",
+          "exception": "detected_components (7) > expected frame_count (6).",
+          "classification": "UNDOCUMENTED_CURATED_SUBSET_SELECTION",
+          "resolution": "Raw generated sheet contained 7 separated full-body poses; curated 6-frame arc (indices 0,1,3,4,5,6) omits raw index 2 (contained a tiny sweat-drop speck on temple) to guarantee zero baked VFX."
+        }
+      ],
       "frames": [
         {
+          "frame_index": 1,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_afraid/sonic_emo_afraid_f01.png",
+          "sha256": "789fd21df5f277e1d14f59abbe9369e76a07d1921bb9ff73c307e96816a4c62e",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 35825,
           "bbox": [
             45,
@@ -1711,13 +2618,21 @@
           "crimson_shoe_pct": 3.68,
           "white_gloves_socks_pct": 10.08,
           "emerald_eye_pixels": 49,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 1,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 2,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_afraid/sonic_emo_afraid_f02.png",
+          "sha256": "1df28b7616ec8050591f99b4194983c8590e1779e8329eab5b85d20ce7b528a7",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 37207,
           "bbox": [
             54,
@@ -1731,13 +2646,21 @@
           "crimson_shoe_pct": 3.75,
           "white_gloves_socks_pct": 7.98,
           "emerald_eye_pixels": 28,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 2,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 3,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_afraid/sonic_emo_afraid_f03.png",
+          "sha256": "be33972c4a1bd8240d47cc9a0256fd089749062bf0a72cbbfb6e5be2205f45dd",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 37896,
           "bbox": [
             44,
@@ -1751,13 +2674,21 @@
           "crimson_shoe_pct": 3.58,
           "white_gloves_socks_pct": 8.5,
           "emerald_eye_pixels": 75,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 3,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 4,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_afraid/sonic_emo_afraid_f04.png",
+          "sha256": "725aa0a1b509a6bedad4e4948c0f8c8a23aa20227b03c784d51c22bf67e65787",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 36918,
           "bbox": [
             48,
@@ -1771,13 +2702,21 @@
           "crimson_shoe_pct": 3.88,
           "white_gloves_socks_pct": 8.65,
           "emerald_eye_pixels": 39,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 4,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 5,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_afraid/sonic_emo_afraid_f05.png",
+          "sha256": "a2151d6563d8b9fe74a1163677783c6220c899d912b5972c2df6fb9536ca9b86",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 37940,
           "bbox": [
             46,
@@ -1791,13 +2730,21 @@
           "crimson_shoe_pct": 4.21,
           "white_gloves_socks_pct": 8.76,
           "emerald_eye_pixels": 43,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 5,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 6,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_afraid/sonic_emo_afraid_f06.png",
+          "sha256": "9378bfc0afa8e17d7027b5eb46681de35dff174265a76a26eb9a13a96dbc8c88",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 39892,
           "bbox": [
             46,
@@ -1811,11 +2758,14 @@
           "crimson_shoe_pct": 3.97,
           "white_gloves_socks_pct": 9.34,
           "emerald_eye_pixels": 67,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 6,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         }
       ]
     },
@@ -1823,6 +2773,10 @@
       "clip_id": "sonic_emo_low_health",
       "display_name": "Low Health",
       "category": "EMOTION",
+      "artistic_approval": "APPROVED",
+      "technical_validation": "PASS",
+      "production_integration": "COMPLETE",
+      "atlas_target": "sonic_wave1_emo_c_atlas_v1",
       "frame_count": 6,
       "fps": 8,
       "loop_mode": "LOOP",
@@ -1837,17 +2791,42 @@
       "raw_sha256": "765a136c2f246c892e7bdb8c1258387bd947fe70dbeba438d55e9627ec02a5f9",
       "transparent_sheet": "art_pipeline/sonic/production/wave1/sheets/sonic_emo_low_health_sheet_v1.png",
       "transparent_sheet_sha256": "8c152a22c9587c758c8529b70b9fce109e3369da64c834d7f7545518dd60ecb7",
-      "detected_components": 6,
-      "min_raw_separation_gap_px": 160,
+      "separation_audit": {
+        "raw_detected_poses": 6,
+        "selected_pose_count": 6,
+        "excluded_pose_indices": [],
+        "raw_all_1d_x_bbox_gap_px": 156,
+        "selected_1d_x_bbox_gap_px": 156,
+        "min_selected_2d_pixel_clearance_px": 38,
+        "selected_2d_touching_pairs": 0
+      },
       "grounded_foot_baseline_variance_px": 0,
-      "all_frames_transparent_bg": true,
-      "all_frames_v8_palette_match": true,
-      "v8_eyes_match": true,
-      "technical_validation_status": "PASS",
-      "approval_status": "PENDING USER APPROVAL",
-      "notes": "6-frame winded crouched heavy-breathing and gritty determination loop.",
+      "required_checks": {
+        "v8_benchmark_intact": true,
+        "all_frames_passed": true,
+        "frame_count_matches_spec": true,
+        "zero_duplicate_frames_in_clip": true,
+        "zero_touching_selected_poses_2d": true,
+        "grounded_foot_baseline_aligned": true,
+        "sheet_matches_extracted_frames_exact": true
+      },
+      "failed_required_checks": [],
+      "warnings": [],
+      "exceptions_audit": [
+        {
+          "clip_id": "sonic_emo_low_health",
+          "exception": "Frames [2, 4] previously failed v8_eyes_pass (emerald_eye_pixels=0).",
+          "classification": "VALIDATOR_FALSE_POSITIVE_AND_AGGREGATE_BUG",
+          "resolution": "Visual inspection confirms Sonic's eyes are artistically closed on frames [2, 4]. Replaced clip-level bypass with explicit per-frame eye_check_mode=INTENTIONALLY_CLOSED_EYES; zero artwork modified."
+        }
+      ],
       "frames": [
         {
+          "frame_index": 1,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_low_health/sonic_emo_low_health_f01.png",
+          "sha256": "f8bbea6443cc6b172208f7ec70e48a25743573668cbe5558164e32c0cb7423cb",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 36006,
           "bbox": [
             48,
@@ -1861,13 +2840,21 @@
           "crimson_shoe_pct": 3.6,
           "white_gloves_socks_pct": 10.95,
           "emerald_eye_pixels": 63,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 1,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 2,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_low_health/sonic_emo_low_health_f02.png",
+          "sha256": "5afd3d8df37cc596f0936fea62d417daf9221266fe04a97221991c2b0e1c3895",
+          "aerial": false,
+          "eye_check_mode": "INTENTIONALLY_CLOSED_EYES",
           "opaque_pixels": 34749,
           "bbox": [
             52,
@@ -1881,13 +2868,21 @@
           "crimson_shoe_pct": 3.79,
           "white_gloves_socks_pct": 6.51,
           "emerald_eye_pixels": 0,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": false,
-          "frame_index": 2,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 3,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_low_health/sonic_emo_low_health_f03.png",
+          "sha256": "9fba39021f5280c82166d47cc816fc8332133ef20e91e3a2cc9752f7c0b1153b",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 37135,
           "bbox": [
             55,
@@ -1901,13 +2896,21 @@
           "crimson_shoe_pct": 3.7,
           "white_gloves_socks_pct": 8.84,
           "emerald_eye_pixels": 57,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 3,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 4,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_low_health/sonic_emo_low_health_f04.png",
+          "sha256": "b681f37de2ec90d8f86ae32cd18f7f51766e1f0e2e5402ea066366b19f4f4897",
+          "aerial": false,
+          "eye_check_mode": "INTENTIONALLY_CLOSED_EYES",
           "opaque_pixels": 35530,
           "bbox": [
             49,
@@ -1921,13 +2924,21 @@
           "crimson_shoe_pct": 3.99,
           "white_gloves_socks_pct": 6.71,
           "emerald_eye_pixels": 0,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": false,
-          "frame_index": 4,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 5,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_low_health/sonic_emo_low_health_f05.png",
+          "sha256": "0938f20e61f645809b771cb3efe9c38bba9db9a861b30438dc9a63a38167b521",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 36405,
           "bbox": [
             48,
@@ -1941,13 +2952,21 @@
           "crimson_shoe_pct": 4.36,
           "white_gloves_socks_pct": 9.1,
           "emerald_eye_pixels": 84,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 5,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 6,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_low_health/sonic_emo_low_health_f06.png",
+          "sha256": "5dfe95b89ba721a6223c61be9d2fb9c5c3aa9e3b0fe293b0ef413086895b9307",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 37943,
           "bbox": [
             49,
@@ -1961,11 +2980,14 @@
           "crimson_shoe_pct": 4.27,
           "white_gloves_socks_pct": 9.16,
           "emerald_eye_pixels": 64,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 6,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         }
       ]
     },
@@ -1973,6 +2995,10 @@
       "clip_id": "sonic_emo_victory",
       "display_name": "Victory [NEW \u00b7 alias sonic_exit_victory]",
       "category": "EMOTION",
+      "artistic_approval": "APPROVED",
+      "technical_validation": "PASS",
+      "production_integration": "COMPLETE",
+      "atlas_target": "sonic_wave1_emo_c_atlas_v1",
       "frame_count": 6,
       "fps": 12,
       "loop_mode": "ONCE",
@@ -1987,17 +3013,53 @@
       "raw_sha256": "c26f757f3b7bfaa12aa635678404a51f1c75ad6c0b241058be47db251b886dc2",
       "transparent_sheet": "art_pipeline/sonic/production/wave1/sheets/sonic_emo_victory_sheet_v1.png",
       "transparent_sheet_sha256": "55efcb7d3d029c53c8b4909f6ba447a7f574f6d39d4abea049f8688c3454e23c",
-      "detected_components": 7,
-      "min_raw_separation_gap_px": -8,
+      "separation_audit": {
+        "raw_detected_poses": 7,
+        "selected_pose_count": 6,
+        "excluded_pose_indices": [
+          6
+        ],
+        "raw_all_1d_x_bbox_gap_px": 0,
+        "selected_1d_x_bbox_gap_px": 0,
+        "min_selected_2d_pixel_clearance_px": 18,
+        "selected_2d_touching_pairs": 0
+      },
       "grounded_foot_baseline_variance_px": 0,
-      "all_frames_transparent_bg": true,
-      "all_frames_v8_palette_match": true,
-      "v8_eyes_match": true,
-      "technical_validation_status": "PASS",
-      "approval_status": "PENDING USER APPROVAL",
-      "notes": "NEW missing clip (shared by alias sonic_exit_victory): 6-frame anticipation -> spring -> arms-wide victory hop -> descent -> landing -> signature hand-on-hip thumbs-up.",
+      "required_checks": {
+        "v8_benchmark_intact": true,
+        "all_frames_passed": true,
+        "frame_count_matches_spec": true,
+        "zero_duplicate_frames_in_clip": true,
+        "zero_touching_selected_poses_2d": true,
+        "grounded_foot_baseline_aligned": true,
+        "sheet_matches_extracted_frames_exact": true
+      },
+      "failed_required_checks": [],
+      "warnings": [
+        "Raw source sheet 1D horizontal bbox gap is 0 px (selected-only 1D gap=0 px); verified 2D pixel separation=18 px with 0 touching pixels among selected poses.",
+        "Curated subset selection: raw sheet had 7 separated full-body poses; selected 6 indices [0, 1, 2, 4, 3, 5] (excluded [6])."
+      ],
+      "exceptions_audit": [
+        {
+          "clip_id": "sonic_emo_victory",
+          "exception": "Previously reported min_raw_separation_gap_px=0 px.",
+          "classification": "SEGMENTATION_METRIC_ARTIFACT_1D_BBOX_AND_UNSELECTED_POSE",
+          "resolution": "Verified in 2D pixel space: selected poses have 0 touching pairs and 18 px minimum 2D clearance; main connected-component extraction isolated every frame cleanly into 320x368 cells with 0 stray pixels; zero source artwork modified."
+        },
+        {
+          "clip_id": "sonic_emo_victory",
+          "exception": "detected_components (7) > expected frame_count (6).",
+          "classification": "UNDOCUMENTED_CURATED_SUBSET_SELECTION",
+          "resolution": "Raw generated sheet contained 7 separated full-body poses; curated 6-frame arc (indices 0,1,2,4,3,5) orders descent before landing and selects the cleanest thumbs-up hold (index 5); raw index 6 omitted as duplicate thumbs-up pose."
+        }
+      ],
       "frames": [
         {
+          "frame_index": 1,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_victory/sonic_emo_victory_f01.png",
+          "sha256": "545a2c2d227e8fec1c75ce4807a12489f39130fb5fd16d7df2ffeabc6814df4a",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 42916,
           "bbox": [
             42,
@@ -2011,13 +3073,21 @@
           "crimson_shoe_pct": 3.38,
           "white_gloves_socks_pct": 9.07,
           "emerald_eye_pixels": 96,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 1,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 2,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_victory/sonic_emo_victory_f02.png",
+          "sha256": "03e2deac09fae87b38e8f6f4ffa3743137d7f3bbcea96a5ae6e001a25776673f",
+          "aerial": true,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 41448,
           "bbox": [
             42,
@@ -2031,13 +3101,21 @@
           "crimson_shoe_pct": 3.3,
           "white_gloves_socks_pct": 8.16,
           "emerald_eye_pixels": 139,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 2,
-          "aerial": true
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 3,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_victory/sonic_emo_victory_f03.png",
+          "sha256": "3262020df026b884107d58077638a8c5f7e1104fdc90dc526ac74b09316259da",
+          "aerial": true,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 45796,
           "bbox": [
             10,
@@ -2051,13 +3129,21 @@
           "crimson_shoe_pct": 3.25,
           "white_gloves_socks_pct": 12.23,
           "emerald_eye_pixels": 102,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 3,
-          "aerial": true
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 4,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_victory/sonic_emo_victory_f04.png",
+          "sha256": "238f0accf10c324ee7e62b18cf859dea4cbdea28b5c51d8d799437e7739dc176",
+          "aerial": true,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 38300,
           "bbox": [
             56,
@@ -2071,13 +3157,21 @@
           "crimson_shoe_pct": 2.42,
           "white_gloves_socks_pct": 7.58,
           "emerald_eye_pixels": 96,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 4,
-          "aerial": true
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 5,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_victory/sonic_emo_victory_f05.png",
+          "sha256": "2e6f4d0197df84a8d33ce058f94d72f88868f040a904be78d8b2c089b8844602",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 38978,
           "bbox": [
             52,
@@ -2091,13 +3185,21 @@
           "crimson_shoe_pct": 2.87,
           "white_gloves_socks_pct": 7.95,
           "emerald_eye_pixels": 92,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 5,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         },
         {
+          "frame_index": 6,
+          "file": "art_pipeline/sonic/production/wave1/frames/sonic_emo_victory/sonic_emo_victory_f06.png",
+          "sha256": "9729773006854da9164dd96728f34cff59fac95b113e50e07e21d2602092486a",
+          "aerial": false,
+          "eye_check_mode": "OPEN_IRIS_REQUIRED",
           "opaque_pixels": 41586,
           "bbox": [
             39,
@@ -2111,11 +3213,14 @@
           "crimson_shoe_pct": 3.3,
           "white_gloves_socks_pct": 9.93,
           "emerald_eye_pixels": 90,
-          "transparent_bg_pass": true,
-          "v8_palette_pass": true,
-          "v8_eyes_pass": true,
-          "frame_index": 6,
-          "aerial": false
+          "required_checks": {
+            "dimensions_320x368": true,
+            "transparent_bg_pass": true,
+            "v8_palette_pass": true,
+            "v8_eyes_pass": true,
+            "non_empty_sprite": true
+          },
+          "frame_required_pass": true
         }
       ]
     }

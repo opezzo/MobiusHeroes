@@ -1,0 +1,644 @@
+{
+  "wave": "Wave 1 Production Multi-Atlas Pack",
+  "total_atlases": 4,
+  "total_clips": 13,
+  "total_frames": 86,
+  "atlases": [
+    {
+      "resource_name": "sonic_wave1_core_atlas_v1",
+      "path": "app/src/main/res/drawable-nodpi/sonic_wave1_core_atlas_v1.png",
+      "width": 1920,
+      "height": 1840,
+      "frames_packed": 28,
+      "size_bytes": 2167348,
+      "sha256": "adf4eb1a45e57478d40b9da0e0e28835d49b2a5c5bba1a8695cce69b4516fd70",
+      "pixel_exact_verified": true
+    },
+    {
+      "resource_name": "sonic_wave1_emo_a_atlas_v1",
+      "path": "app/src/main/res/drawable-nodpi/sonic_wave1_emo_a_atlas_v1.png",
+      "width": 1920,
+      "height": 1472,
+      "frames_packed": 20,
+      "size_bytes": 1586154,
+      "sha256": "d5236fec25960dec1cecd90bd6b1b2897606a2b6d4febe8d390eb969a7a4659c",
+      "pixel_exact_verified": true
+    },
+    {
+      "resource_name": "sonic_wave1_emo_b_atlas_v1",
+      "path": "app/src/main/res/drawable-nodpi/sonic_wave1_emo_b_atlas_v1.png",
+      "width": 1920,
+      "height": 1472,
+      "frames_packed": 20,
+      "size_bytes": 1624531,
+      "sha256": "78d319866fcd89ccd37414f05ed9c39dc6333edc201a5d879a4dea8b36067702",
+      "pixel_exact_verified": true
+    },
+    {
+      "resource_name": "sonic_wave1_emo_c_atlas_v1",
+      "path": "app/src/main/res/drawable-nodpi/sonic_wave1_emo_c_atlas_v1.png",
+      "width": 1920,
+      "height": 1104,
+      "frames_packed": 18,
+      "size_bytes": 1494472,
+      "sha256": "6c96348a80881798cd62eb993ec0cd405f74f32bdd52dd74493ade90fa9085e1",
+      "pixel_exact_verified": true
+    }
+  ],
+  "clips": {
+    "sonic_idle": {
+      "atlas_resource_name": "sonic_wave1_core_atlas_v1",
+      "frame_count": 8,
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 320,
+          "y": 0,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 640,
+          "y": 0,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 960,
+          "y": 0,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 1280,
+          "y": 0,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 1600,
+          "y": 0,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 0,
+          "y": 368,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 320,
+          "y": 368,
+          "width": 320,
+          "height": 368
+        }
+      ]
+    },
+    "sonic_idle_run": {
+      "atlas_resource_name": "sonic_wave1_core_atlas_v1",
+      "frame_count": 8,
+      "frames": [
+        {
+          "x": 640,
+          "y": 368,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 960,
+          "y": 368,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 1280,
+          "y": 368,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 1600,
+          "y": 368,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 0,
+          "y": 736,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 320,
+          "y": 736,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 640,
+          "y": 736,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 960,
+          "y": 736,
+          "width": 320,
+          "height": 368
+        }
+      ]
+    },
+    "sonic_mission_run": {
+      "atlas_resource_name": "sonic_wave1_core_atlas_v1",
+      "frame_count": 6,
+      "frames": [
+        {
+          "x": 1280,
+          "y": 736,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 1600,
+          "y": 736,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 0,
+          "y": 1104,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 320,
+          "y": 1104,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 640,
+          "y": 1104,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 960,
+          "y": 1104,
+          "width": 320,
+          "height": 368
+        }
+      ]
+    },
+    "sonic_combat_ready": {
+      "atlas_resource_name": "sonic_wave1_core_atlas_v1",
+      "frame_count": 6,
+      "frames": [
+        {
+          "x": 1280,
+          "y": 1104,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 1600,
+          "y": 1104,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 0,
+          "y": 1472,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 320,
+          "y": 1472,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 640,
+          "y": 1472,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 960,
+          "y": 1472,
+          "width": 320,
+          "height": 368
+        }
+      ]
+    },
+    "sonic_emo_sleep": {
+      "atlas_resource_name": "sonic_wave1_emo_a_atlas_v1",
+      "frame_count": 8,
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 320,
+          "y": 0,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 640,
+          "y": 0,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 960,
+          "y": 0,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 1280,
+          "y": 0,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 1600,
+          "y": 0,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 0,
+          "y": 368,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 320,
+          "y": 368,
+          "width": 320,
+          "height": 368
+        }
+      ]
+    },
+    "sonic_emo_happy": {
+      "atlas_resource_name": "sonic_wave1_emo_a_atlas_v1",
+      "frame_count": 6,
+      "frames": [
+        {
+          "x": 640,
+          "y": 368,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 960,
+          "y": 368,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 1280,
+          "y": 368,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 1600,
+          "y": 368,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 0,
+          "y": 736,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 320,
+          "y": 736,
+          "width": 320,
+          "height": 368
+        }
+      ]
+    },
+    "sonic_emo_sad": {
+      "atlas_resource_name": "sonic_wave1_emo_a_atlas_v1",
+      "frame_count": 6,
+      "frames": [
+        {
+          "x": 640,
+          "y": 736,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 960,
+          "y": 736,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 1280,
+          "y": 736,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 1600,
+          "y": 736,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 0,
+          "y": 1104,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 320,
+          "y": 1104,
+          "width": 320,
+          "height": 368
+        }
+      ]
+    },
+    "sonic_emo_angry": {
+      "atlas_resource_name": "sonic_wave1_emo_b_atlas_v1",
+      "frame_count": 6,
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 320,
+          "y": 0,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 640,
+          "y": 0,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 960,
+          "y": 0,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 1280,
+          "y": 0,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 1600,
+          "y": 0,
+          "width": 320,
+          "height": 368
+        }
+      ]
+    },
+    "sonic_emo_curious": {
+      "atlas_resource_name": "sonic_wave1_emo_b_atlas_v1",
+      "frame_count": 8,
+      "frames": [
+        {
+          "x": 0,
+          "y": 368,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 320,
+          "y": 368,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 640,
+          "y": 368,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 960,
+          "y": 368,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 1280,
+          "y": 368,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 1600,
+          "y": 368,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 0,
+          "y": 736,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 320,
+          "y": 736,
+          "width": 320,
+          "height": 368
+        }
+      ]
+    },
+    "sonic_emo_surprise": {
+      "atlas_resource_name": "sonic_wave1_emo_b_atlas_v1",
+      "frame_count": 6,
+      "frames": [
+        {
+          "x": 640,
+          "y": 736,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 960,
+          "y": 736,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 1280,
+          "y": 736,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 1600,
+          "y": 736,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 0,
+          "y": 1104,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 320,
+          "y": 1104,
+          "width": 320,
+          "height": 368
+        }
+      ]
+    },
+    "sonic_emo_afraid": {
+      "atlas_resource_name": "sonic_wave1_emo_c_atlas_v1",
+      "frame_count": 6,
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 320,
+          "y": 0,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 640,
+          "y": 0,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 960,
+          "y": 0,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 1280,
+          "y": 0,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 1600,
+          "y": 0,
+          "width": 320,
+          "height": 368
+        }
+      ]
+    },
+    "sonic_emo_low_health": {
+      "atlas_resource_name": "sonic_wave1_emo_c_atlas_v1",
+      "frame_count": 6,
+      "frames": [
+        {
+          "x": 0,
+          "y": 368,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 320,
+          "y": 368,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 640,
+          "y": 368,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 960,
+          "y": 368,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 1280,
+          "y": 368,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 1600,
+          "y": 368,
+          "width": 320,
+          "height": 368
+        }
+      ]
+    },
+    "sonic_emo_victory": {
+      "atlas_resource_name": "sonic_wave1_emo_c_atlas_v1",
+      "frame_count": 6,
+      "frames": [
+        {
+          "x": 0,
+          "y": 736,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 320,
+          "y": 736,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 640,
+          "y": 736,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 960,
+          "y": 736,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 1280,
+          "y": 736,
+          "width": 320,
+          "height": 368
+        },
+        {
+          "x": 1600,
+          "y": 736,
+          "width": 320,
+          "height": 368
+        }
+      ]
+    }
+  }
+}

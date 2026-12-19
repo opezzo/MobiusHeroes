@@ -9,7 +9,12 @@
 > - **Sole Canonical Design Benchmark:** The user has explicitly approved `sonic_turnaround_v8_1797652950820.jpg`. All future Sonic artwork MUST match its character proportions and anatomy, royal sapphire blue (`#1448A8`) palette, quill length and silhouette, face/eyes/gloves/shoes, and overall pixel-art rendering style.
 > - **Obsolete Design Sheets Removed:** All 11 superseded turnaround/design sheets have been permanently removed from `app/src/main/res/drawable/` (`SUPERSEDED & REMOVED`).
 > - **Temporary Production References Preserved:** All 48 existing `sonic_anim_*.jpg` strips, `drawable-nodpi/sonic_idle_atlas_v1.png`, and `art_pipeline/sonic/idle/sonic_idle_frame_01..06.png` are preserved intact as temporary production references until individually illustrated replacements are reviewed, integrated, and verified.
-> - **Approval Governance:** Technical validation (`TECH=PASS`) does **NOT** grant artistic approval. All newly produced Wave 1 `v8` assets are marked **`PENDING USER APPROVAL`** until explicit user sign-off. Old `APPROVED_PREVIEW` catalog statuses are **NOT** treated as final artistic approval.
+> - **Approval Governance (4 Independent Statuses):** Every wave and clip tracks four strictly separate statuses:
+>   1. **ARTISTIC APPROVAL** (`APPROVED` / `PENDING USER APPROVAL` / `REVISION REQUESTED`) — granted exclusively by explicit user sign-off; technical validation never grants artistic approval.
+>   2. **TECHNICAL VALIDATION** (`PASS` / `BLOCKED`) — strict hierarchical frame -> clip -> wave validation (`validate_wave1_assets.py`); zero silent overrides; warnings reported separately from required failures.
+>   3. **PRODUCTION INTEGRATION** (`COMPLETE` / `INCOMPLETE`) — packed into GPU-safe `drawable-nodpi` atlases, wired in `SonicAnimationCatalog` + `SonicPresentationRouter` + live Compose screens.
+>   4. **BUILD** (`PASS` / `FAIL`) — compilation, unit/Robolectric test suites, and APK assembly + signature verification.
+> - **Wave 1 Sign-Off Record:** **ARTISTIC APPROVAL: APPROVED** (explicit user authorization for all 13 clips / 86 frames) · **TECHNICAL VALIDATION: PASS** · **PRODUCTION INTEGRATION: COMPLETE** · **BUILD: PASS**. Wave 2 has **NOT** started.
 
 ---
 
@@ -129,32 +134,41 @@ Allowed review statuses: `APPROVED`, `REVISION REQUESTED`, `REJECTED`, `NEEDS GE
 
 ### Campaign Execution Progress & Waves (43 Canonical Clips + 3 Aliases)
 
-#### Wave 1 — Core Presentation & Locomotion (13 / 13 Clips Produced — `TECH=PASS`, `PENDING USER APPROVAL`)
-All Wave 1 production assets are persisted durably in `art_pipeline/sonic/production/wave1/` (`raw/`, `frames/<clip_id>/`, `sheets/<clip_id>_sheet_v1.png`, `galleries/`, `WAVE1_VALIDATION_REPORT.json`). Existing 48 JPEG references and `sonic_idle_atlas_v1.png` remain untouched until Wave 1 is approved, integrated, and verified.
+#### Wave 1 — Core Presentation & Locomotion (13 / 13 Clips + `sonic_exit_victory` Alias)
+- **ARTISTIC APPROVAL:** `APPROVED` (13 clips / 86 frames explicitly approved by user; 0 approved files modified byte-for-byte)
+- **TECHNICAL VALIDATION:** `PASS` (`0` required failures, `7` documented non-blocking warnings, `86/86` unique frame hashes, `0px` grounded foot variance, `0` 2D touching pairs)
+- **PRODUCTION INTEGRATION:** `COMPLETE` (4 GPU-safe `drawable-nodpi` PNG32 atlases packed pixel-identically and wired into `SonicAnimationCatalog`, `SpriteAtlasLoader`, `HeroAnimatedSprite`, `SonicPresentationRouter`, and 7 live Compose screens; Phase 2B `sonic_idle_atlas_v1.png` and all 48 legacy JPEG references preserved untouched for recovery)
+- **BUILD:** `PASS` (`compile_applet` PASS · `14` test suites / `66` tests / `0` failures · `:app:assembleDebug` PASS · `app-debug.apk` ZIP & V2 `apksigner` verified)
 
-| # | Clip ID | Display Name | Frames / Grid | Timing | Sheet Size (RGBA) | Technical Validation | Approval Status |
+**Packed Wave 1 `drawable-nodpi` Atlases (`WAVE1_ATLAS_MANIFEST.json`):**
+1. `app/src/main/res/drawable-nodpi/sonic_wave1_core_atlas_v1.png` (`1920×1840`, 28 frames: `sonic_idle`, `sonic_idle_run`, `sonic_mission_run`, `sonic_combat_ready`)
+2. `app/src/main/res/drawable-nodpi/sonic_wave1_emo_a_atlas_v1.png` (`1920×1472`, 20 frames: `sonic_emo_sleep`, `sonic_emo_happy`, `sonic_emo_sad`)
+3. `app/src/main/res/drawable-nodpi/sonic_wave1_emo_b_atlas_v1.png` (`1920×1472`, 20 frames: `sonic_emo_angry`, `sonic_emo_curious`, `sonic_emo_surprise`)
+4. `app/src/main/res/drawable-nodpi/sonic_wave1_emo_c_atlas_v1.png` (`1920×1104`, 18 frames: `sonic_emo_afraid`, `sonic_emo_low_health`, `sonic_emo_victory` + preserved alias `sonic_exit_victory`)
+
+| # | Clip ID | Display Name | Frames / Timing | Packed Atlas (`drawable-nodpi`) | Artistic Approval | Technical Validation | Production Integration |
 |---:|---|---|---|---|---|---|---|
-| 1 | `sonic_idle` | Core Idle (8f Upgraded) | 8f (4×2) | 8 fps LOOP | 1280×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
-| 2 | `sonic_idle_run` | Idle Jog (8f) | 8f (4×2) | 12 fps LOOP | 1280×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
-| 3 | `sonic_mission_run` | Mission Sprint | 6f (3×2) | 14 fps LOOP | 960×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
-| 4 | `sonic_combat_ready` | Combat Ready | 6f (3×2) | 8 fps LOOP | 960×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
-| 5 | `sonic_emo_sleep` | Sleep (8f) | 8f (4×2) | 5 fps LOOP | 1280×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
-| 6 | `sonic_emo_happy` | Happy | 6f (3×2) | 12 fps ONCE | 960×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
-| 7 | `sonic_emo_sad` | Sad | 6f (3×2) | 7 fps LOOP | 960×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
-| 8 | `sonic_emo_angry` | Angry | 6f (3×2) | 10 fps HOLD(f5) | 960×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
-| 9 | `sonic_emo_curious` | Curious (8f) | 8f (4×2) | 9 fps LOOP | 1280×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
-| 10 | `sonic_emo_surprise` | Surprise | 6f (3×2) | 12 fps ONCE | 960×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
-| 11 | `sonic_emo_afraid` | Afraid [NEW] | 6f (3×2) | 10 fps LOOP | 960×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
-| 12 | `sonic_emo_low_health` | Low Health | 6f (3×2) | 8 fps LOOP | 960×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
-| 13 | `sonic_emo_victory` | Victory [NEW · alias `sonic_exit_victory`] | 6f (3×2) | 12 fps ONCE | 960×736 | `TECH=PASS` (alpha=True, footVar=0px, v8Pal=True) | **PENDING USER APPROVAL** |
+| 1 | `sonic_idle` | Core Idle (8f Upgraded) | 8f @ 8 fps LOOP | `sonic_wave1_core_atlas_v1` | **APPROVED** | `PASS` (0 warns) | **COMPLETE** |
+| 2 | `sonic_idle_run` | Idle Jog (8f) | 8f @ 12 fps LOOP | `sonic_wave1_core_atlas_v1` | **APPROVED** | `PASS` (0 warns) | **COMPLETE** |
+| 3 | `sonic_mission_run` | Mission Sprint | 6f @ 14 fps LOOP | `sonic_wave1_core_atlas_v1` | **APPROVED** | `PASS` (0 warns) | **COMPLETE** |
+| 4 | `sonic_combat_ready` | Combat Ready | 6f @ 8 fps LOOP | `sonic_wave1_core_atlas_v1` | **APPROVED** | `PASS` (0 warns) | **COMPLETE** |
+| 5 | `sonic_emo_sleep` | Sleep (8f) | 8f @ 5 fps LOOP | `sonic_wave1_emo_a_atlas_v1` | **APPROVED** | `PASS` (0 warns) | **COMPLETE** |
+| 6 | `sonic_emo_happy` | Happy | 6f @ 12 fps ONCE | `sonic_wave1_emo_a_atlas_v1` | **APPROVED** | `PASS` (1 warn: curated 6/8) | **COMPLETE** |
+| 7 | `sonic_emo_sad` | Sad | 6f @ 7 fps LOOP | `sonic_wave1_emo_a_atlas_v1` | **APPROVED** | `PASS` (0 warns; f3–4 closed eyes) | **COMPLETE** |
+| 8 | `sonic_emo_angry` | Angry | 6f @ 10 fps HOLD(f5) | `sonic_wave1_emo_b_atlas_v1` | **APPROVED** | `PASS` (2 warns: 1D 8px / 2D 24px; curated 6/8) | **COMPLETE** |
+| 9 | `sonic_emo_curious` | Curious (8f) | 8f @ 9 fps LOOP | `sonic_wave1_emo_b_atlas_v1` | **APPROVED** | `PASS` (0 warns) | **COMPLETE** |
+| 10 | `sonic_emo_surprise` | Surprise | 6f @ 12 fps ONCE | `sonic_wave1_emo_b_atlas_v1` | **APPROVED** | `PASS` (1 warn: curated 6/7) | **COMPLETE** |
+| 11 | `sonic_emo_afraid` | Afraid [NEW] | 6f @ 10 fps LOOP | `sonic_wave1_emo_c_atlas_v1` | **APPROVED** | `PASS` (1 warn: curated 6/7) | **COMPLETE** |
+| 12 | `sonic_emo_low_health` | Low Health | 6f @ 8 fps LOOP | `sonic_wave1_emo_c_atlas_v1` | **APPROVED** | `PASS` (0 warns; f2,4 closed eyes) | **COMPLETE** |
+| 13 | `sonic_emo_victory` | Victory [NEW · alias `sonic_exit_victory`] | 6f @ 12 fps ONCE | `sonic_wave1_emo_c_atlas_v1` | **APPROVED** | `PASS` (2 warns: 1D -8px / 2D 18px; curated 6/7) | **COMPLETE** |
 
-**Wave 1 Visual Approval Galleries (`art_pipeline/sonic/production/wave1/galleries/`):**
+**Wave 1 Visual Approval Galleries (`art_pipeline/sonic/production/wave1/galleries/` — preserved unmodified):**
 - `sonic_wave1_gallery_01_core_locomotion.png` (`sonic_idle`, `sonic_idle_run`, `sonic_mission_run`, `sonic_combat_ready`)
 - `sonic_wave1_gallery_02_emotions_a.png` (`sonic_emo_sleep`, `sonic_emo_happy`, `sonic_emo_sad`, `sonic_emo_angry`, `sonic_emo_curious`)
 - `sonic_wave1_gallery_03_emotions_b.png` (`sonic_emo_surprise`, `sonic_emo_afraid`, `sonic_emo_low_health`, `sonic_emo_victory`)
 
-#### Remaining Production Waves (30 Canonical Clips Remaining)
-- **Wave 2 — Combat & Defense (15 clips — NEXT):** `sonic_atk_h01_m1`, `sonic_atk_h01_m2`, `sonic_atk_h01_ult`, `sonic_def_guard`, `sonic_def_dodge`, `sonic_react_hit_light`, `sonic_react_hit_heavy`, `sonic_react_hit_powerful`, `sonic_react_knockback`, `sonic_react_knockback_land`, `sonic_react_stunned` (alias `sonic_status_stunned`), `sonic_react_knockdown`, `sonic_react_unconscious` (alias `sonic_status_unconscious`), `sonic_react_recover_stun`, `sonic_react_recover_knockdown`.
+#### Remaining Production Waves (30 Canonical Clips Remaining — NOT STARTED)
+- **Wave 2 — Combat & Defense (15 clips — AWAITING AUTHORIZATION):** `sonic_atk_h01_m1`, `sonic_atk_h01_m2`, `sonic_atk_h01_ult`, `sonic_def_guard`, `sonic_def_dodge`, `sonic_react_hit_light`, `sonic_react_hit_heavy`, `sonic_react_hit_powerful`, `sonic_react_knockback`, `sonic_react_knockback_land`, `sonic_react_stunned` (alias `sonic_status_stunned`), `sonic_react_knockdown`, `sonic_react_unconscious` (alias `sonic_status_unconscious`), `sonic_react_recover_stun`, `sonic_react_recover_knockdown`.
 - **Wave 3 — Status Effects & Team Support (7 clips):** `sonic_status_burned`, `sonic_status_poisoned`, `sonic_status_frozen`, `sonic_support_heal_ally`, `sonic_support_shield_ally`, `sonic_support_boost_ally`, `sonic_support_revive_ally`.
-- **Wave 4 — Battle Presentation (8 clips):** `sonic_enter_battle`, `sonic_enter_deployment`, `sonic_enter_to_combat_ready`, `sonic_emo_defeat`, `sonic_exit_defeat`, `sonic_exit_withdraw`, `sonic_win_standard`, `sonic_win_s_rank` (plus alias `sonic_exit_victory -> sonic_emo_victory`).
-- **Final Integration & Verification (Phases 5 & 6):** Pack approved Wave 1–4 RGBA sheets into `drawable-nodpi` multi-atlases (`<= 2048×2048` px each), wire `SonicAnimationCatalog` + all in-game Sonic presentation hooks, retire superseded temporary reference JPEGs only after replacement verification, and run full test + APK verification.
+- **Wave 4 — Battle Presentation (8 clips):** `sonic_enter_battle`, `sonic_enter_deployment`, `sonic_enter_to_combat_ready`, `sonic_emo_defeat`, `sonic_exit_defeat`, `sonic_exit_withdraw`, `sonic_win_standard`, `sonic_win_s_rank` (alias `sonic_exit_victory -> sonic_emo_victory` already active on Wave 1).
+- **Remaining Integration & Verification:** Wave 2–4 clips remain unpacked on safe `ChibiRunnerCanvasSprite` fallback until generated, reviewed, approved, packed, and verified. Real-device frame pacing (60 FPS vs 30 FPS fallback) requires physical Android hardware profiling (not extrapolated from Robolectric).

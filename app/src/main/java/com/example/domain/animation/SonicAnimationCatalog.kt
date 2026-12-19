@@ -80,11 +80,48 @@ object SonicAnimationCatalog {
   const val CLIP_S_RANK_VICTORY = "sonic_win_s_rank"
   const val ALIAS_EXIT_VICTORY = "sonic_exit_victory"
 
-  const val ATLAS_IDLE_V1 = "sonic_idle_atlas_v1"
+  const val ATLAS_IDLE_V1 = "sonic_idle_atlas_v1" // Preserved Phase 2B recovery reference
+  const val ATLAS_WAVE1_CORE_V1 = "sonic_wave1_core_atlas_v1"
+  const val ATLAS_WAVE1_EMO_A_V1 = "sonic_wave1_emo_a_atlas_v1"
+  const val ATLAS_WAVE1_EMO_B_V1 = "sonic_wave1_emo_b_atlas_v1"
+  const val ATLAS_WAVE1_EMO_C_V1 = "sonic_wave1_emo_c_atlas_v1"
+
+  const val CELL_WIDTH_PX = 320
+  const val CELL_HEIGHT_PX = 368
+  private const val ATLAS_COLUMNS = 6
+
+  val WAVE1_PACKED_CLIP_IDS: Set<String> = setOf(
+    CLIP_IDLE,
+    CLIP_IDLE_RUN,
+    CLIP_MISSION_RUN,
+    CLIP_COMBAT_READY,
+    CLIP_SLEEP,
+    CLIP_HAPPY,
+    CLIP_SAD,
+    CLIP_ANGRY,
+    CLIP_CURIOUS,
+    CLIP_SURPRISE,
+    CLIP_AFRAID,
+    CLIP_LOW_HEALTH,
+    CLIP_VICTORY,
+  )
+
+  private fun gridFrames(startSlot: Int, count: Int): List<FrameRect> =
+    List(count) { idx ->
+      val slot = startSlot + idx
+      val col = slot % ATLAS_COLUMNS
+      val row = slot / ATLAS_COLUMNS
+      FrameRect(
+        x = col * CELL_WIDTH_PX,
+        y = row * CELL_HEIGHT_PX,
+        width = CELL_WIDTH_PX,
+        height = CELL_HEIGHT_PX,
+      )
+    }
 
   val manifest: CharacterSpriteManifest = CharacterSpriteManifest(
     characterId = CHARACTER_ID,
-    atlasResourceName = ATLAS_IDLE_V1, // Phase 2B vertical slice: sonic_idle packed only (960x736)
+    atlasResourceName = ATLAS_WAVE1_CORE_V1,
     basePaletteHex = SONIC_FUR_BASE_HEX,
     glassCoreHex = SONIC_GLASS_CORE_HEX,
     glassRimHex = SONIC_GLASS_RIM_HEX,
@@ -96,34 +133,31 @@ object SonicAnimationCatalog {
       ALIAS_EXIT_VICTORY to CLIP_VICTORY,
     ),
     clips = listOf(
-      // Core (4)
+      // Core (4) — Wave 1 Approved & Packed in sonic_wave1_core_atlas_v1 (1920x1840)
       AnimationClipSpec(
         clipId = CLIP_IDLE,
         displayName = "Core Idle",
         category = AnimationCategory.CORE,
-        frameCount = 6,
+        frameCount = 8,
         fps = 8,
         loopMode = AnimationLoopMode.LOOP,
-        frames = listOf(
-          FrameRect(x = 0, y = 0, width = 320, height = 368),
-          FrameRect(x = 320, y = 0, width = 320, height = 368),
-          FrameRect(x = 640, y = 0, width = 320, height = 368),
-          FrameRect(x = 0, y = 368, width = 320, height = 368),
-          FrameRect(x = 320, y = 368, width = 320, height = 368),
-          FrameRect(x = 640, y = 368, width = 320, height = 368),
-        ),
+        frames = gridFrames(startSlot = 0, count = 8),
         pivot = SpritePivot(x = 0.5f, y = 1.0f),
         artStatus = ClipArtStatus.PACKED_ATLAS,
+        atlasResourceName = ATLAS_WAVE1_CORE_V1,
       ),
       AnimationClipSpec(
         clipId = CLIP_IDLE_RUN,
         displayName = "Idle Jog",
         category = AnimationCategory.CORE,
-        frameCount = 6,
+        frameCount = 8,
         fps = 12,
         loopMode = AnimationLoopMode.LOOP,
-        dustEventFrames = listOf(1, 4),
-        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+        frames = gridFrames(startSlot = 8, count = 8),
+        pivot = SpritePivot(x = 0.5f, y = 1.0f),
+        dustEventFrames = listOf(1, 5),
+        artStatus = ClipArtStatus.PACKED_ATLAS,
+        atlasResourceName = ATLAS_WAVE1_CORE_V1,
       ),
       AnimationClipSpec(
         clipId = CLIP_MISSION_RUN,
@@ -132,8 +166,11 @@ object SonicAnimationCatalog {
         frameCount = 6,
         fps = 14,
         loopMode = AnimationLoopMode.LOOP,
+        frames = gridFrames(startSlot = 16, count = 6),
+        pivot = SpritePivot(x = 0.5f, y = 1.0f),
         dustEventFrames = listOf(0, 3),
-        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+        artStatus = ClipArtStatus.PACKED_ATLAS,
+        atlasResourceName = ATLAS_WAVE1_CORE_V1,
       ),
       AnimationClipSpec(
         clipId = CLIP_COMBAT_READY,
@@ -142,7 +179,10 @@ object SonicAnimationCatalog {
         frameCount = 6,
         fps = 8,
         loopMode = AnimationLoopMode.LOOP,
-        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+        frames = gridFrames(startSlot = 22, count = 6),
+        pivot = SpritePivot(x = 0.5f, y = 1.0f),
+        artStatus = ClipArtStatus.PACKED_ATLAS,
+        atlasResourceName = ATLAS_WAVE1_CORE_V1,
       ),
 
       // Moves (3) — mapped to existing [TBD] placeholder move IDs
@@ -329,7 +369,7 @@ object SonicAnimationCatalog {
         artStatus = ClipArtStatus.APPROVED_PREVIEW,
       ),
 
-      // Emotions (10)
+      // Emotions (10) — 9 Wave 1 Approved & Packed across sonic_wave1_emo_a/b/c_atlas_v1 (defeat stays Wave 4)
       AnimationClipSpec(
         clipId = CLIP_SURPRISE,
         displayName = "Surprise",
@@ -337,8 +377,11 @@ object SonicAnimationCatalog {
         frameCount = 6,
         fps = 12,
         loopMode = AnimationLoopMode.ONCE,
+        frames = gridFrames(startSlot = 14, count = 6),
+        pivot = SpritePivot(x = 0.5f, y = 1.0f),
         aerialFrames = listOf(2, 3),
-        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+        artStatus = ClipArtStatus.PACKED_ATLAS,
+        atlasResourceName = ATLAS_WAVE1_EMO_B_V1,
       ),
       AnimationClipSpec(
         clipId = CLIP_HAPPY,
@@ -347,8 +390,11 @@ object SonicAnimationCatalog {
         frameCount = 6,
         fps = 12,
         loopMode = AnimationLoopMode.ONCE,
-        aerialFrames = listOf(2, 3),
-        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+        frames = gridFrames(startSlot = 8, count = 6),
+        pivot = SpritePivot(x = 0.5f, y = 1.0f),
+        aerialFrames = listOf(1, 2),
+        artStatus = ClipArtStatus.PACKED_ATLAS,
+        atlasResourceName = ATLAS_WAVE1_EMO_A_V1,
       ),
       AnimationClipSpec(
         clipId = CLIP_SAD,
@@ -357,7 +403,10 @@ object SonicAnimationCatalog {
         frameCount = 6,
         fps = 7,
         loopMode = AnimationLoopMode.LOOP,
-        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+        frames = gridFrames(startSlot = 14, count = 6),
+        pivot = SpritePivot(x = 0.5f, y = 1.0f),
+        artStatus = ClipArtStatus.PACKED_ATLAS,
+        atlasResourceName = ATLAS_WAVE1_EMO_A_V1,
       ),
       AnimationClipSpec(
         clipId = CLIP_ANGRY,
@@ -367,18 +416,24 @@ object SonicAnimationCatalog {
         fps = 10,
         loopMode = AnimationLoopMode.HOLD,
         holdFrameIndex = 5,
+        frames = gridFrames(startSlot = 0, count = 6),
+        pivot = SpritePivot(x = 0.5f, y = 1.0f),
         dustEventFrames = listOf(2),
-        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+        artStatus = ClipArtStatus.PACKED_ATLAS,
+        atlasResourceName = ATLAS_WAVE1_EMO_B_V1,
       ),
       AnimationClipSpec(
         clipId = CLIP_CURIOUS,
         displayName = "Curious",
         category = AnimationCategory.EMOTION,
-        frameCount = 6,
+        frameCount = 8,
         fps = 9,
         loopMode = AnimationLoopMode.LOOP,
+        frames = gridFrames(startSlot = 6, count = 8),
+        pivot = SpritePivot(x = 0.5f, y = 1.0f),
         dustEventFrames = listOf(2, 4),
-        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+        artStatus = ClipArtStatus.PACKED_ATLAS,
+        atlasResourceName = ATLAS_WAVE1_EMO_B_V1,
       ),
       AnimationClipSpec(
         clipId = CLIP_LOW_HEALTH,
@@ -387,16 +442,22 @@ object SonicAnimationCatalog {
         frameCount = 6,
         fps = 8,
         loopMode = AnimationLoopMode.LOOP,
-        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+        frames = gridFrames(startSlot = 6, count = 6),
+        pivot = SpritePivot(x = 0.5f, y = 1.0f),
+        artStatus = ClipArtStatus.PACKED_ATLAS,
+        atlasResourceName = ATLAS_WAVE1_EMO_C_V1,
       ),
       AnimationClipSpec(
         clipId = CLIP_SLEEP,
         displayName = "Sleep",
         category = AnimationCategory.EMOTION,
-        frameCount = 6,
+        frameCount = 8,
         fps = 5,
         loopMode = AnimationLoopMode.LOOP,
-        artStatus = ClipArtStatus.NEEDS_CLEANUP,
+        frames = gridFrames(startSlot = 0, count = 8),
+        pivot = SpritePivot(x = 0.5f, y = 1.0f),
+        artStatus = ClipArtStatus.PACKED_ATLAS,
+        atlasResourceName = ATLAS_WAVE1_EMO_A_V1,
       ),
       AnimationClipSpec(
         clipId = CLIP_DEFEAT,
@@ -416,7 +477,10 @@ object SonicAnimationCatalog {
         frameCount = 6,
         fps = 10,
         loopMode = AnimationLoopMode.LOOP,
-        artStatus = ClipArtStatus.PENDING_GENERATION,
+        frames = gridFrames(startSlot = 0, count = 6),
+        pivot = SpritePivot(x = 0.5f, y = 1.0f),
+        artStatus = ClipArtStatus.PACKED_ATLAS,
+        atlasResourceName = ATLAS_WAVE1_EMO_C_V1,
       ),
       AnimationClipSpec(
         clipId = CLIP_VICTORY,
@@ -425,8 +489,11 @@ object SonicAnimationCatalog {
         frameCount = 6,
         fps = 12,
         loopMode = AnimationLoopMode.ONCE,
-        aerialFrames = listOf(2),
-        artStatus = ClipArtStatus.PENDING_GENERATION,
+        frames = gridFrames(startSlot = 12, count = 6),
+        pivot = SpritePivot(x = 0.5f, y = 1.0f),
+        aerialFrames = listOf(1, 2, 3),
+        artStatus = ClipArtStatus.PACKED_ATLAS,
+        atlasResourceName = ATLAS_WAVE1_EMO_C_V1,
       ),
 
       // Status Conditions (3 unique; stunned & unconscious aliased above)

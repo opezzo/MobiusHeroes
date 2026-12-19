@@ -156,7 +156,7 @@ class SpriteRecompositionOptimizationTest {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val sonic = PlaceholderMobiusRepository().getCharacters().first { it.id == SonicAnimationCatalog.CHARACTER_ID }
     val prodRepo = SpriteAtlasRepository()
-    assertNotNull(prodRepo.loadAtlasSync(context, SonicAnimationCatalog.ATLAS_IDLE_V1))
+    assertNotNull(prodRepo.loadAtlasSync(context, SonicAnimationCatalog.ATLAS_WAVE1_CORE_V1))
 
     val defaultRunningEvents = mutableListOf<SpriteRenderedFrameInfo>()
     val defaultRunningVfxUpdates = mutableListOf<Float>()
@@ -229,7 +229,7 @@ class SpriteRecompositionOptimizationTest {
     assertEquals(2, defaultRunningEvents.size)
     assertEquals(2, notRunningEvents.size)
 
-    // Step through remaining frames 2, 3, 4, 5 and wrap to 0
+    // Step through remaining frames 2, 3, 4, 5, 6, 7 and wrap to 0 (8 * 125ms = 1000ms)
     composeTestRule.mainClock.advanceTimeBy(48L) // ~264ms -> frame 2
     assertEquals(2, defaultRunningEvents.last().frameIndex)
     composeTestRule.mainClock.advanceTimeBy(125L) // ~389ms -> frame 3
@@ -238,7 +238,11 @@ class SpriteRecompositionOptimizationTest {
     assertEquals(4, defaultRunningEvents.last().frameIndex)
     composeTestRule.mainClock.advanceTimeBy(125L) // ~639ms -> frame 5
     assertEquals(5, defaultRunningEvents.last().frameIndex)
-    composeTestRule.mainClock.advanceTimeBy(125L) // ~764ms -> wraps cleanly to frame 0
+    composeTestRule.mainClock.advanceTimeBy(125L) // ~764ms -> frame 6
+    assertEquals(6, defaultRunningEvents.last().frameIndex)
+    composeTestRule.mainClock.advanceTimeBy(125L) // ~889ms -> frame 7
+    assertEquals(7, defaultRunningEvents.last().frameIndex)
+    composeTestRule.mainClock.advanceTimeBy(125L) // ~1014ms -> wraps cleanly to frame 0
     assertEquals(0, defaultRunningEvents.last().frameIndex)
     assertEquals(0, notRunningEvents.last().frameIndex)
     assertTrue(defaultRunningVfxUpdates.isEmpty())

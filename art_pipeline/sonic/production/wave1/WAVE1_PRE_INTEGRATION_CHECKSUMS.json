@@ -1,0 +1,466 @@
+{
+  "v8_sha256": "ff57fd23b1b4aefe4fed95655b4a42eef5399659e0adff5f94ddef21392a8638",
+  "asset_count": 115,
+  "assets": {
+    "art_pipeline/sonic/production/wave1/frames/sonic_combat_ready/sonic_combat_ready_f01.png": {
+      "size": 80563,
+      "sha256": "42565154510973d50e82553a71837121d3076173b2531a2b2e5525ceb558b64d"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_combat_ready/sonic_combat_ready_f02.png": {
+      "size": 78573,
+      "sha256": "58389e51823302c3bb1e7ef873f6fbf023edcd0aabaeafd7ff0e5bf5db3f9dab"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_combat_ready/sonic_combat_ready_f03.png": {
+      "size": 78721,
+      "sha256": "c37b0f9efd6a428ca99b0f8aed2425d45b3295c8b189952157989e0a0203ea5b"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_combat_ready/sonic_combat_ready_f04.png": {
+      "size": 79678,
+      "sha256": "d5979564dfd3ffbdb2854f5127b2328023edd2e11fedf8da150f4858e00b81b3"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_combat_ready/sonic_combat_ready_f05.png": {
+      "size": 82620,
+      "sha256": "ea4a4515ae9bb720b034b621d800de1a1ef1e87ea1bf1a78c1325612ac1358f8"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_combat_ready/sonic_combat_ready_f06.png": {
+      "size": 83239,
+      "sha256": "4f00dbd8abd799ac2bf4961079356dbfde47317ffb6432457872c03e9dc6734c"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_afraid/sonic_emo_afraid_f01.png": {
+      "size": 80961,
+      "sha256": "789fd21df5f277e1d14f59abbe9369e76a07d1921bb9ff73c307e96816a4c62e"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_afraid/sonic_emo_afraid_f02.png": {
+      "size": 81225,
+      "sha256": "1df28b7616ec8050591f99b4194983c8590e1779e8329eab5b85d20ce7b528a7"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_afraid/sonic_emo_afraid_f03.png": {
+      "size": 82311,
+      "sha256": "be33972c4a1bd8240d47cc9a0256fd089749062bf0a72cbbfb6e5be2205f45dd"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_afraid/sonic_emo_afraid_f04.png": {
+      "size": 80594,
+      "sha256": "725aa0a1b509a6bedad4e4948c0f8c8a23aa20227b03c784d51c22bf67e65787"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_afraid/sonic_emo_afraid_f05.png": {
+      "size": 81852,
+      "sha256": "a2151d6563d8b9fe74a1163677783c6220c899d912b5972c2df6fb9536ca9b86"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_afraid/sonic_emo_afraid_f06.png": {
+      "size": 87103,
+      "sha256": "9378bfc0afa8e17d7027b5eb46681de35dff174265a76a26eb9a13a96dbc8c88"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_angry/sonic_emo_angry_f01.png": {
+      "size": 76591,
+      "sha256": "5dd6e569810627deef0a4326fe97640a144b0343c509c3baff5dd49d3bb8be4c"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_angry/sonic_emo_angry_f02.png": {
+      "size": 78555,
+      "sha256": "09c065ec9874417bdb876fe5e746b1cf60a2bd69b762ae3f03f33fbf25a5f54c"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_angry/sonic_emo_angry_f03.png": {
+      "size": 78348,
+      "sha256": "32513a94337dff0a00ee94241085b3f23fbe908395d16fc7057b0dbebd6e6b77"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_angry/sonic_emo_angry_f04.png": {
+      "size": 78426,
+      "sha256": "942452b08908de35cd70cbeb8bca4aa42a34a8eb30e94abebfa3e03414eeafa8"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_angry/sonic_emo_angry_f05.png": {
+      "size": 78109,
+      "sha256": "c253e39deb877049609f0565bd87e96a7a34c3dccb1da5bccf8a462f5ec81830"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_angry/sonic_emo_angry_f06.png": {
+      "size": 79267,
+      "sha256": "721f302ab2d6545d91a1db4728e094ddeaf46e03b3ad5b0ebda1430342d680d8"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_curious/sonic_emo_curious_f01.png": {
+      "size": 80098,
+      "sha256": "f1e2ae6761dff8da654776705ac4af4ca2143e6d7edf436ce9fc41f0d24b7e2d"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_curious/sonic_emo_curious_f02.png": {
+      "size": 78214,
+      "sha256": "27eec2d82d53d680751e2e9b0d067ccf6f17a0d67536cd58c12f2a08bdcfa5fd"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_curious/sonic_emo_curious_f03.png": {
+      "size": 78841,
+      "sha256": "f20b0f4a1a199e5e7812f98973eda9cbab0ecfd4e55f0602fe14a4d7293a5749"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_curious/sonic_emo_curious_f04.png": {
+      "size": 79812,
+      "sha256": "a98faa19c3b879fb09de050f8feeb84ffa2a7f193991719f256ea3ebce44f01f"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_curious/sonic_emo_curious_f05.png": {
+      "size": 82657,
+      "sha256": "17e64f0445c10c927cdbffd2e4bc646eee858aab18f418cccf3dad5099d588ae"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_curious/sonic_emo_curious_f06.png": {
+      "size": 85737,
+      "sha256": "2e492310cf298aba648884fc3dcd0e7d22840650dc02a3adab13e4a5e0221589"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_curious/sonic_emo_curious_f07.png": {
+      "size": 86819,
+      "sha256": "9a831357d4cae44a51b435453a84c051e25e87c250e26d5f5bf11c294b0d7687"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_curious/sonic_emo_curious_f08.png": {
+      "size": 88452,
+      "sha256": "712f33e996336bce2cc4e7d2d523632a91ab7d33fc883a192ade9d87c2d368ab"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_happy/sonic_emo_happy_f01.png": {
+      "size": 80481,
+      "sha256": "9601f3fbac32a2dacc8592996da9118e88ee5ea02702eba89fccb193da94189d"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_happy/sonic_emo_happy_f02.png": {
+      "size": 77071,
+      "sha256": "2252177f2bb08c19761ecdaf243d0b2ac75d025ea033ffda3fc5eb183e028196"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_happy/sonic_emo_happy_f03.png": {
+      "size": 88611,
+      "sha256": "951c9ef72c88fc91e8a6ba4c44ef047dd0707b8e90bf2d3805512382688c42b7"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_happy/sonic_emo_happy_f04.png": {
+      "size": 81967,
+      "sha256": "b297b19d92c4d108382e8ca1203924b09b88c94ab31cfb478ccaf376962d7e2a"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_happy/sonic_emo_happy_f05.png": {
+      "size": 80409,
+      "sha256": "78fcfa5d223b8ec0310a1a41bc620f518818f22cfe021f496963645c1e82351b"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_happy/sonic_emo_happy_f06.png": {
+      "size": 80547,
+      "sha256": "32bf01dc36b90334b8e36fcc5d5c3a719533760554ea0d71c01373687f238adf"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_low_health/sonic_emo_low_health_f01.png": {
+      "size": 78904,
+      "sha256": "f8bbea6443cc6b172208f7ec70e48a25743573668cbe5558164e32c0cb7423cb"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_low_health/sonic_emo_low_health_f02.png": {
+      "size": 75385,
+      "sha256": "5afd3d8df37cc596f0936fea62d417daf9221266fe04a97221991c2b0e1c3895"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_low_health/sonic_emo_low_health_f03.png": {
+      "size": 79551,
+      "sha256": "9fba39021f5280c82166d47cc816fc8332133ef20e91e3a2cc9752f7c0b1153b"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_low_health/sonic_emo_low_health_f04.png": {
+      "size": 77435,
+      "sha256": "b681f37de2ec90d8f86ae32cd18f7f51766e1f0e2e5402ea066366b19f4f4897"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_low_health/sonic_emo_low_health_f05.png": {
+      "size": 79374,
+      "sha256": "0938f20e61f645809b771cb3efe9c38bba9db9a861b30438dc9a63a38167b521"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_low_health/sonic_emo_low_health_f06.png": {
+      "size": 81776,
+      "sha256": "5dfe95b89ba721a6223c61be9d2fb9c5c3aa9e3b0fe293b0ef413086895b9307"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_sad/sonic_emo_sad_f01.png": {
+      "size": 79472,
+      "sha256": "da08884adc680c15b1ec297e02cc47e410ca660c0635858efbb30ee101dac592"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_sad/sonic_emo_sad_f02.png": {
+      "size": 80594,
+      "sha256": "a71313db8496e7bba7ef7f82142788adc53054b8f1a22beb8aeaf519f128fcfd"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_sad/sonic_emo_sad_f03.png": {
+      "size": 80842,
+      "sha256": "95887beffa3b109f574b8e5fa57044eb2e3b76733b4674e57c5baf80ccee876d"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_sad/sonic_emo_sad_f04.png": {
+      "size": 83914,
+      "sha256": "62632444f5a1cb519467eb363a77e66502aa26fbdb9c6f7f4c5a65f5a168163f"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_sad/sonic_emo_sad_f05.png": {
+      "size": 85727,
+      "sha256": "e6b6b88e22ddee1be57fcd5fca469d5177fdda39baf2cc002f7b87152978fa7d"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_sad/sonic_emo_sad_f06.png": {
+      "size": 86121,
+      "sha256": "d84ce677887184fe963d4010a573690f3f47e61ceab86d1485f518928caf2786"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_sleep/sonic_emo_sleep_f01.png": {
+      "size": 77163,
+      "sha256": "936f3e69323a17db55ce9827e9ddede1996c45e7129da2334f6ab2a1c2c5ad53"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_sleep/sonic_emo_sleep_f02.png": {
+      "size": 77315,
+      "sha256": "db8c0bb7f03d3cd837ea658f8d6625313762f23aa53e512493b646edec75fc76"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_sleep/sonic_emo_sleep_f03.png": {
+      "size": 77465,
+      "sha256": "e49f4e4f53959d8a9a63dc3ee92e0262782bc96d88efa40ae6fc45fbaba2568f"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_sleep/sonic_emo_sleep_f04.png": {
+      "size": 77278,
+      "sha256": "01e8b8a525ade97ef0367424c7923f91684c8258c2675127411fc76230c156c3"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_sleep/sonic_emo_sleep_f05.png": {
+      "size": 75875,
+      "sha256": "3a99c0b9e5c1c76b3c490397480dcc313cd84bb1ac4982f210bde80a95cb0a9d"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_sleep/sonic_emo_sleep_f06.png": {
+      "size": 73645,
+      "sha256": "bd8215f15c2d2954008e692ef94810bbbdb48cf1a4c37e00e9f29483fed3e782"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_sleep/sonic_emo_sleep_f07.png": {
+      "size": 75330,
+      "sha256": "454caca912cf977aeb5f63161b1bd32d53fbe7cdfb713bd92ad41aa0e334be40"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_sleep/sonic_emo_sleep_f08.png": {
+      "size": 76920,
+      "sha256": "3e80c39c575b475b4e0ee40933436684a56a35bb92586ba5abc1939ad3dcdaf3"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_surprise/sonic_emo_surprise_f01.png": {
+      "size": 82180,
+      "sha256": "641aead4659b957ad04f540787dfa63e45cced4c8ed3dd601797718142c3fe36"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_surprise/sonic_emo_surprise_f02.png": {
+      "size": 83793,
+      "sha256": "b52778df8a571830ab34edb95cd36601fcca2374dfb5c64dfed8fbeda96cdea4"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_surprise/sonic_emo_surprise_f03.png": {
+      "size": 81693,
+      "sha256": "65347af415cd3dcd9d7f59067b8e5b9cc45b2d57629f21656a96f981a1c0ef9a"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_surprise/sonic_emo_surprise_f04.png": {
+      "size": 87279,
+      "sha256": "8b9a17a2912083c2acf83f70cce280761fa0b87ec95128263e9c7fbf3f84ada6"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_surprise/sonic_emo_surprise_f05.png": {
+      "size": 87080,
+      "sha256": "ae558ef0b34d0bd7583c395d2f90e04d3daa3fb4e52f83dabdc99804dead7c49"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_surprise/sonic_emo_surprise_f06.png": {
+      "size": 85439,
+      "sha256": "509718d5d135c3f5c6fea0dbf85272b2b7336145ad0c451535bbeb02319b39e5"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_victory/sonic_emo_victory_f01.png": {
+      "size": 92898,
+      "sha256": "545a2c2d227e8fec1c75ce4807a12489f39130fb5fd16d7df2ffeabc6814df4a"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_victory/sonic_emo_victory_f02.png": {
+      "size": 91784,
+      "sha256": "03e2deac09fae87b38e8f6f4ffa3743137d7f3bbcea96a5ae6e001a25776673f"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_victory/sonic_emo_victory_f03.png": {
+      "size": 102160,
+      "sha256": "3262020df026b884107d58077638a8c5f7e1104fdc90dc526ac74b09316259da"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_victory/sonic_emo_victory_f04.png": {
+      "size": 82947,
+      "sha256": "238f0accf10c324ee7e62b18cf859dea4cbdea28b5c51d8d799437e7739dc176"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_victory/sonic_emo_victory_f05.png": {
+      "size": 86557,
+      "sha256": "2e6f4d0197df84a8d33ce058f94d72f88868f040a904be78d8b2c089b8844602"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_emo_victory/sonic_emo_victory_f06.png": {
+      "size": 90127,
+      "sha256": "9729773006854da9164dd96728f34cff59fac95b113e50e07e21d2602092486a"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_idle/sonic_idle_f01.png": {
+      "size": 75162,
+      "sha256": "9dcaca0274ad66bfcdfd97c7a86009b4d51a2277f17d3a2be26046d28e1407fb"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_idle/sonic_idle_f02.png": {
+      "size": 72335,
+      "sha256": "23025c070ce25b488316d7abca5602df69dcfde73ebb3922d2a912e21563bf3a"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_idle/sonic_idle_f03.png": {
+      "size": 74082,
+      "sha256": "e4fa33aa63c1a13c92f07a6d355957bf257dc8a493fde0c4ad7ff84178c34c90"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_idle/sonic_idle_f04.png": {
+      "size": 74528,
+      "sha256": "00f12885689fea53a1aae67d624baabe8aeb432f37647766dbf9609b07b267ec"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_idle/sonic_idle_f05.png": {
+      "size": 75302,
+      "sha256": "0231ac8341c9bcc581aa7898208ac574869bf9d4b0e2a9bb8ee1e494507b72f5"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_idle/sonic_idle_f06.png": {
+      "size": 77678,
+      "sha256": "ca76dc60b4aa9724396eb323a4376da3eaf2e22834ddea59c44ee0532ff5e35b"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_idle/sonic_idle_f07.png": {
+      "size": 77105,
+      "sha256": "37c2dd4b82f07d76ce6ddff9ff2a3f891d6d1d1dd94f2241cee7e29da7a4c1ab"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_idle/sonic_idle_f08.png": {
+      "size": 75553,
+      "sha256": "8949c35ca54fc84fe410b9c6e1b8b86f5256da0e280a4c4202b1b7580d0db31f"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_idle_run/sonic_idle_run_f01.png": {
+      "size": 82084,
+      "sha256": "35ee32eacdb84f3bdf495b518007e31b3bb71f8b97f7a8effa4f2061a87ac337"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_idle_run/sonic_idle_run_f02.png": {
+      "size": 73766,
+      "sha256": "c38abdc9188c36b085138249c1998263c458fa5ca0c6766e480b83f26bcbb8b0"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_idle_run/sonic_idle_run_f03.png": {
+      "size": 78419,
+      "sha256": "b54ea0f83e464c7604faf791d391b6ca27d59dc0c1217ce35c29d4d4f00cb2dc"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_idle_run/sonic_idle_run_f04.png": {
+      "size": 77819,
+      "sha256": "0d0f1cac2b6600dbb4bd729d6eb04418f46be92a5ec134224c4290006dd0b3f9"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_idle_run/sonic_idle_run_f05.png": {
+      "size": 82933,
+      "sha256": "309750ed2746c6e2b178faa0326222c4d2f6676bfc06ce6af9da9cfc4519cc32"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_idle_run/sonic_idle_run_f06.png": {
+      "size": 78083,
+      "sha256": "8c2a71ab4d2f6e497dfe607cf6da029a2c82f8fd876044496baa5bf6f6c07597"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_idle_run/sonic_idle_run_f07.png": {
+      "size": 73313,
+      "sha256": "9d6fc73aab626fad66d0a3c083127fdfb9b07b0a304277796ea3ab8e7caf72a6"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_idle_run/sonic_idle_run_f08.png": {
+      "size": 80169,
+      "sha256": "04b0f8a1da58613f6c0ead666f3b24a9801a29330653829756df39f83026c9b7"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_mission_run/sonic_mission_run_f01.png": {
+      "size": 80214,
+      "sha256": "2c87ac6e97bebb9d41b112d72d95ab7f0b5fc6fad32ea278a83d3225f590bf59"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_mission_run/sonic_mission_run_f02.png": {
+      "size": 76602,
+      "sha256": "ad576dd33942444c64baca7486642714947661e0c330855b50653f094ccd2fd2"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_mission_run/sonic_mission_run_f03.png": {
+      "size": 79158,
+      "sha256": "b1ab896b99aa51b0c1af127c3394b25604f4f5529f2b43e795ceea289b4fb78c"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_mission_run/sonic_mission_run_f04.png": {
+      "size": 81457,
+      "sha256": "9990b12d9c2a8d4b300db1e595c3a5b0c433359fc04044e81f1eabd9cce54172"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_mission_run/sonic_mission_run_f05.png": {
+      "size": 78522,
+      "sha256": "55c629fb0a67463ea7b91462500798721fd2d42320c5f56193023ce9d0be7952"
+    },
+    "art_pipeline/sonic/production/wave1/frames/sonic_mission_run/sonic_mission_run_f06.png": {
+      "size": 81460,
+      "sha256": "5567e8984d8fd9f08208e4cf0e2fe1fd3b2639a2053902330be2625dadcba7dc"
+    },
+    "art_pipeline/sonic/production/wave1/galleries/sonic_wave1_gallery_01_core_locomotion.png": {
+      "size": 3533867,
+      "sha256": "581586219d4dd44080078083a0e340e9886727e512f806b11ba25c2b8f8fd516"
+    },
+    "art_pipeline/sonic/production/wave1/galleries/sonic_wave1_gallery_02_emotions_a.png": {
+      "size": 4336907,
+      "sha256": "1bf774b9715286c0dc2d1a1657b1632aa3f40fc80f045bede4c0a45a7d994ce1"
+    },
+    "art_pipeline/sonic/production/wave1/galleries/sonic_wave1_gallery_03_emotions_b.png": {
+      "size": 3295153,
+      "sha256": "dce905f46ed46e14393d54945fb7fff3d26d3fb980f4b137880d64df21d1f879"
+    },
+    "art_pipeline/sonic/production/wave1/raw/sonic_combat_ready_w1_raw.jpg": {
+      "size": 543688,
+      "sha256": "24739cf6507235b141450bb91c8c327104f62282e896219593f77da8331e836e"
+    },
+    "art_pipeline/sonic/production/wave1/raw/sonic_emo_afraid_w1_raw.jpg": {
+      "size": 684584,
+      "sha256": "aeb534dbba6a160d9d95f0547e457f18f862a1cb102e52430a92c4bc92af0635"
+    },
+    "art_pipeline/sonic/production/wave1/raw/sonic_emo_angry_w1_raw.jpg": {
+      "size": 618654,
+      "sha256": "aaf1464652d074dc29fa18b26fd1ac4af71f06e5eec0eafa3b79e9fc6fc0f709"
+    },
+    "art_pipeline/sonic/production/wave1/raw/sonic_emo_curious_w1_raw.jpg": {
+      "size": 704352,
+      "sha256": "ccadd998de6cdd1502f9dc5fe60d96407ad471a99186603ae7e57e955a891a5a"
+    },
+    "art_pipeline/sonic/production/wave1/raw/sonic_emo_happy_w1_raw.jpg": {
+      "size": 571258,
+      "sha256": "4044f1fd017cd697fe27778bbb6978e025a87faf397dc77b9af3f3eba9c52a4b"
+    },
+    "art_pipeline/sonic/production/wave1/raw/sonic_emo_low_health_w1_raw.jpg": {
+      "size": 578589,
+      "sha256": "765a136c2f246c892e7bdb8c1258387bd947fe70dbeba438d55e9627ec02a5f9"
+    },
+    "art_pipeline/sonic/production/wave1/raw/sonic_emo_sad_w1_raw.jpg": {
+      "size": 609061,
+      "sha256": "0eadd94ab0dee904a5c5d599e203a5083a023fb7653cd48123f2bd22da8befd7"
+    },
+    "art_pipeline/sonic/production/wave1/raw/sonic_emo_sleep_w1_raw.jpg": {
+      "size": 683288,
+      "sha256": "6f607adc5cd621f99293fa68928d82ca4dc04f1431f7d2d015e413b51eb608ef"
+    },
+    "art_pipeline/sonic/production/wave1/raw/sonic_emo_surprise_w1_raw.jpg": {
+      "size": 621841,
+      "sha256": "4a36677aee167ae9e116e598c64d89127e549206213b66cc0f7ccbf5f615277c"
+    },
+    "art_pipeline/sonic/production/wave1/raw/sonic_emo_victory_w1_raw.jpg": {
+      "size": 587895,
+      "sha256": "c26f757f3b7bfaa12aa635678404a51f1c75ad6c0b241058be47db251b886dc2"
+    },
+    "art_pipeline/sonic/production/wave1/raw/sonic_idle_run_w1_raw.jpg": {
+      "size": 613244,
+      "sha256": "ac2fba89dae9d8aa75d4c299c52d5f02730ceb1977ad34366835634400e8eb54"
+    },
+    "art_pipeline/sonic/production/wave1/raw/sonic_idle_w1_raw.jpg": {
+      "size": 604301,
+      "sha256": "7c293301397537a6f07404d8b41449e28098a4068d79d31bdd24dc723ac929d2"
+    },
+    "art_pipeline/sonic/production/wave1/raw/sonic_mission_run_w1_raw.jpg": {
+      "size": 641540,
+      "sha256": "9e6cff5a3facf1fd2a135a4876caa88848143f815b487c360364500f777724d7"
+    },
+    "art_pipeline/sonic/production/wave1/sheets/sonic_combat_ready_sheet_v1.png": {
+      "size": 478180,
+      "sha256": "8464b1656dbc1a288eedd5eadd0961ffd23d99df07b7e8d380081ac2dcd23267"
+    },
+    "art_pipeline/sonic/production/wave1/sheets/sonic_emo_afraid_sheet_v1.png": {
+      "size": 488404,
+      "sha256": "bade349f129a5873e2207f3645803051a94e74e6dd9250fface552cc518781e9"
+    },
+    "art_pipeline/sonic/production/wave1/sheets/sonic_emo_angry_sheet_v1.png": {
+      "size": 464070,
+      "sha256": "39e0217f2c46090d57a8a1424cf10d273017c49bbb58c14bc21646ca779ea05f"
+    },
+    "art_pipeline/sonic/production/wave1/sheets/sonic_emo_curious_sheet_v1.png": {
+      "size": 650939,
+      "sha256": "d9dfa2c8d9ce6466ef1453169999b2c7cff6a98227c07a264e7be8ffa1c488c8"
+    },
+    "art_pipeline/sonic/production/wave1/sheets/sonic_emo_happy_sheet_v1.png": {
+      "size": 484577,
+      "sha256": "6a5baad9ac8c437469f501875b0f638edb189f89bfd2fa09540ec458869b20b9"
+    },
+    "art_pipeline/sonic/production/wave1/sheets/sonic_emo_low_health_sheet_v1.png": {
+      "size": 466500,
+      "sha256": "8c152a22c9587c758c8529b70b9fce109e3369da64c834d7f7545518dd60ecb7"
+    },
+    "art_pipeline/sonic/production/wave1/sheets/sonic_emo_sad_sheet_v1.png": {
+      "size": 490543,
+      "sha256": "bf91afa825ab476a9beb8898d0802315b0f63baa90c8deb0fc88403cb92efd73"
+    },
+    "art_pipeline/sonic/production/wave1/sheets/sonic_emo_sleep_sheet_v1.png": {
+      "size": 600267,
+      "sha256": "c1227219761b720dffbaf1e2c235102530e903b268f929ed571ba7b082044423"
+    },
+    "art_pipeline/sonic/production/wave1/sheets/sonic_emo_surprise_sheet_v1.png": {
+      "size": 502220,
+      "sha256": "09a7c6b76cce9c9fbdbeb8cdfa77f50aceb0f1c1cceb10e564c2caf7cb8158ce"
+    },
+    "art_pipeline/sonic/production/wave1/sheets/sonic_emo_victory_sheet_v1.png": {
+      "size": 542896,
+      "sha256": "55efcb7d3d029c53c8b4909f6ba447a7f574f6d39d4abea049f8688c3454e23c"
+    },
+    "art_pipeline/sonic/production/wave1/sheets/sonic_idle_run_sheet_v1.png": {
+      "size": 618320,
+      "sha256": "7c38127c87bc655071d265ee43766aa4b80f5a644b48d6bf69c606885613113a"
+    },
+    "art_pipeline/sonic/production/wave1/sheets/sonic_idle_sheet_v1.png": {
+      "size": 593020,
+      "sha256": "3114ae2dc2c4d75187c2438016f0cfdb08df39a89cb983b2b693765eed30fbcc"
+    },
+    "art_pipeline/sonic/production/wave1/sheets/sonic_mission_run_sheet_v1.png": {
+      "size": 472287,
+      "sha256": "ac7cbc9d6e3dda83f066ef94a8f2c2fca8c8bf5324c6676fc59c4c6a7440002b"
+    }
+  }
+}

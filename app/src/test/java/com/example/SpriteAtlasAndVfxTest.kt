@@ -55,18 +55,19 @@ class SpriteAtlasAndVfxTest {
     assertEquals(43, manifest.clips.map { it.clipId }.toSet().size)
     assertEquals(3, manifest.aliases.size)
 
-    // Verify Phase 2B vertical slice: 1 packed production clip (sonic_idle) + 27 preview/cleanup + 15 queued
+    // Verify Wave 1 production integration: 13 packed clips + 17 preview/cleanup + 13 queued
     val packedClips = manifest.clips.filter { it.artStatus == ClipArtStatus.PACKED_ATLAS }
-    assertEquals(listOf(SonicAnimationCatalog.CLIP_IDLE), packedClips.map { it.clipId })
-    assertEquals(SonicAnimationCatalog.ATLAS_IDLE_V1, manifest.atlasResourceName)
-    assertEquals(6, packedClips.single().frames.size)
+    assertEquals(SonicAnimationCatalog.WAVE1_PACKED_CLIP_IDS, packedClips.map { it.clipId }.toSet())
+    assertEquals(13, packedClips.size)
+    assertEquals(SonicAnimationCatalog.ATLAS_WAVE1_CORE_V1, manifest.atlasResourceName)
+    assertEquals(8, manifest.resolveClip(SonicAnimationCatalog.CLIP_IDLE)?.frames?.size)
 
     val previewOrCleanupCount = manifest.clips.count {
       it.artStatus == ClipArtStatus.APPROVED_PREVIEW || it.artStatus == ClipArtStatus.NEEDS_CLEANUP
     }
     val pendingCount = manifest.clips.count { it.artStatus == ClipArtStatus.PENDING_GENERATION }
-    assertEquals(27, previewOrCleanupCount)
-    assertEquals(15, pendingCount)
+    assertEquals(17, previewOrCleanupCount)
+    assertEquals(13, pendingCount)
 
     // Alias resolution
     assertEquals(
@@ -97,7 +98,9 @@ class SpriteAtlasAndVfxTest {
     assertNotNull(decoded)
     assertEquals(productionManifest, decoded)
     assertTrue(decoded!!.hasPackedAtlasFor(SonicAnimationCatalog.CLIP_IDLE))
-    assertFalse(decoded.hasPackedAtlasFor(SonicAnimationCatalog.CLIP_MISSION_RUN))
+    assertTrue(decoded.hasPackedAtlasFor(SonicAnimationCatalog.CLIP_MISSION_RUN))
+    assertTrue(decoded.hasPackedAtlasFor(SonicAnimationCatalog.ALIAS_EXIT_VICTORY))
+    assertFalse(decoded.hasPackedAtlasFor(SonicAnimationCatalog.CLIP_ATK_H01_M1))
   }
 
   @Test
@@ -105,10 +108,11 @@ class SpriteAtlasAndVfxTest {
     val manifest = SonicAnimationCatalog.manifest
     val idle = manifest.resolveClip(SonicAnimationCatalog.CLIP_IDLE)!!
     assertEquals(AnimationLoopMode.LOOP, idle.loopMode)
-    // 8 fps -> 125ms per frame; 6 frames -> 750ms full loop
+    // 8 fps -> 125ms per frame; 8 frames -> 1000ms full loop
     assertEquals(0, idle.frameIndexAt(0L))
     assertEquals(2, idle.frameIndexAt(250L))
-    assertEquals(0, idle.frameIndexAt(750L))
+    assertEquals(7, idle.frameIndexAt(875L))
+    assertEquals(0, idle.frameIndexAt(1000L))
 
     val dodge = manifest.resolveClip(SonicAnimationCatalog.CLIP_DODGE)!!
     assertEquals(AnimationLoopMode.ONCE, dodge.loopMode)

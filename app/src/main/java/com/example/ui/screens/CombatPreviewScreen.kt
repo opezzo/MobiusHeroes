@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.domain.animation.GlassVfxMotif
 import com.example.domain.animation.SonicAnimationCatalog
+import com.example.domain.animation.SonicPresentationRouter
 import com.example.domain.model.CombatPreviewConfig
 import com.example.domain.model.EnemyPositionKind
 import com.example.ui.components.HeroAnimatedSprite
@@ -148,11 +149,7 @@ fun CombatPreviewScreen(
         ) {
           HeroAnimatedSprite(
             character = hero,
-            clipId = if (preview.isBossMode) {
-              SonicAnimationCatalog.CLIP_COMBAT_READY
-            } else {
-              SonicAnimationCatalog.CLIP_IDLE
-            },
+            clipId = SonicPresentationRouter.combatPreviewClip(isBossMode = preview.isBossMode),
             spriteSize = 72.dp,
             environment = environment,
             isRunning = false,
@@ -177,7 +174,7 @@ fun CombatPreviewScreen(
           )
           HeroAnimatedSprite(
             character = assistHero,
-            clipId = SonicAnimationCatalog.CLIP_IDLE,
+            clipId = SonicPresentationRouter.friendAssistClip(isSelected = true),
             spriteSize = 54.dp,
             environment = environment,
             isRunning = false,
