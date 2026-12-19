@@ -37,15 +37,28 @@ jobs:
         run: |
           set -eu
           yes | sdkmanager --licenses > /dev/null
-          if ! sdkmanager "platform-tools" "platforms;android-37"; then
-            echo "::error::Failed to install Android SDK platform 'platforms;android-37'."
+          if ! sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"; then
+            echo "::error::Failed to install Android SDK packages 'platforms;android-37.0' and 'build-tools;37.0.0'."
             exit 1
           fi
           SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
-          if [ -z "$SDK_DIR" ] || [ ! -d "$SDK_DIR/platforms/android-37" ]; then
-            echo "::error::Android SDK platform 'platforms/android-37' was not found in '$SDK_DIR/platforms/' after installation."
+          PLATFORM_DIR="$SDK_DIR/platforms/android-37.0"
+          SOURCE_PROPS="$PLATFORM_DIR/source.properties"
+          if [ -z "$SDK_DIR" ] || [ ! -d "$PLATFORM_DIR" ]; then
+            echo "::error::Android SDK platform directory '$PLATFORM_DIR' was not found after installation."
             exit 1
           fi
+          if [ ! -f "$SOURCE_PROPS" ]; then
+            echo "::error::Missing '$SOURCE_PROPS' for installed Android SDK platform 37.0."
+            exit 1
+          fi
+          if ! grep -q '^AndroidVersion\.ApiLevel=37\.0$' "$SOURCE_PROPS"; then
+            echo "::error::'$SOURCE_PROPS' does not report AndroidVersion.ApiLevel=37.0."
+            cat "$SOURCE_PROPS"
+            exit 1
+          fi
+          echo "Verified installed platform:"
+          grep -E '^(Pkg\.Desc|Pkg\.Revision|Platform\.Version|AndroidVersion\.ApiLevel)=' "$SOURCE_PROPS"
 
       - name: Setup Gradle wrapper caching
         uses: gradle/actions/setup-gradle@v4
