@@ -1,0 +1,589 @@
+package com.example.domain.animation
+
+/**
+ * Production benchmark animation catalog for Sonic (`hero_slot_01`) following the
+ * locked Stage 1 palette (#1448A8 royal sapphire blue), Stage 3 43-clip manifest
+ * (+ 3 shared aliases), and Stage 4 Glass VFX timings.
+ *
+ * Move IDs (`h01_m1`, `h01_m2`, `h01_ult`) intentionally preserve existing `[TBD]`
+ * progression hooks without inventing canonical Sonic move names.
+ */
+object SonicAnimationCatalog {
+  const val CHARACTER_ID = "hero_slot_01"
+
+  // Locked Stage 1 Sonic color anchors
+  const val SONIC_FUR_BASE_HEX = 0xFF1448A8L
+  const val SONIC_GLASS_CORE_HEX = 0xFF1E6BFFL
+  const val SONIC_GLASS_RIM_HEX = 0xFF8FE8FFL
+  const val SONIC_GLASS_DEEP_HEX = 0xFF082468L
+  const val SONIC_GLASS_ACCENT_HEX = 0xFFFFCA2CL
+
+  // Core locomotion & combat stance IDs
+  const val CLIP_IDLE = "sonic_idle"
+  const val CLIP_IDLE_RUN = "sonic_idle_run"
+  const val CLIP_MISSION_RUN = "sonic_mission_run"
+  const val CLIP_COMBAT_READY = "sonic_combat_ready"
+
+  // Move hook IDs ([TBD] progression slots)
+  const val CLIP_ATK_H01_M1 = "sonic_atk_h01_m1"
+  const val CLIP_ATK_H01_M2 = "sonic_atk_h01_m2"
+  const val CLIP_ATK_H01_ULT = "sonic_atk_h01_ult"
+
+  // Combat reactions & defense
+  const val CLIP_HIT_LIGHT = "sonic_react_hit_light"
+  const val CLIP_HIT_HEAVY = "sonic_react_hit_heavy"
+  const val CLIP_HIT_POWERFUL = "sonic_react_hit_powerful"
+  const val CLIP_KNOCKBACK = "sonic_react_knockback"
+  const val CLIP_KNOCKBACK_LAND = "sonic_react_knockback_land"
+  const val CLIP_GUARD = "sonic_def_guard"
+  const val CLIP_DODGE = "sonic_def_dodge"
+
+  // Stun, knockdown & recovery
+  const val CLIP_STUNNED = "sonic_react_stunned"
+  const val CLIP_KNOCKDOWN = "sonic_react_knockdown"
+  const val CLIP_UNCONSCIOUS = "sonic_react_unconscious"
+  const val CLIP_RECOVER_STUN = "sonic_react_recover_stun"
+  const val CLIP_RECOVER_KNOCKDOWN = "sonic_react_recover_knockdown"
+
+  // Emotions
+  const val CLIP_SURPRISE = "sonic_emo_surprise"
+  const val CLIP_HAPPY = "sonic_emo_happy"
+  const val CLIP_SAD = "sonic_emo_sad"
+  const val CLIP_ANGRY = "sonic_emo_angry"
+  const val CLIP_CURIOUS = "sonic_emo_curious"
+  const val CLIP_LOW_HEALTH = "sonic_emo_low_health"
+  const val CLIP_SLEEP = "sonic_emo_sleep"
+  const val CLIP_DEFEAT = "sonic_emo_defeat"
+  const val CLIP_AFRAID = "sonic_emo_afraid"
+  const val CLIP_VICTORY = "sonic_emo_victory"
+
+  // Status conditions (3 unique + 2 aliases to Batch 3)
+  const val CLIP_BURNED = "sonic_status_burned"
+  const val CLIP_POISONED = "sonic_status_poisoned"
+  const val CLIP_FROZEN = "sonic_status_frozen"
+  const val ALIAS_STATUS_STUNNED = "sonic_status_stunned"
+  const val ALIAS_STATUS_UNCONSCIOUS = "sonic_status_unconscious"
+
+  // Support actions
+  const val CLIP_HEAL_ALLY = "sonic_support_heal_ally"
+  const val CLIP_SHIELD_ALLY = "sonic_support_shield_ally"
+  const val CLIP_BOOST_ALLY = "sonic_support_boost_ally"
+  const val CLIP_REVIVE_ALLY = "sonic_support_revive_ally"
+
+  // Entrances, exits & mission completion (6 unique + 1 alias to victory)
+  const val CLIP_BATTLE_ENTRANCE = "sonic_enter_battle"
+  const val CLIP_DEPLOYMENT = "sonic_enter_deployment"
+  const val CLIP_TO_COMBAT_READY = "sonic_enter_to_combat_ready"
+  const val CLIP_DEFEAT_EXIT = "sonic_exit_defeat"
+  const val CLIP_WITHDRAW = "sonic_exit_withdraw"
+  const val CLIP_STANDARD_COMPLETION = "sonic_win_standard"
+  const val CLIP_S_RANK_VICTORY = "sonic_win_s_rank"
+  const val ALIAS_EXIT_VICTORY = "sonic_exit_victory"
+
+  val manifest: CharacterSpriteManifest = CharacterSpriteManifest(
+    characterId = CHARACTER_ID,
+    atlasResourceName = null, // Populated once final sliced PNG atlas is packed
+    basePaletteHex = SONIC_FUR_BASE_HEX,
+    glassCoreHex = SONIC_GLASS_CORE_HEX,
+    glassRimHex = SONIC_GLASS_RIM_HEX,
+    glassDeepHex = SONIC_GLASS_DEEP_HEX,
+    glassAccentHex = SONIC_GLASS_ACCENT_HEX,
+    aliases = mapOf(
+      ALIAS_STATUS_STUNNED to CLIP_STUNNED,
+      ALIAS_STATUS_UNCONSCIOUS to CLIP_UNCONSCIOUS,
+      ALIAS_EXIT_VICTORY to CLIP_VICTORY,
+    ),
+    clips = listOf(
+      // Core (4)
+      AnimationClipSpec(
+        clipId = CLIP_IDLE,
+        displayName = "Core Idle",
+        category = AnimationCategory.CORE,
+        frameCount = 6,
+        fps = 8,
+        loopMode = AnimationLoopMode.LOOP,
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_IDLE_RUN,
+        displayName = "Idle Jog",
+        category = AnimationCategory.CORE,
+        frameCount = 6,
+        fps = 12,
+        loopMode = AnimationLoopMode.LOOP,
+        dustEventFrames = listOf(1, 4),
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_MISSION_RUN,
+        displayName = "Mission Sprint",
+        category = AnimationCategory.CORE,
+        frameCount = 6,
+        fps = 14,
+        loopMode = AnimationLoopMode.LOOP,
+        dustEventFrames = listOf(0, 3),
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_COMBAT_READY,
+        displayName = "Combat Ready",
+        category = AnimationCategory.CORE,
+        frameCount = 6,
+        fps = 8,
+        loopMode = AnimationLoopMode.LOOP,
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+
+      // Moves (3) — mapped to existing [TBD] placeholder move IDs
+      AnimationClipSpec(
+        clipId = CLIP_ATK_H01_M1,
+        displayName = "Momentum Strike [TBD]",
+        category = AnimationCategory.MOVE,
+        frameCount = 6,
+        fps = 14,
+        loopMode = AnimationLoopMode.ONCE,
+        vfxMotif = GlassVfxMotif.SLASH_CRESCENT,
+        hitStopFrames = 2,
+        maxGlassShards = 10,
+        dustEventFrames = listOf(1, 4),
+        linkedMoveId = "h01_m1",
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_ATK_H01_M2,
+        displayName = "Vector Surge [TBD]",
+        category = AnimationCategory.MOVE,
+        frameCount = 6,
+        fps = 14,
+        loopMode = AnimationLoopMode.ONCE,
+        vfxMotif = GlassVfxMotif.CHEVRON_SURGE,
+        hitStopFrames = 3,
+        maxGlassShards = 16,
+        dustEventFrames = listOf(1, 3),
+        linkedMoveId = "h01_m2",
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_ATK_H01_ULT,
+        displayName = "Overdrive Volley [TBD]",
+        category = AnimationCategory.MOVE,
+        frameCount = 6,
+        fps = 16,
+        loopMode = AnimationLoopMode.ONCE,
+        vfxMotif = GlassVfxMotif.ORBIT_SHATTER_VOLLEY,
+        hitStopFrames = 4,
+        maxGlassShards = 28,
+        aerialFrames = listOf(2, 3),
+        dustEventFrames = listOf(0, 4),
+        linkedMoveId = "h01_ult",
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+
+      // Combat Reactions & Defense (7)
+      AnimationClipSpec(
+        clipId = CLIP_HIT_LIGHT,
+        displayName = "Light Hit",
+        category = AnimationCategory.REACTION,
+        frameCount = 6,
+        fps = 14,
+        loopMode = AnimationLoopMode.ONCE,
+        vfxMotif = GlassVfxMotif.IMPACT_SHARD_LIGHT,
+        hitStopFrames = 1,
+        maxGlassShards = 6,
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_HIT_HEAVY,
+        displayName = "Heavy Hit",
+        category = AnimationCategory.REACTION,
+        frameCount = 6,
+        fps = 12,
+        loopMode = AnimationLoopMode.ONCE,
+        vfxMotif = GlassVfxMotif.IMPACT_SHARD_HEAVY,
+        hitStopFrames = 2,
+        maxGlassShards = 12,
+        dustEventFrames = listOf(2, 4),
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_HIT_POWERFUL,
+        displayName = "Powerful Hit",
+        category = AnimationCategory.REACTION,
+        frameCount = 6,
+        fps = 14,
+        loopMode = AnimationLoopMode.ONCE,
+        vfxMotif = GlassVfxMotif.IMPACT_SHARD_POWERFUL,
+        hitStopFrames = 4,
+        maxGlassShards = 20,
+        aerialFrames = listOf(1, 2),
+        dustEventFrames = listOf(4),
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_KNOCKBACK,
+        displayName = "Knockback",
+        category = AnimationCategory.REACTION,
+        frameCount = 6,
+        fps = 14,
+        loopMode = AnimationLoopMode.ONCE,
+        aerialFrames = listOf(1, 2, 3, 4),
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_KNOCKBACK_LAND,
+        displayName = "Knockback Land",
+        category = AnimationCategory.REACTION,
+        frameCount = 6,
+        fps = 14,
+        loopMode = AnimationLoopMode.ONCE,
+        dustEventFrames = listOf(0, 1, 2),
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_GUARD,
+        displayName = "Guard",
+        category = AnimationCategory.DEFENSE,
+        frameCount = 6,
+        fps = 12,
+        loopMode = AnimationLoopMode.HOLD,
+        holdFrameIndex = 2,
+        vfxMotif = GlassVfxMotif.HEX_GUARD_PANE,
+        hitStopFrames = 2,
+        maxGlassShards = 8,
+        dustEventFrames = listOf(3),
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_DODGE,
+        displayName = "Dodge",
+        category = AnimationCategory.DEFENSE,
+        frameCount = 6,
+        fps = 16,
+        loopMode = AnimationLoopMode.ONCE,
+        vfxMotif = GlassVfxMotif.REFRACTION_GHOST,
+        maxGlassShards = 4,
+        aerialFrames = listOf(3),
+        dustEventFrames = listOf(4),
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+
+      // Stun, Knockdown & Recovery (5)
+      AnimationClipSpec(
+        clipId = CLIP_STUNNED,
+        displayName = "Stunned",
+        category = AnimationCategory.RECOVERY,
+        frameCount = 6,
+        fps = 8,
+        loopMode = AnimationLoopMode.LOOP,
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_KNOCKDOWN,
+        displayName = "Knockdown",
+        category = AnimationCategory.RECOVERY,
+        frameCount = 6,
+        fps = 12,
+        loopMode = AnimationLoopMode.ONCE,
+        aerialFrames = listOf(1, 2),
+        dustEventFrames = listOf(3),
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_UNCONSCIOUS,
+        displayName = "Unconscious",
+        category = AnimationCategory.RECOVERY,
+        frameCount = 4,
+        fps = 4,
+        loopMode = AnimationLoopMode.LOOP,
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_RECOVER_STUN,
+        displayName = "Recover Stun",
+        category = AnimationCategory.RECOVERY,
+        frameCount = 6,
+        fps = 14,
+        loopMode = AnimationLoopMode.ONCE,
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_RECOVER_KNOCKDOWN,
+        displayName = "Recover Knockdown",
+        category = AnimationCategory.RECOVERY,
+        frameCount = 6,
+        fps = 14,
+        loopMode = AnimationLoopMode.ONCE,
+        aerialFrames = listOf(2, 3),
+        dustEventFrames = listOf(4),
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+
+      // Emotions (10)
+      AnimationClipSpec(
+        clipId = CLIP_SURPRISE,
+        displayName = "Surprise",
+        category = AnimationCategory.EMOTION,
+        frameCount = 6,
+        fps = 12,
+        loopMode = AnimationLoopMode.ONCE,
+        aerialFrames = listOf(2, 3),
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_HAPPY,
+        displayName = "Happy",
+        category = AnimationCategory.EMOTION,
+        frameCount = 6,
+        fps = 12,
+        loopMode = AnimationLoopMode.ONCE,
+        aerialFrames = listOf(2, 3),
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_SAD,
+        displayName = "Sad",
+        category = AnimationCategory.EMOTION,
+        frameCount = 6,
+        fps = 7,
+        loopMode = AnimationLoopMode.LOOP,
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_ANGRY,
+        displayName = "Angry",
+        category = AnimationCategory.EMOTION,
+        frameCount = 6,
+        fps = 10,
+        loopMode = AnimationLoopMode.HOLD,
+        holdFrameIndex = 5,
+        dustEventFrames = listOf(2),
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_CURIOUS,
+        displayName = "Curious",
+        category = AnimationCategory.EMOTION,
+        frameCount = 6,
+        fps = 9,
+        loopMode = AnimationLoopMode.LOOP,
+        dustEventFrames = listOf(2, 4),
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_LOW_HEALTH,
+        displayName = "Low Health",
+        category = AnimationCategory.EMOTION,
+        frameCount = 6,
+        fps = 8,
+        loopMode = AnimationLoopMode.LOOP,
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_SLEEP,
+        displayName = "Sleep",
+        category = AnimationCategory.EMOTION,
+        frameCount = 6,
+        fps = 5,
+        loopMode = AnimationLoopMode.LOOP,
+        artStatus = ClipArtStatus.NEEDS_CLEANUP,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_DEFEAT,
+        displayName = "Defeat",
+        category = AnimationCategory.EMOTION,
+        frameCount = 6,
+        fps = 10,
+        loopMode = AnimationLoopMode.HOLD,
+        holdFrameIndex = 5,
+        dustEventFrames = listOf(2),
+        artStatus = ClipArtStatus.NEEDS_CLEANUP,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_AFRAID,
+        displayName = "Afraid",
+        category = AnimationCategory.EMOTION,
+        frameCount = 6,
+        fps = 10,
+        loopMode = AnimationLoopMode.LOOP,
+        artStatus = ClipArtStatus.PENDING_GENERATION,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_VICTORY,
+        displayName = "Victory",
+        category = AnimationCategory.EMOTION,
+        frameCount = 6,
+        fps = 12,
+        loopMode = AnimationLoopMode.ONCE,
+        aerialFrames = listOf(2),
+        artStatus = ClipArtStatus.PENDING_GENERATION,
+      ),
+
+      // Status Conditions (3 unique; stunned & unconscious aliased above)
+      AnimationClipSpec(
+        clipId = CLIP_BURNED,
+        displayName = "Burned",
+        category = AnimationCategory.STATUS,
+        frameCount = 6,
+        fps = 10,
+        loopMode = AnimationLoopMode.LOOP,
+        vfxMotif = GlassVfxMotif.STATUS_BURNED,
+        maxGlassShards = 12,
+        artStatus = ClipArtStatus.PENDING_GENERATION,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_POISONED,
+        displayName = "Poisoned",
+        category = AnimationCategory.STATUS,
+        frameCount = 6,
+        fps = 8,
+        loopMode = AnimationLoopMode.LOOP,
+        vfxMotif = GlassVfxMotif.STATUS_POISONED,
+        maxGlassShards = 12,
+        artStatus = ClipArtStatus.PENDING_GENERATION,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_FROZEN,
+        displayName = "Frozen",
+        category = AnimationCategory.STATUS,
+        frameCount = 6,
+        fps = 6,
+        loopMode = AnimationLoopMode.HOLD,
+        holdFrameIndex = 2,
+        vfxMotif = GlassVfxMotif.STATUS_FROZEN,
+        maxGlassShards = 12,
+        artStatus = ClipArtStatus.PENDING_GENERATION,
+      ),
+
+      // Support Actions (4)
+      AnimationClipSpec(
+        clipId = CLIP_HEAL_ALLY,
+        displayName = "Heal Ally",
+        category = AnimationCategory.SUPPORT,
+        frameCount = 6,
+        fps = 12,
+        loopMode = AnimationLoopMode.ONCE,
+        vfxMotif = GlassVfxMotif.SUPPORT_HALO,
+        maxGlassShards = 14,
+        artStatus = ClipArtStatus.PENDING_GENERATION,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_SHIELD_ALLY,
+        displayName = "Shield Ally",
+        category = AnimationCategory.SUPPORT,
+        frameCount = 6,
+        fps = 12,
+        loopMode = AnimationLoopMode.ONCE,
+        vfxMotif = GlassVfxMotif.SUPPORT_HALO,
+        maxGlassShards = 14,
+        artStatus = ClipArtStatus.PENDING_GENERATION,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_BOOST_ALLY,
+        displayName = "Boost Ally",
+        category = AnimationCategory.SUPPORT,
+        frameCount = 6,
+        fps = 12,
+        loopMode = AnimationLoopMode.ONCE,
+        vfxMotif = GlassVfxMotif.SUPPORT_HALO,
+        maxGlassShards = 14,
+        artStatus = ClipArtStatus.PENDING_GENERATION,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_REVIVE_ALLY,
+        displayName = "Revive Ally",
+        category = AnimationCategory.SUPPORT,
+        frameCount = 6,
+        fps = 12,
+        loopMode = AnimationLoopMode.ONCE,
+        vfxMotif = GlassVfxMotif.SUPPORT_HALO,
+        maxGlassShards = 14,
+        artStatus = ClipArtStatus.PENDING_GENERATION,
+      ),
+
+      // Entrances, Exits & Mission Completion (7 unique; victory exit aliased above)
+      AnimationClipSpec(
+        clipId = CLIP_BATTLE_ENTRANCE,
+        displayName = "Battle Entrance",
+        category = AnimationCategory.ENTRANCE_EXIT,
+        frameCount = 6,
+        fps = 14,
+        loopMode = AnimationLoopMode.ONCE,
+        dustEventFrames = listOf(3, 4),
+        artStatus = ClipArtStatus.PENDING_GENERATION,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_DEPLOYMENT,
+        displayName = "Deployment",
+        category = AnimationCategory.ENTRANCE_EXIT,
+        frameCount = 6,
+        fps = 14,
+        loopMode = AnimationLoopMode.ONCE,
+        aerialFrames = listOf(1, 2),
+        dustEventFrames = listOf(3),
+        artStatus = ClipArtStatus.PENDING_GENERATION,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_TO_COMBAT_READY,
+        displayName = "To Combat Ready",
+        category = AnimationCategory.ENTRANCE_EXIT,
+        frameCount = 6,
+        fps = 12,
+        loopMode = AnimationLoopMode.ONCE,
+        artStatus = ClipArtStatus.PENDING_GENERATION,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_DEFEAT_EXIT,
+        displayName = "Defeat Exit",
+        category = AnimationCategory.ENTRANCE_EXIT,
+        frameCount = 6,
+        fps = 12,
+        loopMode = AnimationLoopMode.ONCE,
+        artStatus = ClipArtStatus.PENDING_GENERATION,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_WITHDRAW,
+        displayName = "Withdraw",
+        category = AnimationCategory.ENTRANCE_EXIT,
+        frameCount = 6,
+        fps = 14,
+        loopMode = AnimationLoopMode.ONCE,
+        dustEventFrames = listOf(1, 2),
+        artStatus = ClipArtStatus.PENDING_GENERATION,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_STANDARD_COMPLETION,
+        displayName = "Standard Completion",
+        category = AnimationCategory.COMPLETION,
+        frameCount = 6,
+        fps = 12,
+        loopMode = AnimationLoopMode.ONCE,
+        artStatus = ClipArtStatus.PENDING_GENERATION,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_S_RANK_VICTORY,
+        displayName = "S-Rank Victory",
+        category = AnimationCategory.COMPLETION,
+        frameCount = 6,
+        fps = 14,
+        loopMode = AnimationLoopMode.ONCE,
+        vfxMotif = GlassVfxMotif.S_RANK_PRISM_GLINT,
+        maxGlassShards = 18,
+        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+      ),
+    ),
+  )
+}
+
+/**
+ * Central registry mapping hero IDs to their sprite manifests.
+ * Additional roster heroes register here as their art benchmarks are approved.
+ */
+object CharacterSpriteRegistry {
+  private val manifests: Map<String, CharacterSpriteManifest> = mapOf(
+    SonicAnimationCatalog.CHARACTER_ID to SonicAnimationCatalog.manifest,
+  )
+
+  fun manifestFor(characterId: String): CharacterSpriteManifest? = manifests[characterId]
+
+  fun registeredCharacterIds(): Set<String> = manifests.keys
+}

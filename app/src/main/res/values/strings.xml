@@ -26,10 +26,17 @@
     <string name="team_roster_cd">Open character roster</string>
 
     <string name="roster_title">ROSTER</string>
-    <string name="roster_subtitle">Tap any unlocked character to inspect stats &amp; moves</string>
+    <string name="roster_subtitle">Swipe unlocked heroes · Tap to inspect &amp; customize</string>
+    <string name="roster_open_progression">INSPECT &amp; MOVES</string>
+    <string name="roster_swipe_hint">Swipe left or right to browse heroes</string>
 
     <string name="progression_title">HERO PROGRESSION</string>
-    <string name="progression_subtitle">Attributes · Move Upgrades · 5 Passives / Move</string>
+    <string name="progression_subtitle">Swipe slides · Overview, Attributes, Moves &amp; Revival</string>
+    <string name="progression_slide_overview">Overview</string>
+    <string name="progression_slide_attributes">Attributes</string>
+    <string name="progression_slide_moves">Moves</string>
+    <string name="progression_slide_revival">Revival</string>
+    <string name="progression_swipe_hint">Swipe for Attributes, Moves &amp; Revival</string>
 
     <string name="heroes_map_title">PLANET MOBIUS</string>
     <string name="heroes_orbital_notice">Off-world orbital sectors remain locked until late-game progression</string>

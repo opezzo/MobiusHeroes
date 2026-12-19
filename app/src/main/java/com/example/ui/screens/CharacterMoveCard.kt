@@ -1,9 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,9 +13,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowUpward
@@ -27,11 +27,11 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,8 +42,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.domain.model.AttributeSnapshot
 import com.example.domain.model.CharacterMoveState
@@ -51,12 +53,17 @@ import com.example.domain.model.MoveDefinition
 import com.example.domain.model.MoveSlot
 import com.example.domain.model.UpgradeMaterial
 import com.example.domain.progression.CharacterProgressionEngine
-import com.example.ui.components.PlaceholderTag
+import com.example.ui.theme.CharacterVisualTheme
 import com.example.ui.theme.MobiusLightPalette
 import com.example.ui.theme.readableAccentOnWhite
+import java.util.Locale
 
 /**
- * Displays a single character move (Standard 1, Standard 2, or Ultimate) with:
+ * Borderless presentation of a single character move (Standard 1, Standard 2,
+ * or Ultimate) using character-tinted layered washes, hairline dividers, and
+ * typography hierarchy instead of boxed outlines.
+ *
+ * Preserves:
  *  - Target category, individual point cost, and multi-attribute scaling effects
  *  - Independent upgrade level and material/ring upgrade button
  *  - Exactly 5 unique passive options (1 active, free switching outside battle, locked in battle)
@@ -73,14 +80,24 @@ fun CharacterMoveCard(
   isInBattle: Boolean,
   onUpgradeMove: () -> Unit,
   onSelectPassive: (String) -> Unit,
+  characterTheme: CharacterVisualTheme? = null,
   modifier: Modifier = Modifier,
 ) {
   var showPassives by remember(move.id) { mutableStateOf(move.slot == MoveSlot.STANDARD_1) }
 
-  val slotAccent = when (move.slot) {
+  val baseSlotAccent = when (move.slot) {
     MoveSlot.STANDARD_1 -> MobiusLightPalette.ElectricBlue
     MoveSlot.STANDARD_2 -> MobiusLightPalette.EmeraldGreen
     MoveSlot.ULTIMATE -> MobiusLightPalette.WarmGold
+  }
+  val slotAccent = if (characterTheme != null) {
+    when (move.slot) {
+      MoveSlot.STANDARD_1 -> characterTheme.primaryAccent
+      MoveSlot.STANDARD_2 -> lerp(characterTheme.secondaryAccent, MobiusLightPalette.EmeraldGreen, 0.35f)
+      MoveSlot.ULTIMATE -> lerp(characterTheme.highlightAccent, MobiusLightPalette.WarmGold, 0.42f)
+    }
+  } else {
+    baseSlotAccent
   }
 
   val matCosts = remember(move, moveState.upgradeLevel) {
@@ -97,287 +114,318 @@ fun CharacterMoveCard(
   val selectedPassive = move.passives.firstOrNull { it.id == moveState.selectedPassiveId }
     ?: move.passives.first()
 
-  Surface(
-    color = MobiusLightPalette.PureWhite,
-    shape = RoundedCornerShape(20.dp),
-    shadowElevation = 3.dp,
-    border = BorderStroke(1.25.dp, slotAccent.copy(alpha = 0.45f)),
+  Column(
     modifier = modifier
       .fillMaxWidth()
+      .clip(RoundedCornerShape(24.dp))
+      .background(
+        Brush.verticalGradient(
+          listOf(
+            slotAccent.copy(alpha = 0.085f),
+            MobiusLightPalette.PureWhite.copy(alpha = 0.92f),
+          ),
+        ),
+      )
+      .padding(horizontal = 16.dp, vertical = 16.dp)
       .testTag("move_card_${move.slot.name.lowercase()}"),
   ) {
-    Column(
-      modifier = Modifier
-        .background(
-          Brush.horizontalGradient(
-            listOf(slotAccent.copy(alpha = 0.06f), MobiusLightPalette.PureWhite),
-          ),
-        )
-        .padding(14.dp),
+    // Header meta row (borderless tonal tags)
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
     ) {
-      // Header row
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+      FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier.weight(1f),
       ) {
-        FlowRow(
-          horizontalArrangement = Arrangement.spacedBy(6.dp),
-          verticalArrangement = Arrangement.spacedBy(4.dp),
-          modifier = Modifier.weight(1f),
-        ) {
-          PlaceholderTag(
-            text = move.slot.shortLabel,
-            accent = slotAccent,
-            useLightFoundation = true,
-          )
-          PlaceholderTag(
-            text = move.targetCategory.label.uppercase(),
-            accent = MobiusLightPalette.InkSecondary,
-            useLightFoundation = true,
-          )
-          PlaceholderTag(
-            text = "${move.pointCost} PTS",
-            accent = MobiusLightPalette.RichPurple,
-            useLightFoundation = true,
-          )
-        }
-        Spacer(modifier = Modifier.width(6.dp))
-        PlaceholderTag(
-          text = "MOVE LV.${moveState.upgradeLevel}",
+        BorderlessTonalTag(
+          text = move.slot.shortLabel,
           accent = slotAccent,
-          useLightFoundation = true,
+        )
+        BorderlessTonalTag(
+          text = move.targetCategory.label.uppercase(),
+          accent = MobiusLightPalette.InkSecondary,
+        )
+        BorderlessTonalTag(
+          text = "${move.pointCost} PTS",
+          accent = MobiusLightPalette.RichPurple,
         )
       }
-
-      Spacer(modifier = Modifier.height(8.dp))
-
+      Spacer(modifier = Modifier.width(8.dp))
       Text(
-        text = move.name,
-        style = MaterialTheme.typography.titleMedium,
-        color = MobiusLightPalette.InkPrimary,
+        text = "MOVE LV.${moveState.upgradeLevel}",
+        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+        color = slotAccent,
       )
-      Text(
-        text = move.description,
-        style = MaterialTheme.typography.bodySmall,
-        color = MobiusLightPalette.InkSecondary,
-      )
+    }
 
-      Spacer(modifier = Modifier.height(10.dp))
+    Spacer(modifier = Modifier.height(10.dp))
 
-      // Multi-effect scaling breakdown (not limited to damage)
-      Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        move.effects.forEach { effect ->
-          val attrColor = effect.scalingAttribute?.let { readableAccentOnWhite(it.colorHex) }
-            ?: MobiusLightPalette.InkMuted
-          val magnitude = CharacterProgressionEngine.computeEffectMagnitude(
-            effect = effect,
-            attributes = attributes,
-            moveUpgradeLevel = moveState.upgradeLevel,
-          )
-          Row(
+    Text(
+      text = move.name,
+      style = MaterialTheme.typography.titleLarge,
+      color = MobiusLightPalette.InkPrimary,
+    )
+    Spacer(modifier = Modifier.height(2.dp))
+    Text(
+      text = move.description,
+      style = MaterialTheme.typography.bodyMedium,
+      color = MobiusLightPalette.InkSecondary,
+    )
+
+    Spacer(modifier = Modifier.height(12.dp))
+
+    // Multi-effect scaling breakdown (borderless subtle accent indicator + hairline separation)
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      move.effects.forEachIndexed { idx, effect ->
+        val attrColor = effect.scalingAttribute?.let { readableAccentOnWhite(it.colorHex) }
+          ?: MobiusLightPalette.InkMuted
+        val magnitude = CharacterProgressionEngine.computeEffectMagnitude(
+          effect = effect,
+          attributes = attributes,
+          moveUpgradeLevel = moveState.upgradeLevel,
+        )
+        Row(
+          modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(attrColor.copy(alpha = 0.065f))
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Box(
             modifier = Modifier
-              .fillMaxWidth()
-              .clip(RoundedCornerShape(12.dp))
-              .background(attrColor.copy(alpha = 0.08f))
-              .border(1.dp, attrColor.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
-              .padding(horizontal = 10.dp, vertical = 7.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Column(modifier = Modifier.weight(1f)) {
-              Text(
-                text = "${effect.label} · ${effect.effectType.label}",
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                color = MobiusLightPalette.InkPrimary,
-              )
-              Text(
-                text = if (effect.scalingAttribute != null) {
-                  "Scales with ${effect.scalingAttribute.displayName} (configurable)"
-                } else {
-                  "Fixed effect scaling (configurable)"
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = attrColor,
-              )
-            }
+              .width(3.dp)
+              .height(28.dp)
+              .clip(CircleShape)
+              .background(attrColor.copy(alpha = 0.72f)),
+          )
+          Spacer(modifier = Modifier.width(10.dp))
+          Column(modifier = Modifier.weight(1f)) {
             Text(
-              text = String.format("%.1f", magnitude),
-              style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+              text = "${effect.label} · ${effect.effectType.label}",
+              style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+              color = MobiusLightPalette.InkPrimary,
+            )
+            Text(
+              text = if (effect.scalingAttribute != null) {
+                "Scales with ${effect.scalingAttribute.displayName} (configurable)"
+              } else {
+                "Fixed effect scaling (configurable)"
+              },
+              style = MaterialTheme.typography.bodySmall,
               color = attrColor,
             )
           }
+          Spacer(modifier = Modifier.width(8.dp))
+          Text(
+            text = String.format(Locale.US, "%.1f", magnitude),
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            color = attrColor,
+          )
+        }
+        if (idx < move.effects.lastIndex) {
+          Spacer(modifier = Modifier.height(1.dp))
         }
       }
+    }
 
-      Spacer(modifier = Modifier.height(10.dp))
+    Spacer(modifier = Modifier.height(14.dp))
+    HorizontalDivider(color = slotAccent.copy(alpha = 0.16f), thickness = 1.dp)
+    Spacer(modifier = Modifier.height(12.dp))
 
-      // Upgrade cost + independent upgrade action
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Column(modifier = Modifier.weight(1f)) {
-          val costSummary = buildList {
-            matCosts.forEach { (matId, req) ->
-              val label = materialsById[matId]?.shortLabel ?: matId
-              val owned = materialInventory[matId] ?: 0
-              add("$label $owned/$req")
-            }
-            if (ringCost > 0) add("$ringCost Rings")
-          }.joinToString(" · ")
-          Text(
-            text = if (atCap) {
-              "Configured cap reached"
-            } else {
-              "Upgrade cost (TBD): $costSummary"
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = if (canAfford || atCap) MobiusLightPalette.InkSecondary else MobiusLightPalette.EnergeticRed,
-          )
-          Text(
-            text = "Independent of character level",
-            style = MaterialTheme.typography.labelSmall,
-            color = MobiusLightPalette.InkMuted,
-          )
-        }
-        Spacer(modifier = Modifier.width(8.dp))
-        Button(
-          onClick = onUpgradeMove,
-          enabled = !atCap,
-          colors = ButtonDefaults.buttonColors(
-            containerColor = if (canAfford) slotAccent else MobiusLightPalette.InkMuted,
-            contentColor = MobiusLightPalette.PureWhite,
-          ),
-          shape = RoundedCornerShape(12.dp),
-          contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-          modifier = Modifier
-            .height(48.dp)
-            .testTag("upgrade_move_${move.slot.name.lowercase()}"),
-        ) {
-          Icon(Icons.Filled.ArrowUpward, contentDescription = null, modifier = Modifier.size(16.dp))
-          Spacer(modifier = Modifier.width(4.dp))
-          Text("UPGRADE", style = MaterialTheme.typography.labelSmall)
-        }
-      }
-
-      Spacer(modifier = Modifier.height(10.dp))
-
-      // Active Passive summary + Expandable 5 Unique Passives selector
-      OutlinedButton(
-        onClick = { showPassives = !showPassives },
-        shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(1.dp, if (isInBattle) MobiusLightPalette.EnergeticRed.copy(alpha = 0.5f) else slotAccent.copy(alpha = 0.4f)),
-        colors = ButtonDefaults.outlinedButtonColors(
-          containerColor = MobiusLightPalette.PearlSurface,
-          contentColor = MobiusLightPalette.InkPrimary,
-        ),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-        modifier = Modifier
-          .fillMaxWidth()
-          .height(48.dp)
-          .testTag("toggle_passives_${move.slot.name.lowercase()}"),
-      ) {
-        if (isInBattle) {
-          Icon(
-            Icons.Filled.Lock,
-            contentDescription = "Locked in battle",
-            tint = MobiusLightPalette.EnergeticRed,
-            modifier = Modifier.size(16.dp),
-          )
-          Spacer(modifier = Modifier.width(6.dp))
-        }
+    // Upgrade cost + independent upgrade action (borderless tonal button)
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Column(modifier = Modifier.weight(1f)) {
+        val costSummary = buildList {
+          matCosts.forEach { (matId, req) ->
+            val label = materialsById[matId]?.shortLabel ?: matId
+            val owned = materialInventory[matId] ?: 0
+            add("$label $owned/$req")
+          }
+          if (ringCost > 0) add("$ringCost Rings")
+        }.joinToString(" · ")
         Text(
-          text = "PASSIVE (${move.passives.size} OPTIONS): ${selectedPassive.title}",
+          text = if (atCap) {
+            "Configured cap reached"
+          } else {
+            "Upgrade cost (TBD): $costSummary"
+          },
+          style = MaterialTheme.typography.bodySmall,
+          color = if (canAfford || atCap) MobiusLightPalette.InkSecondary else MobiusLightPalette.EnergeticRed,
+        )
+        Text(
+          text = "Independent of character level",
           style = MaterialTheme.typography.labelSmall,
+          color = MobiusLightPalette.InkMuted,
+        )
+      }
+      Spacer(modifier = Modifier.width(8.dp))
+      Button(
+        onClick = onUpgradeMove,
+        enabled = !atCap,
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
+        colors = ButtonDefaults.buttonColors(
+          containerColor = if (canAfford) slotAccent else MobiusLightPalette.InkMuted.copy(alpha = 0.65f),
+          contentColor = MobiusLightPalette.PureWhite,
+        ),
+        shape = RoundedCornerShape(14.dp),
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+        modifier = Modifier
+          .height(48.dp)
+          .testTag("upgrade_move_${move.slot.name.lowercase()}"),
+      ) {
+        Icon(Icons.Filled.ArrowUpward, contentDescription = null, modifier = Modifier.size(16.dp))
+        Spacer(modifier = Modifier.width(4.dp))
+        Text("UPGRADE", style = MaterialTheme.typography.labelSmall)
+      }
+    }
+
+    Spacer(modifier = Modifier.height(12.dp))
+
+    // Borderless passive expander row (48.dp minimum interactive target)
+    Row(
+      modifier = Modifier
+        .fillMaxWidth()
+        .heightIn(min = 48.dp)
+        .clip(RoundedCornerShape(14.dp))
+        .background(
+          if (isInBattle) MobiusLightPalette.EnergeticRed.copy(alpha = 0.08f)
+          else slotAccent.copy(alpha = 0.08f),
+        )
+        .clickable { showPassives = !showPassives }
+        .padding(horizontal = 12.dp, vertical = 10.dp)
+        .testTag("toggle_passives_${move.slot.name.lowercase()}"),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      if (isInBattle) {
+        Icon(
+          Icons.Filled.Lock,
+          contentDescription = "Locked in battle",
+          tint = MobiusLightPalette.EnergeticRed,
+          modifier = Modifier.size(16.dp),
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+      }
+      Column(modifier = Modifier.weight(1f)) {
+        Text(
+          text = "PASSIVE (${move.passives.size} OPTIONS)",
+          style = MaterialTheme.typography.labelSmall,
+          color = if (isInBattle) MobiusLightPalette.EnergeticRed else slotAccent,
+        )
+        Text(
+          text = selectedPassive.title,
+          style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
           color = MobiusLightPalette.InkPrimary,
           maxLines = 1,
-          modifier = Modifier.weight(1f),
-        )
-        Icon(
-          if (showPassives) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-          contentDescription = null,
-          tint = slotAccent,
+          overflow = TextOverflow.Ellipsis,
         )
       }
+      Icon(
+        if (showPassives) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+        contentDescription = if (showPassives) "Collapse passives" else "Expand passives",
+        tint = if (isInBattle) MobiusLightPalette.EnergeticRed else slotAccent,
+      )
+    }
 
-      AnimatedVisibility(visible = showPassives) {
-        Column(
-          modifier = Modifier.padding(top = 8.dp),
-          verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-          Text(
-            text = if (isInBattle) {
-              "Battle active — switching is locked until battle ends."
-            } else {
-              "Select 1 of 5 unique passives · Free switch · No materials · No cooldown"
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = if (isInBattle) MobiusLightPalette.EnergeticRed else MobiusLightPalette.EmeraldGreen,
-          )
-          move.passives.forEachIndexed { idx, passive ->
-            val isSelected = passive.id == moveState.selectedPassiveId
+    AnimatedVisibility(visible = showPassives) {
+      Column(
+        modifier = Modifier.padding(top = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+      ) {
+        Text(
+          text = if (isInBattle) {
+            "Battle active — switching is locked until battle ends."
+          } else {
+            "Select 1 of 5 unique passives · Free switch · No materials · No cooldown"
+          },
+          style = MaterialTheme.typography.bodySmall,
+          color = if (isInBattle) MobiusLightPalette.EnergeticRed else MobiusLightPalette.EmeraldGreen,
+          modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+        )
+
+        move.passives.forEachIndexed { idx, passive ->
+          val isSelected = passive.id == moveState.selectedPassiveId
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+              .fillMaxWidth()
+              .minimumInteractiveComponentSize()
+              .clip(RoundedCornerShape(14.dp))
+              .background(
+                if (isSelected) slotAccent.copy(alpha = 0.13f)
+                else Color.Transparent,
+              )
+              .clickable(onClick = { onSelectPassive(passive.id) })
+              .padding(horizontal = 10.dp, vertical = 10.dp)
+              .testTag("passive_${move.slot.name.lowercase()}_$idx"),
+          ) {
+            // Left vertical accent dot/bar indicates active selection without a box border
             Box(
               modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                .width(3.5.dp)
+                .height(26.dp)
+                .clip(CircleShape)
                 .background(
-                  if (isSelected) slotAccent.copy(alpha = 0.14f) else MobiusLightPalette.PureWhite,
+                  if (isSelected) slotAccent
+                  else MobiusLightPalette.SoftDivider,
+                ),
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+              Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                  text = passive.title,
+                  style = MaterialTheme.typography.labelMedium.copy(
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                  ),
+                  color = if (isSelected) slotAccent else MobiusLightPalette.InkPrimary,
                 )
-                .border(
-                  width = if (isSelected) 1.5.dp else 1.dp,
-                  color = if (isSelected) slotAccent else MobiusLightPalette.SoftDivider,
-                  shape = RoundedCornerShape(12.dp),
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                  text = passive.compatibilityTag,
+                  style = MaterialTheme.typography.labelSmall,
+                  color = MobiusLightPalette.InkMuted,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
                 )
-                .clickable(onClick = { onSelectPassive(passive.id) })
-                .padding(horizontal = 12.dp, vertical = 10.dp)
-                .testTag("passive_${move.slot.name.lowercase()}_$idx"),
-            ) {
-              Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth(),
-              ) {
-                Column(modifier = Modifier.weight(1f)) {
-                  Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                      text = passive.title,
-                      style = MaterialTheme.typography.labelMedium.copy(
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                      ),
-                      color = if (isSelected) slotAccent else MobiusLightPalette.InkPrimary,
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                      text = passive.compatibilityTag,
-                      style = MaterialTheme.typography.labelSmall,
-                      color = MobiusLightPalette.InkMuted,
-                    )
-                  }
-                  Text(
-                    text = passive.summary,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MobiusLightPalette.InkSecondary,
-                  )
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                if (isSelected) {
-                  Icon(
-                    Icons.Filled.Check,
-                    contentDescription = "Selected passive",
-                    tint = slotAccent,
-                    modifier = Modifier.size(18.dp),
-                  )
-                } else if (isInBattle) {
-                  Icon(
-                    Icons.Filled.Lock,
-                    contentDescription = "Locked",
-                    tint = MobiusLightPalette.InkMuted,
-                    modifier = Modifier.size(16.dp),
-                  )
-                }
               }
+              Text(
+                text = passive.summary,
+                style = MaterialTheme.typography.bodySmall,
+                color = MobiusLightPalette.InkSecondary,
+              )
             }
+            Spacer(modifier = Modifier.width(8.dp))
+            if (isSelected) {
+              Icon(
+                Icons.Filled.Check,
+                contentDescription = "Selected passive",
+                tint = slotAccent,
+                modifier = Modifier.size(18.dp),
+              )
+            } else if (isInBattle) {
+              Icon(
+                Icons.Filled.Lock,
+                contentDescription = "Locked",
+                tint = MobiusLightPalette.InkMuted,
+                modifier = Modifier.size(16.dp),
+              )
+            }
+          }
+          if (!isSelected && idx < move.passives.lastIndex) {
+            HorizontalDivider(
+              color = MobiusLightPalette.SoftDivider.copy(alpha = 0.45f),
+              thickness = 0.75.dp,
+              modifier = Modifier.padding(start = 24.dp, end = 8.dp),
+            )
           }
         }
       }

@@ -43,9 +43,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.domain.animation.GlassVfxMotif
+import com.example.domain.animation.SonicAnimationCatalog
 import com.example.domain.model.CombatPreviewConfig
 import com.example.domain.model.EnemyPositionKind
-import com.example.ui.components.ChibiRunnerCanvasSprite
+import com.example.ui.components.HeroAnimatedSprite
 import com.example.ui.components.ParallaxStageBackdrop
 import com.example.ui.components.PlaceholderTag
 import com.example.ui.state.MobiusUiState
@@ -123,12 +125,19 @@ fun CombatPreviewScreen(
             IntOffset((xFrac * wPx).roundToInt() - 42, (yFrac * hPx).roundToInt() - 42)
           },
         ) {
-          ChibiRunnerCanvasSprite(
+          HeroAnimatedSprite(
             character = hero,
+            clipId = if (preview.isBossMode) {
+              SonicAnimationCatalog.CLIP_COMBAT_READY
+            } else {
+              SonicAnimationCatalog.CLIP_IDLE
+            },
             spriteSize = 72.dp,
+            environment = environment,
             isRunning = false,
             showCodeLabel = true,
             useLightFoundation = true,
+            vfxOverride = if (preview.isBossMode && idx == 0) GlassVfxMotif.HEX_GUARD_PANE else null,
           )
         }
       }
@@ -145,11 +154,14 @@ fun CombatPreviewScreen(
             accent = MobiusLightPalette.EmeraldGreen,
             useLightFoundation = true,
           )
-          ChibiRunnerCanvasSprite(
+          HeroAnimatedSprite(
             character = assistHero,
+            clipId = SonicAnimationCatalog.CLIP_IDLE,
             spriteSize = 54.dp,
+            environment = environment,
             isRunning = false,
             useLightFoundation = true,
+            vfxOverride = GlassVfxMotif.SUPPORT_HALO,
           )
         }
       }

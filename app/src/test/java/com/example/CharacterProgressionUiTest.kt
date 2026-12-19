@@ -26,7 +26,7 @@ class CharacterProgressionUiTest {
   val composeTestRule = createComposeRule()
 
   @Test
-  fun `19 - open progression from Team chip, inspect attributes and moves, switch passive, and preserve shell`() {
+  fun `19 - open progression from Team chip, inspect attributes and moves across slides, switch passive, and preserve shell`() {
     val vm = MobiusViewModel()
     vm.enterGameFromTitle()
 
@@ -41,7 +41,8 @@ class CharacterProgressionUiTest {
     composeTestRule.onNodeWithTag("team_progression_button").assertIsDisplayed().performClick()
     composeTestRule.waitForIdle()
 
-    // Verify core progression sections render
+    // Slide 0 (Overview): Verify core overview sections render
+    composeTestRule.onNodeWithTag("progression_slide_overview").assertIsDisplayed()
     composeTestRule.onNodeWithTag("progression_level_card").assertIsDisplayed()
     composeTestRule.onNodeWithTag("progression_materials_card").assertIsDisplayed()
 
@@ -51,23 +52,29 @@ class CharacterProgressionUiTest {
     composeTestRule.waitForIdle()
     assertEquals(beforeLv + 1, vm.uiState.value.characterById("hero_slot_01")!!.level)
 
-    // Scroll to attributes card and verify defining attributes exist (no Speed)
-    composeTestRule.onNodeWithTag("progression_lazy_list")
-      .performScrollToNode(hasTestTag("progression_attributes_card"))
+    // Slide 1 (Attributes): Navigate via tab and verify defining attributes exist (no Speed)
+    composeTestRule.onNodeWithTag("progression_tab_attributes").performClick()
     composeTestRule.waitForIdle()
     composeTestRule.onNodeWithTag("progression_attributes_card").assertIsDisplayed()
     composeTestRule.onNodeWithText("FORTITUDE").assertIsDisplayed()
     composeTestRule.onNodeWithText("WISDOM").assertIsDisplayed()
     composeTestRule.onNodeWithText("COURAGE").assertIsDisplayed()
 
-    // Scroll to first move card and switch passive outside battle
-    composeTestRule.onNodeWithTag("progression_lazy_list")
+    // Slide 2 (Moves): Navigate via tab and switch passive outside battle
+    composeTestRule.onNodeWithTag("progression_tab_moves").performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("progression_slide_moves")
       .performScrollToNode(hasTestTag("move_card_standard_1"))
     composeTestRule.waitForIdle()
     val expectedP2 = vm.uiState.value.progressionConfigFor("hero_slot_01")!!.moveForSlot(MoveSlot.STANDARD_1).passives[1].id
     composeTestRule.onNodeWithTag("passive_standard_1_1").performClick()
     composeTestRule.waitForIdle()
     assertEquals(expectedP2, vm.uiState.value.progressionStateFor("hero_slot_01")!!.moveStates[MoveSlot.STANDARD_1]!!.selectedPassiveId)
+
+    // Slide 3 (Revival): Verify defeat/revival slide remains accessible
+    composeTestRule.onNodeWithTag("progression_tab_revival").performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("progression_revival_card").assertIsDisplayed()
 
     // Toggle battle lock on -> off
     composeTestRule.onNodeWithTag("progression_battle_lock_toggle").performClick()

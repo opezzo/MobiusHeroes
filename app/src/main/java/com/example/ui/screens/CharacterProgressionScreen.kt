@@ -1,17 +1,17 @@
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,57 +22,66 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.domain.model.AttributeSnapshot
-import com.example.domain.model.CharacterAttribute
-import com.example.domain.model.CharacterProgressionConfig
-import com.example.domain.model.CharacterProgressionState
-import com.example.domain.model.DefiningAttribute
-import com.example.domain.model.HeroCharacter
 import com.example.domain.model.MoveSlot
 import com.example.domain.progression.CharacterProgressionEngine
 import com.example.ui.components.ChibiRunnerCanvasSprite
-import com.example.ui.components.PlaceholderTag
 import com.example.ui.state.MobiusUiState
 import com.example.ui.theme.MobiusLightPalette
-import com.example.ui.theme.readableAccentOnWhite
+import com.example.ui.theme.resolveCharacterVisualTheme
+import kotlinx.coroutines.launch
 
 /**
- * Character Progression & Move Customization screen in the approved
- * White Foundation / Living Color / DS Lite-inspired aesthetic.
+ * Logical horizontal slides for the borderless Character Progression experience.
  */
-@OptIn(ExperimentalLayoutApi::class)
+enum class ProgressionSlide(val labelResId: Int, val tagKey: String) {
+  OVERVIEW(R.string.progression_slide_overview, "overview"),
+  ATTRIBUTES(R.string.progression_slide_attributes, "attributes"),
+  MOVES(R.string.progression_slide_moves, "moves"),
+  REVIVAL(R.string.progression_slide_revival, "revival"),
+}
+
+/**
+ * Borderless, horizontally swipeable Character Progression & Move Customization
+ * screen in the Mobius Heroes White Foundation aesthetic.
+ *
+ * Uses a single outer [HorizontalPager] across Overview, Attributes, Moves, and
+ * Revival with vertical scrolling strictly inside each slide to prevent
+ * competing gesture traps. Character quick-switching and slide tabs remain
+ * anchored above the pager.
+ */
 @Composable
 fun CharacterProgressionScreen(
   state: MobiusUiState,
@@ -90,27 +99,43 @@ fun CharacterProgressionScreen(
     ?: state.unlockedCharacters.first()
   val config = state.progressionConfigFor(activeHero.id)
   val progState = state.progressionStateFor(activeHero.id)
-  val heroAccent = readableAccentOnWhite(activeHero.visualStyle.accentColorHex)
+  val heroTheme = remember(activeHero) { resolveCharacterVisualTheme(activeHero) }
   val materialsById = remember(state.upgradeMaterials) {
     state.upgradeMaterials.associateBy { it.id }
   }
+
+  val animatedPrimary by animateColorAsState(
+    targetValue = heroTheme.primaryAccent,
+    animationSpec = tween(durationMillis = 300),
+    label = "progression_primary_accent",
+  )
+  val animatedSecondary by animateColorAsState(
+    targetValue = heroTheme.secondaryAccent,
+    animationSpec = tween(durationMillis = 300),
+    label = "progression_secondary_accent",
+  )
+
+  val pagerState = rememberPagerState(
+    initialPage = 0,
+    pageCount = { ProgressionSlide.entries.size },
+  )
+  val coroutineScope = rememberCoroutineScope()
 
   Column(
     modifier = modifier
       .fillMaxSize()
       .background(
         Brush.verticalGradient(
-          listOf(
-            MobiusLightPalette.PureWhite,
-            heroAccent.copy(alpha = 0.08f),
-            MobiusLightPalette.PearlSurface,
-          ),
+          0.0f to MobiusLightPalette.PureWhite,
+          0.28f to lerp(MobiusLightPalette.PureWhite, animatedPrimary, 0.08f),
+          0.74f to lerp(MobiusLightPalette.PearlSurface, animatedSecondary, 0.055f),
+          1.0f to MobiusLightPalette.PearlSurface,
         ),
       )
       .statusBarsPadding()
       .navigationBarsPadding(),
   ) {
-    // Header
+    // Borderless Header
     Row(
       modifier = Modifier
         .fillMaxWidth()
@@ -124,7 +149,7 @@ fun CharacterProgressionScreen(
         Icon(
           Icons.AutoMirrored.Filled.ArrowBack,
           contentDescription = "Back",
-          tint = heroAccent,
+          tint = animatedPrimary,
         )
       }
       Column(modifier = Modifier.weight(1f)) {
@@ -132,27 +157,31 @@ fun CharacterProgressionScreen(
           text = stringResource(R.string.progression_title),
           style = MaterialTheme.typography.headlineMedium,
           color = MobiusLightPalette.InkPrimary,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
         )
         Text(
           text = stringResource(R.string.progression_subtitle),
           style = MaterialTheme.typography.bodySmall,
           color = MobiusLightPalette.InkSecondary,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
         )
       }
-      OutlinedButton(
-        onClick = { onToggleBattleLock(!state.isInBattle) },
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(
-          1.2.dp,
-          if (state.isInBattle) MobiusLightPalette.EnergeticRed else MobiusLightPalette.EmeraldGreen,
-        ),
-        colors = ButtonDefaults.outlinedButtonColors(
-          containerColor = MobiusLightPalette.PureWhite,
-        ),
-        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+      Spacer(modifier = Modifier.width(6.dp))
+      // Borderless tonal battle-lock toggle (48.dp touch target)
+      Row(
         modifier = Modifier
           .height(48.dp)
+          .clip(RoundedCornerShape(14.dp))
+          .background(
+            if (state.isInBattle) MobiusLightPalette.EnergeticRed.copy(alpha = 0.12f)
+            else MobiusLightPalette.EmeraldGreen.copy(alpha = 0.12f),
+          )
+          .clickable { onToggleBattleLock(!state.isInBattle) }
+          .padding(horizontal = 12.dp)
           .testTag("progression_battle_lock_toggle"),
+        verticalAlignment = Alignment.CenterVertically,
       ) {
         Icon(
           if (state.isInBattle) Icons.Outlined.Lock else Icons.Outlined.LockOpen,
@@ -167,51 +196,95 @@ fun CharacterProgressionScreen(
           color = if (state.isInBattle) MobiusLightPalette.EnergeticRed else MobiusLightPalette.EmeraldGreen,
         )
       }
+      Spacer(modifier = Modifier.width(4.dp))
     }
 
-    // Horizontal character selector strip
+    // Character Quick-Switch Strip (borderless tonal pills, anchored above pager)
     Row(
       modifier = Modifier
         .fillMaxWidth()
         .horizontalScroll(rememberScrollState())
-        .padding(horizontal = 16.dp, vertical = 4.dp),
+        .padding(horizontal = 16.dp, vertical = 2.dp),
       horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       state.unlockedCharacters.forEach { hero ->
         val selected = hero.id == activeHero.id
-        val chipAccent = readableAccentOnWhite(hero.visualStyle.accentColorHex)
-        Surface(
-          onClick = { onSelectCharacter(hero.id) },
-          shape = RoundedCornerShape(14.dp),
-          color = if (selected) chipAccent.copy(alpha = 0.14f) else MobiusLightPalette.PureWhite,
-          shadowElevation = if (selected) 3.dp else 1.dp,
-          border = BorderStroke(
-            width = if (selected) 1.5.dp else 1.dp,
-            color = if (selected) chipAccent else MobiusLightPalette.SoftDivider,
-          ),
+        val chipTheme = remember(hero) { resolveCharacterVisualTheme(hero) }
+        Row(
           modifier = Modifier
             .height(48.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(
+              if (selected) chipTheme.primaryAccent.copy(alpha = 0.14f)
+              else Color.Transparent,
+            )
+            .clickable { onSelectCharacter(hero.id) }
+            .padding(horizontal = 10.dp)
             .testTag("progression_hero_${hero.id}"),
+          verticalAlignment = Alignment.CenterVertically,
         ) {
-          Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            ChibiRunnerCanvasSprite(
-              character = hero,
-              spriteSize = 28.dp,
-              isRunning = false,
-              useLightFoundation = true,
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-              text = "${hero.codeLabel} · Lv.${hero.level}",
-              style = MaterialTheme.typography.labelSmall.copy(
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-              ),
-              color = if (selected) chipAccent else MobiusLightPalette.InkPrimary,
-            )
-          }
+          ChibiRunnerCanvasSprite(
+            character = hero,
+            spriteSize = 26.dp,
+            isRunning = false,
+            useLightFoundation = true,
+          )
+          Spacer(modifier = Modifier.width(6.dp))
+          Text(
+            text = "${hero.codeLabel} · Lv.${hero.level}",
+            style = MaterialTheme.typography.labelSmall.copy(
+              fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            ),
+            color = if (selected) chipTheme.primaryAccent else MobiusLightPalette.InkSecondary,
+          )
+        }
+      }
+    }
+
+    // Clean Borderless Slide Selector Tabs (mirroring & controlling HorizontalPager)
+    Row(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 16.dp, vertical = 4.dp)
+        .testTag("progression_slide_tabs"),
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      ProgressionSlide.entries.forEachIndexed { idx, slide ->
+        val selected = pagerState.currentPage == idx
+        val indicatorWidth by animateDpAsState(
+          targetValue = if (selected) 24.dp else 0.dp,
+          animationSpec = spring(dampingRatio = 0.75f, stiffness = 420f),
+          label = "slide_tab_bar_$idx",
+        )
+        Column(
+          horizontalAlignment = Alignment.CenterHorizontally,
+          verticalArrangement = Arrangement.Center,
+          modifier = Modifier
+            .weight(1f)
+            .height(48.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .clickable {
+              coroutineScope.launch { pagerState.animateScrollToPage(idx) }
+            }
+            .testTag("progression_tab_${slide.tagKey}"),
+        ) {
+          Text(
+            text = stringResource(slide.labelResId).uppercase(),
+            style = MaterialTheme.typography.labelSmall.copy(
+              fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            ),
+            color = if (selected) animatedPrimary else MobiusLightPalette.InkMuted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+          Spacer(modifier = Modifier.height(4.dp))
+          Box(
+            modifier = Modifier
+              .width(indicatorWidth)
+              .height(3.dp)
+              .clip(CircleShape)
+              .background(if (selected) animatedPrimary else Color.Transparent),
+          )
         }
       }
     }
@@ -224,451 +297,96 @@ fun CharacterProgressionScreen(
         CharacterProgressionEngine.computePostBattleReviveSeconds(config.revivalConfig, attrs.fortitude)
       }
 
-      LazyColumn(
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+      // Main Horizontal Swipeable Slides Container
+      HorizontalPager(
+        state = pagerState,
+        beyondViewportPageCount = 1,
         modifier = Modifier
-          .fillMaxSize()
-          .testTag("progression_lazy_list"),
-      ) {
-        // 1. Character Level (1..100) + Individual Point Reserve card
-        item {
-          LevelAndPointsCard(
+          .weight(1f)
+          .fillMaxWidth()
+          .testTag("progression_pager"),
+      ) { pageIndex ->
+        when (ProgressionSlide.entries[pageIndex]) {
+          ProgressionSlide.OVERVIEW -> ProgressionOverviewSlide(
             hero = activeHero,
             config = config,
             progState = progState,
-            accent = heroAccent,
+            state = state,
+            theme = heroTheme,
             onLevelUp = { onLevelUpCharacter(activeHero.id) },
           )
-        }
 
-        // 2. Upgrade Material Inventory strip
-        item {
-          MaterialInventoryCard(
+          ProgressionSlide.ATTRIBUTES -> ProgressionAttributesSlide(
+            hero = activeHero,
+            attributes = attrs,
+            theme = heroTheme,
+          )
+
+          ProgressionSlide.MOVES -> ProgressionMovesSlide(
+            hero = activeHero,
+            config = config,
+            progState = progState,
+            attributes = attrs,
             state = state,
-          )
-        }
-
-        // 3. Eight Attributes + Defining Attribute Relationships
-        item {
-          EightAttributesCard(
-            attributes = attrs,
-          )
-        }
-
-        // 4. Three Moves section header
-        item {
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Text(
-              text = "THREE MOVES & FIVE PASSIVES EACH",
-              style = MaterialTheme.typography.labelSmall,
-              color = MobiusLightPalette.InkSecondary,
-            )
-            PlaceholderTag(
-              text = "CONFIGURABLE",
-              accent = MobiusLightPalette.WarmGold,
-              useLightFoundation = true,
-            )
-          }
-        }
-
-        items(config.moves, key = { it.id }) { move ->
-          val moveState = progState.moveStates[move.slot]!!
-          CharacterMoveCard(
-            move = move,
-            moveState = moveState,
-            attributes = attrs,
-            materialInventory = state.materialInventory,
-            availableGoldRings = state.wallet.goldRings,
             materialsById = materialsById,
-            isInBattle = state.isInBattle,
-            onUpgradeMove = { onUpgradeMove(activeHero.id, move.slot) },
-            onSelectPassive = { passiveId -> onSelectPassive(activeHero.id, move.slot, passiveId) },
+            theme = heroTheme,
+            onUpgradeMove = { slot -> onUpgradeMove(activeHero.id, slot) },
+            onSelectPassive = { slot, passiveId ->
+              onSelectPassive(activeHero.id, slot, passiveId)
+            },
           )
-        }
 
-        // 5. Defeat & Revival Systems (strictly separated)
-        item {
-          RevivalSystemsCard(
+          ProgressionSlide.REVIVAL -> ProgressionRevivalSlide(
+            hero = activeHero,
             progState = progState,
             fortitude = attrs.fortitude,
             postBattleSeconds = postBattleSecs,
+            theme = heroTheme,
           )
-        }
-
-        item { Spacer(modifier = Modifier.height(16.dp)) }
-      }
-    }
-  }
-}
-
-@Composable
-private fun LevelAndPointsCard(
-  hero: HeroCharacter,
-  config: CharacterProgressionConfig,
-  progState: CharacterProgressionState,
-  accent: Color,
-  onLevelUp: () -> Unit,
-) {
-  val levelFraction = (progState.level - config.minLevel).toFloat() /
-    (config.maxLevel - config.minLevel).coerceAtLeast(1)
-
-  Surface(
-    color = MobiusLightPalette.PureWhite,
-    shape = RoundedCornerShape(20.dp),
-    shadowElevation = 4.dp,
-    border = BorderStroke(1.25.dp, accent.copy(alpha = 0.5f)),
-    modifier = Modifier
-      .fillMaxWidth()
-      .testTag("progression_level_card"),
-  ) {
-    Column(
-      modifier = Modifier
-        .background(
-          Brush.horizontalGradient(listOf(accent.copy(alpha = 0.08f), MobiusLightPalette.PureWhite)),
-        )
-        .padding(14.dp),
-    ) {
-      Row(verticalAlignment = Alignment.CenterVertically) {
-        ChibiRunnerCanvasSprite(
-          character = hero,
-          spriteSize = 62.dp,
-          isRunning = true,
-          useLightFoundation = true,
-        )
-        Spacer(modifier = Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-          Text(
-            text = hero.displayName,
-            style = MaterialTheme.typography.titleMedium,
-            color = MobiusLightPalette.InkPrimary,
-          )
-          Text(
-            text = "Level ${progState.level} / ${config.maxLevel} · ${hero.archetype.label}",
-            style = MaterialTheme.typography.labelMedium,
-            color = accent,
-          )
-          Spacer(modifier = Modifier.height(6.dp))
-          LinearProgressIndicator(
-            progress = { levelFraction.coerceIn(0f, 1f) },
-            color = accent,
-            trackColor = MobiusLightPalette.SoftFrost,
-            modifier = Modifier
-              .fillMaxWidth()
-              .height(7.dp)
-              .clip(RoundedCornerShape(4.dp)),
-          )
-          Spacer(modifier = Modifier.height(4.dp))
-          Text(
-            text = "Move upgrade levels stay independent of Lv.100",
-            style = MaterialTheme.typography.bodySmall,
-            color = MobiusLightPalette.InkMuted,
-          )
-        }
-        Spacer(modifier = Modifier.width(8.dp))
-        Button(
-          onClick = onLevelUp,
-          enabled = progState.level < config.maxLevel,
-          colors = ButtonDefaults.buttonColors(
-            containerColor = MobiusLightPalette.EmeraldGreen,
-            contentColor = MobiusLightPalette.PureWhite,
-          ),
-          shape = RoundedCornerShape(12.dp),
-          contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-          modifier = Modifier
-            .height(48.dp)
-            .testTag("progression_level_up_button"),
-        ) {
-          Icon(Icons.Filled.ArrowUpward, contentDescription = null, modifier = Modifier.size(16.dp))
-          Spacer(modifier = Modifier.width(4.dp))
-          Text("+1 LV", style = MaterialTheme.typography.labelSmall)
         }
       }
 
-      Spacer(modifier = Modifier.height(10.dp))
-
-      // Individual Point Reserve (no shared team pool)
+      // Subtle bottom page dots indicator
       Row(
         modifier = Modifier
           .fillMaxWidth()
-          .clip(RoundedCornerShape(12.dp))
-          .background(MobiusLightPalette.RichPurple.copy(alpha = 0.08f))
-          .border(1.dp, MobiusLightPalette.RichPurple.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
-          .padding(horizontal = 12.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+          .padding(horizontal = 20.dp, vertical = 4.dp)
+          .testTag("progression_page_indicators"),
+        horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        Column {
-          Text(
-            text = "INDIVIDUAL POINT RESERVE",
-            style = MaterialTheme.typography.labelSmall,
-            color = MobiusLightPalette.RichPurple,
+        ProgressionSlide.entries.forEachIndexed { idx, slide ->
+          val selected = pagerState.currentPage == idx
+          val dotWidth by animateDpAsState(
+            targetValue = if (selected) 22.dp else 7.dp,
+            animationSpec = spring(dampingRatio = 0.72f, stiffness = 420f),
+            label = "prog_dot_$idx",
           )
-          Text(
-            text = "Carries over · Crits & conditions grant bonus points",
-            style = MaterialTheme.typography.bodySmall,
-            color = MobiusLightPalette.InkSecondary,
-          )
-        }
-        Text(
-          text = "${progState.pointReserve.currentPoints}/${progState.pointReserve.maxCapacity}  (+${progState.pointReserve.recoveryPerRound}/rd)",
-          style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-          color = MobiusLightPalette.RichPurple,
-        )
-      }
-    }
-  }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun MaterialInventoryCard(state: MobiusUiState) {
-  Surface(
-    color = MobiusLightPalette.PureWhite,
-    shape = RoundedCornerShape(18.dp),
-    shadowElevation = 2.dp,
-    border = BorderStroke(1.dp, MobiusLightPalette.SoftDivider),
-    modifier = Modifier
-      .fillMaxWidth()
-      .testTag("progression_materials_card"),
-  ) {
-    Column(modifier = Modifier.padding(14.dp)) {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Text(
-          text = "UPGRADE MATERIALS (GAMEPLAY ONLY)",
-          style = MaterialTheme.typography.labelSmall,
-          color = MobiusLightPalette.InkSecondary,
-        )
-        PlaceholderTag(
-          text = "NO MTX",
-          accent = MobiusLightPalette.EmeraldGreen,
-          useLightFoundation = true,
-        )
-      }
-      Spacer(modifier = Modifier.height(8.dp))
-      FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-      ) {
-        state.upgradeMaterials.forEach { mat ->
-          val qty = state.materialInventory[mat.id] ?: 0
-          val matAccent = readableAccentOnWhite(mat.accentColorHex)
-          Row(
+          val slideLabel = stringResource(slide.labelResId)
+          Box(
+            contentAlignment = Alignment.Center,
             modifier = Modifier
-              .clip(RoundedCornerShape(12.dp))
-              .background(matAccent.copy(alpha = 0.10f))
-              .border(1.dp, matAccent.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
-              .padding(horizontal = 10.dp, vertical = 6.dp)
-              .testTag("material_qty_${mat.id}"),
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Text(
-              text = mat.shortLabel,
-              style = MaterialTheme.typography.labelSmall,
-              color = MobiusLightPalette.InkPrimary,
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-              text = "×$qty",
-              style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-              color = matAccent,
-            )
-          }
-        }
-      }
-      Spacer(modifier = Modifier.height(6.dp))
-      Text(
-        text = "Sources: In-Game Shop · Mission Rewards · Idle Banners",
-        style = MaterialTheme.typography.bodySmall,
-        color = MobiusLightPalette.InkMuted,
-      )
-    }
-  }
-}
-
-@Composable
-private fun EightAttributesCard(attributes: AttributeSnapshot) {
-  Surface(
-    color = MobiusLightPalette.PureWhite,
-    shape = RoundedCornerShape(20.dp),
-    shadowElevation = 3.dp,
-    border = BorderStroke(1.dp, MobiusLightPalette.SkyBlue.copy(alpha = 0.45f)),
-    modifier = Modifier
-      .fillMaxWidth()
-      .testTag("progression_attributes_card"),
-  ) {
-    Column(modifier = Modifier.padding(14.dp)) {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Text(
-          text = "EIGHT CHARACTER ATTRIBUTES",
-          style = MaterialTheme.typography.labelSmall,
-          color = MobiusLightPalette.ElectricBlue,
-        )
-        Text(
-          text = "Configurable Curves",
-          style = MaterialTheme.typography.bodySmall,
-          color = MobiusLightPalette.InkMuted,
-        )
-      }
-
-      Spacer(modifier = Modifier.height(10.dp))
-
-      // Three Defining Attributes & Relationships
-      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        DefiningAttribute.entries.forEach { defAttr ->
-          val color = readableAccentOnWhite(defAttr.colorHex)
-          Row(
-            modifier = Modifier
-              .fillMaxWidth()
-              .clip(RoundedCornerShape(14.dp))
-              .background(color.copy(alpha = 0.08f))
-              .border(1.2.dp, color.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
-              .padding(horizontal = 12.dp, vertical = 9.dp),
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Column(modifier = Modifier.weight(1f)) {
-              Text(
-                text = defAttr.displayName.uppercase(),
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                color = color,
+              .minimumInteractiveComponentSize()
+              .clip(CircleShape)
+              .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = ripple(bounded = false, radius = 18.dp),
+                onClick = { coroutineScope.launch { pagerState.animateScrollToPage(idx) } },
               )
-              Text(
-                text = "Influences: ${defAttr.influencesSummary}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MobiusLightPalette.InkSecondary,
-              )
-            }
-            Text(
-              text = "${attributes[defAttr]}",
-              style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-              color = color,
-            )
-          }
-        }
-      }
-
-      Spacer(modifier = Modifier.height(10.dp))
-
-      // Five Derived Combat Attributes grid
-      val derived = CharacterAttribute.entries.filter { !it.isDefining }
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-      ) {
-        derived.forEach { attr ->
-          val accent = attr.influencedBy?.let { readableAccentOnWhite(it.colorHex) }
-            ?: MobiusLightPalette.InkSecondary
-          Column(
-            modifier = Modifier
-              .weight(1f)
-              .clip(RoundedCornerShape(12.dp))
-              .background(MobiusLightPalette.PearlSurface)
-              .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
-              .padding(vertical = 8.dp, horizontal = 4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+              .semantics { contentDescription = "Go to $slideLabel slide" }
+              .testTag("progression_dot_${slide.tagKey}"),
           ) {
-            Text(
-              text = attr.displayName,
-              style = MaterialTheme.typography.labelSmall,
-              color = MobiusLightPalette.InkSecondary,
-              maxLines = 1,
-            )
-            Text(
-              text = "${attributes[attr]}",
-              style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-              color = MobiusLightPalette.InkPrimary,
-            )
-            Text(
-              text = attr.influencedBy?.displayName?.take(3)?.uppercase() ?: "",
-              style = MaterialTheme.typography.labelSmall,
-              color = accent,
+            Box(
+              modifier = Modifier
+                .width(dotWidth)
+                .height(7.dp)
+                .clip(CircleShape)
+                .background(
+                  if (selected) animatedPrimary
+                  else MobiusLightPalette.InkMuted.copy(alpha = 0.25f),
+                ),
             )
           }
-        }
-      }
-    }
-  }
-}
-
-@Composable
-private fun RevivalSystemsCard(
-  progState: CharacterProgressionState,
-  fortitude: Int,
-  postBattleSeconds: Int,
-) {
-  Surface(
-    color = MobiusLightPalette.PureWhite,
-    shape = RoundedCornerShape(20.dp),
-    shadowElevation = 2.dp,
-    border = BorderStroke(1.dp, MobiusLightPalette.EmeraldGreen.copy(alpha = 0.45f)),
-    modifier = Modifier
-      .fillMaxWidth()
-      .testTag("progression_revival_card"),
-  ) {
-    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-      Text(
-        text = "DEFEAT & REVIVAL SYSTEMS (SEPARATE)",
-        style = MaterialTheme.typography.labelSmall,
-        color = MobiusLightPalette.EmeraldGreen,
-      )
-
-      Row(
-        modifier = Modifier
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(12.dp))
-          .background(MobiusLightPalette.EmeraldGreen.copy(alpha = 0.08f))
-          .padding(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Icon(Icons.Outlined.FavoriteBorder, contentDescription = null, tint = MobiusLightPalette.EmeraldGreen, modifier = Modifier.size(20.dp))
-        Spacer(modifier = Modifier.width(10.dp))
-        Column {
-          Text(
-            text = "In-Battle Revival · Motivation Action",
-            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-            color = MobiusLightPalette.InkPrimary,
-          )
-          Text(
-            text = "Needs ${progState.inBattleRevival.motivationRequired} Motivation (Fortitude $fortitude) · Accumulates across allies & turns · Revives once per battle at 50% HP (${progState.inBattleRevival.maxHp / 2} HP approx).",
-            style = MaterialTheme.typography.bodySmall,
-            color = MobiusLightPalette.InkSecondary,
-          )
-        }
-      }
-
-      Row(
-        modifier = Modifier
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(12.dp))
-          .background(MobiusLightPalette.SkyBlue.copy(alpha = 0.10f))
-          .padding(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Icon(Icons.Outlined.Schedule, contentDescription = null, tint = MobiusLightPalette.ElectricBlue, modifier = Modifier.size(20.dp))
-        Spacer(modifier = Modifier.width(10.dp))
-        Column {
-          Text(
-            text = "Post-Battle Revival Timer",
-            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-            color = MobiusLightPalette.InkPrimary,
-          )
-          Text(
-            text = "Separate from Motivation · Base timer ${postBattleSeconds}s (Fortitude-scaled placeholder; unavailable until timer ends).",
-            style = MaterialTheme.typography.bodySmall,
-            color = MobiusLightPalette.InkSecondary,
-          )
         }
       }
     }
