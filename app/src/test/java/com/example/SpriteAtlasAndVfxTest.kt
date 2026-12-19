@@ -1,5 +1,6 @@
 package com.example
 
+import android.graphics.Bitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -18,9 +19,14 @@ import com.example.ui.screens.CombatPreviewScreen
 import com.example.ui.state.MobiusViewModel
 import com.example.ui.theme.MobiusHeroesTheme
 import com.example.ui.vfx.EnvironmentBiomeKind
+import com.example.ui.vfx.FullscreenAttackEffectKind
+import com.example.ui.vfx.GlassPngCategory
 import com.example.ui.vfx.GlassShardPool
 import com.example.ui.vfx.clampKnockbackOffset
+import com.example.ui.vfx.classifyGlassPngPath
 import com.example.ui.vfx.computeContactShadowMetrics
+import com.example.ui.vfx.extractGlassRimMask
+import com.example.ui.vfx.normalizeGlassAlphaIfWhiteMatte
 import com.example.ui.vfx.resolveBiomeFxProfile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -195,9 +201,79 @@ class SpriteAtlasAndVfxTest {
     }
     composeTestRule.waitForIdle()
     composeTestRule.onNodeWithTag("combat_preview_back_button").assertIsDisplayed()
+    composeTestRule.onNodeWithTag("combat_preview_vfx_lab_button").assertIsDisplayed()
     composeTestRule.onNodeWithTag("combat_preview_toggle_button").assertIsDisplayed()
     composeTestRule.onNodeWithTag("combat_preview_toggle_button").performClick()
     composeTestRule.waitForIdle()
     assertTrue(vm.uiState.value.combatPreview!!.isBossMode)
+
+    // Launch live Glass VFX Lab preview and exercise controls
+    composeTestRule.onNodeWithTag("combat_preview_vfx_lab_button").performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("glass_vfx_preview_stage").assertIsDisplayed()
+    composeTestRule.onNodeWithTag("vfx_motif_orbit_shatter_volley").performClick()
+    composeTestRule.onNodeWithTag("vfx_preview_lighting_toggle").performClick()
+    composeTestRule.onNodeWithTag("vfx_preview_aerial_toggle").performClick()
+    composeTestRule.onNodeWithTag("vfx_preview_fullscreen_toggle").performClick()
+    composeTestRule.onNodeWithTag("vfx_fullscreen_bokeh_dust_stream").performClick()
+    composeTestRule.onNodeWithTag("vfx_fullscreen_comet_particle_ribbon").performClick()
+    composeTestRule.onNodeWithTag("vfx_preview_rim_tint_toggle").performClick()
+    composeTestRule.onNodeWithTag("vfx_preview_trigger_button").performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("vfx_preview_back_button").performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("combat_preview_toggle_button").assertIsDisplayed()
+  }
+
+  @Test
+  fun `fullscreen attack overlay enum cycles cleanly through all cinematic effects`() {
+    val visited = mutableListOf<FullscreenAttackEffectKind>()
+    var cursor = FullscreenAttackEffectKind.NONE
+    repeat(FullscreenAttackEffectKind.entries.size) {
+      visited.add(cursor)
+      cursor = cursor.next()
+    }
+    assertEquals(FullscreenAttackEffectKind.entries, visited)
+    assertEquals(FullscreenAttackEffectKind.NONE, cursor)
+    assertTrue(FullscreenAttackEffectKind.entries.size >= 8)
+  }
+
+  @Test
+  fun `glass PNG classifier and rim mask extraction isolate beveled edges cleanly`() {
+    assertEquals(GlassPngCategory.SHARD, classifyGlassPngPath("vfx/glass/shard_01.png"))
+    assertEquals(GlassPngCategory.CRACK_SHATTER, classifyGlassPngPath("vfx/glass/impact_shatter_04.png"))
+    assertEquals(GlassPngCategory.SHIELD_PANE, classifyGlassPngPath("vfx/glass/hex_shield_pane.png"))
+    assertEquals(GlassPngCategory.SLASH_ARC, classifyGlassPngPath("vfx/glass/slash_crescent_02.png"))
+    assertEquals(GlassPngCategory.GENERIC, classifyGlassPngPath("vfx/glass/glass_55.png"))
+
+    // Create a 16x16 bitmap with a solid opaque 8x8 glass square in the center
+    val src = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888)
+    for (y in 4 until 12) {
+      for (x in 4 until 12) {
+        src.setPixel(x, y, 0xCCDDDDDD.toInt())
+      }
+    }
+    val rim = extractGlassRimMask(src)
+    val outsideAlpha = (rim.getPixel(0, 0) ushr 24) and 0xFF
+    val edgeAlpha = (rim.getPixel(4, 8) ushr 24) and 0xFF
+    val interiorAlpha = (rim.getPixel(8, 8) ushr 24) and 0xFF
+
+    assertEquals(0, outsideAlpha)
+    assertTrue("Expected rim edge pixel to carry strong tint alpha", edgeAlpha > 150)
+    assertEquals("Expected flat transparent interior to remain untinted", 0, interiorAlpha)
+
+    // Verify white-matte glass PNG normalization converts pure-white background to transparent alpha
+    val whiteMatted = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888)
+    for (y in 0 until 16) {
+      for (x in 0 until 16) {
+        val isTealRim = (x == 5 || x == 10) && y in 5..10
+        whiteMatted.setPixel(x, y, if (isTealRim) 0xFF72C6CF.toInt() else 0xFFFFFFFF.toInt())
+      }
+    }
+    val normalized = normalizeGlassAlphaIfWhiteMatte(whiteMatted)
+    val bgAlpha = (normalized.getPixel(0, 0) ushr 24) and 0xFF
+    val bevelAlpha = (normalized.getPixel(5, 7) ushr 24) and 0xFF
+    assertEquals("Pure white matte corner should become transparent", 0, bgAlpha)
+    assertTrue("Teal crystal bevel should preserve strong alpha", bevelAlpha > 140)
   }
 }

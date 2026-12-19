@@ -23,16 +23,21 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +58,7 @@ import com.example.ui.components.PlaceholderTag
 import com.example.ui.state.MobiusUiState
 import com.example.ui.theme.MobiusLightPalette
 import com.example.ui.theme.resolveEnvironmentAtmosphere
+import com.example.ui.vfx.GlassVfxPreviewStage
 import kotlin.math.roundToInt
 
 /**
@@ -77,6 +83,21 @@ fun CombatPreviewScreen(
   val teamHeroes = state.deployedCharacterIds.take(3).mapNotNull { state.characterById(it) }
   val assistFriend = state.selectedFriendAssist
   val assistHero = assistFriend?.let { state.characterById(it.favoriteCharacterId) }
+  var showGlassVfxLab by remember { mutableStateOf(false) }
+
+  if (showGlassVfxLab) {
+    val leadHero = state.characterById(SonicAnimationCatalog.CHARACTER_ID) ?: teamHeroes.firstOrNull()
+    if (leadHero != null) {
+      GlassVfxPreviewStage(
+        hero = leadHero,
+        environment = environment,
+        atmosphere = atmosphere,
+        onClose = { showGlassVfxLab = false },
+        modifier = modifier,
+      )
+      return
+    }
+  }
 
   Box(modifier = modifier.fillMaxSize()) {
     // EXACT same living environment atmosphere preserved seamlessly!
@@ -287,6 +308,28 @@ fun CombatPreviewScreen(
           color = MobiusLightPalette.InkSecondary,
         )
         Spacer(modifier = Modifier.height(10.dp))
+        OutlinedButton(
+          onClick = { showGlassVfxLab = true },
+          border = BorderStroke(1.4.dp, MobiusLightPalette.ElectricBlue),
+          colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = MobiusLightPalette.PureWhite.copy(alpha = 0.92f),
+            contentColor = MobiusLightPalette.ElectricBlue,
+          ),
+          shape = RoundedCornerShape(14.dp),
+          contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+          modifier = Modifier
+            .fillMaxWidth()
+            .height(48.dp)
+            .testTag("combat_preview_vfx_lab_button"),
+        ) {
+          Icon(Icons.Outlined.AutoAwesome, contentDescription = null)
+          Spacer(Modifier.width(8.dp))
+          Text(
+            text = "PREVIEW GLASS VFX IN ACTION (13 MOTIFS)",
+            style = MaterialTheme.typography.labelLarge,
+          )
+        }
+        Spacer(modifier = Modifier.height(8.dp))
         Button(
           onClick = onToggleMode,
           colors = ButtonDefaults.buttonColors(
