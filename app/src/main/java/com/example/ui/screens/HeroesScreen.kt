@@ -75,14 +75,15 @@ import com.example.domain.model.ExplorationNodeType
 import com.example.domain.model.WorldZone
 import com.example.domain.world.LocationImplementationStatus
 import com.example.domain.world.MobiusRegionGroup
+import com.example.domain.world.ResolvedMobiusArea
 import com.example.domain.world.ResolvedMobiusLocation
 import com.example.ui.components.PlaceholderTag
 import com.example.ui.state.MobiusUiState
-import com.example.ui.state.PlayableActSummary
 import com.example.ui.theme.MobiusLightPalette
 import com.example.ui.theme.readableAccentOnWhite
 import com.example.ui.worldmap.LocationInfoPanel
 import com.example.ui.worldmap.PlanetMobiusGlobe
+import com.example.ui.worldmap.ZoneAreasSection
 import com.example.ui.worldmap.markerColorForStatus
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -105,6 +106,8 @@ fun HeroesScreen(
   topPadding: PaddingValues,
   modifier: Modifier = Modifier,
   onPlayAct: ((String) -> Unit)? = null,
+  onSelectArea: ((String) -> Unit)? = null,
+  onEnterArea: ((String) -> Unit)? = null,
   onSelectWorldLocation: ((String) -> Unit)? = null,
   onEnterWorldLocation: ((String) -> Unit)? = null,
   onSetRegionFilter: ((MobiusRegionGroup?) -> Unit)? = null,
@@ -114,14 +117,21 @@ fun HeroesScreen(
 
   if (selectedZone != null) {
     BackHandler { onExitZoneGrid() }
+    val resolvedAreas = state.resolvedAreasForZone(selectedZone.id)
     ZoneExplorationGridView(
       zone = selectedZone,
       selectedNodeId = state.selectedNodeId,
-      acts = state.actsForZone(selectedZone.id),
-      unlockedLevelIds = state.unlockedLevelIds,
-      completedLevelIds = state.completedLevelIds,
+      areas = resolvedAreas,
+      selectedAreaId = state.selectedAreaId,
       isZoneComplete = state.isZoneCompleted(selectedZone.id),
-      onPlayAct = onPlayAct,
+      onSelectArea = { areaId -> onSelectArea?.invoke(areaId) },
+      onEnterArea = { area ->
+        if (onEnterArea != null) {
+          onEnterArea(area.id)
+        } else {
+          area.definition.playableLevelId?.let { levelId -> onPlayAct?.invoke(levelId) }
+        }
+      },
       onBack = onExitZoneGrid,
       onSelectNode = onSelectNode,
       onDiscoverSecrets = onDiscoverSecrets,
@@ -510,11 +520,11 @@ private fun LocationDirectoryCard(
 private fun ZoneExplorationGridView(
   zone: WorldZone,
   selectedNodeId: String?,
-  acts: List<PlayableActSummary>,
-  unlockedLevelIds: Set<String>,
-  completedLevelIds: Set<String>,
+  areas: List<ResolvedMobiusArea>,
+  selectedAreaId: String?,
   isZoneComplete: Boolean,
-  onPlayAct: ((String) -> Unit)?,
+  onSelectArea: (String) -> Unit,
+  onEnterArea: (ResolvedMobiusArea) -> Unit,
   onBack: () -> Unit,
   onSelectNode: (String) -> Unit,
   onDiscoverSecrets: () -> Unit,
@@ -558,7 +568,7 @@ private fun ZoneExplorationGridView(
           overflow = TextOverflow.Ellipsis,
         )
         Text(
-          text = "Grid Exploration Map · Stable Numbering",
+          text = "Planet Mobius · Zone Areas & Sector Grid",
           style = MaterialTheme.typography.bodySmall,
           color = MobiusLightPalette.InkSecondary,
         )
@@ -586,164 +596,34 @@ private fun ZoneExplorationGridView(
 
     Spacer(modifier = Modifier.height(10.dp))
 
-    // Repository-backed Playable Campaign Acts strip (connected to PlayableStageRuntime)
-    if (acts.isNotEmpty() && onPlayAct != null) {
-      Surface(
-        color = MobiusLightPalette.PureWhite,
-        shape = RoundedCornerShape(18.dp),
-        shadowElevation = 3.dp,
-        border = BorderStroke(
-          1.25.dp,
-          if (isZoneComplete) MobiusLightPalette.EmeraldGreen.copy(alpha = 0.55f)
-          else zoneAccent.copy(alpha = 0.30f),
-        ),
-        modifier = Modifier
-          .fillMaxWidth()
-          .testTag("zone_playable_acts_card"),
-      ) {
-        Column(
-          modifier = Modifier.padding(12.dp),
-          verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Text(
-              text = stringResource(R.string.heroes_playable_acts_label),
-              style = MaterialTheme.typography.labelLarge,
-              fontWeight = FontWeight.Bold,
-              color = MobiusLightPalette.InkPrimary,
-            )
-            if (isZoneComplete) {
-              Surface(
-                color = MobiusLightPalette.EmeraldGreen.copy(alpha = 0.14f),
-                shape = RoundedCornerShape(8.dp),
-                modifier = Modifier.testTag("zone_complete_badge"),
-              ) {
-                Text(
-                  text = stringResource(R.string.heroes_zone_complete_badge),
-                  fontSize = 10.sp,
-                  fontWeight = FontWeight.Bold,
-                  color = MobiusLightPalette.EmeraldGreen,
-                  modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                )
-              }
-            }
-          }
-
-          acts.forEach { act ->
-            val isCompleted = act.levelId in completedLevelIds
-            val isUnlocked = act.levelId in unlockedLevelIds || isCompleted
-            val statusColor = when {
-              isCompleted -> MobiusLightPalette.EmeraldGreen
-              isUnlocked -> MobiusLightPalette.ElectricBlue
-              else -> MobiusLightPalette.InkMuted
-            }
-            val statusLabel = when {
-              isCompleted -> stringResource(R.string.heroes_act_completed)
-              isUnlocked -> "READY"
-              else -> stringResource(R.string.heroes_act_locked)
-            }
-            Surface(
-              color = if (isUnlocked) MobiusLightPalette.PearlSurface else MobiusLightPalette.PearlSurface.copy(alpha = 0.55f),
-              shape = RoundedCornerShape(14.dp),
-              border = BorderStroke(
-                width = 1.dp,
-                color = if (isCompleted) MobiusLightPalette.EmeraldGreen.copy(alpha = 0.45f)
-                else MobiusLightPalette.SoftDivider,
-              ),
-              modifier = Modifier
-                .fillMaxWidth()
-                .testTag("zone_act_row_${act.levelId}"),
-            ) {
-              Row(
-                modifier = Modifier
-                  .fillMaxWidth()
-                  .padding(horizontal = 10.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-              ) {
-                Column(modifier = Modifier.weight(1f)) {
-                  Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                  ) {
-                    Text(
-                      text = "Act ${act.actNumber}",
-                      style = MaterialTheme.typography.labelLarge,
-                      fontWeight = FontWeight.Bold,
-                      color = if (isUnlocked) MobiusLightPalette.InkPrimary else MobiusLightPalette.InkMuted,
-                    )
-                    Surface(
-                      color = statusColor.copy(alpha = 0.14f),
-                      shape = RoundedCornerShape(6.dp),
-                    ) {
-                      Text(
-                        text = statusLabel,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = statusColor,
-                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
-                      )
-                    }
-                    if (act.hasBossEncounter) {
-                      Surface(
-                        color = Color(0xFFD32F2F).copy(alpha = 0.12f),
-                        shape = RoundedCornerShape(6.dp),
-                      ) {
-                        Text(
-                          text = stringResource(R.string.heroes_act_boss_badge),
-                          fontSize = 9.sp,
-                          fontWeight = FontWeight.Bold,
-                          color = Color(0xFFD32F2F),
-                          modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
-                        )
-                      }
-                    }
-                  }
-                  Text(
-                    text = act.displayName,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MobiusLightPalette.InkSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                  )
-                }
-
-                Button(
-                  onClick = { onPlayAct(act.levelId) },
-                  enabled = isUnlocked,
-                  shape = RoundedCornerShape(12.dp),
-                  colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isCompleted) MobiusLightPalette.EmeraldGreen else MobiusLightPalette.ElectricBlue,
-                    contentColor = MobiusLightPalette.PureWhite,
-                    disabledContainerColor = MobiusLightPalette.SoftDivider,
-                    disabledContentColor = MobiusLightPalette.InkMuted,
-                  ),
-                  contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                  modifier = Modifier
-                    .height(48.dp)
-                    .testTag("zone_act_play_${act.levelId}"),
-                ) {
-                  if (isUnlocked) {
-                    Icon(Icons.Outlined.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(3.dp))
-                    Text(stringResource(R.string.heroes_act_play), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                  } else {
-                    Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(14.dp))
-                    Spacer(modifier = Modifier.width(3.dp))
-                    Text(stringResource(R.string.heroes_act_locked), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-      Spacer(modifier = Modifier.height(10.dp))
+    // Authoritative Zone Areas Selector (Planet Mobius -> Zone -> Areas -> Experience)
+    if (areas.isNotEmpty()) {
+      ZoneAreasSection(
+        areas = areas,
+        selectedAreaId = selectedAreaId,
+        isZoneComplete = isZoneComplete,
+        zoneAccent = zoneAccent,
+        onSelectArea = onSelectArea,
+        onEnterArea = onEnterArea,
+      )
+      Spacer(modifier = Modifier.height(12.dp))
     }
+
+    // Internal Sector Discovery Grid (kept cleanly distinct from physical Zone Areas)
+    Column(modifier = Modifier.fillMaxWidth()) {
+      Text(
+        text = stringResource(R.string.heroes_zone_sector_grid_label),
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.Bold,
+        color = MobiusLightPalette.InkSecondary,
+      )
+      Text(
+        text = stringResource(R.string.heroes_zone_sector_grid_subtitle),
+        style = MaterialTheme.typography.labelSmall,
+        color = MobiusLightPalette.InkMuted,
+      )
+    }
+    Spacer(modifier = Modifier.height(6.dp))
 
     // Luminous Branching Grid Tabletop Card
     Surface(

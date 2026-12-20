@@ -62,7 +62,11 @@
     <string name="gameplay_next_act_action">NEXT ACT</string>
     <string name="gameplay_zone_clear_title">ZONE CLEAR!</string>
     <string name="gameplay_return_map_action">RETURN TO MAP</string>
-    <string name="heroes_playable_acts_label">PLAYABLE ACTS</string>
+    <string name="heroes_playable_acts_label">ZONE AREAS</string>
+    <string name="heroes_zone_areas_subtitle">Select a destination area inside this Zone to enter</string>
+    <string name="heroes_zone_enter_area">ENTER AREA</string>
+    <string name="heroes_zone_sector_grid_label">SECTOR DISCOVERY GRID</string>
+    <string name="heroes_zone_sector_grid_subtitle">Internal exploration &amp; scouting branches (separate from Zone Areas)</string>
     <string name="heroes_act_play">PLAY</string>
     <string name="heroes_act_completed">CLEAR</string>
     <string name="heroes_act_locked">LOCKED</string>

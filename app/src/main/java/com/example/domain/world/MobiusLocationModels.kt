@@ -116,6 +116,7 @@ data class ResolvedMobiusLocation(
   val completionPercent: Int?,
   val playableActCount: Int,
   val availableDestinationCount: Int = 0,
+  val playableAreaCount: Int = playableActCount,
 ) {
   val id: String get() = definition.id
   val displayName: String get() = definition.displayName

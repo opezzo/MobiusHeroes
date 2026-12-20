@@ -166,7 +166,13 @@ fun LocationInfoPanel(
           horizontalArrangement = Arrangement.spacedBy(8.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          if (location.playableActCount > 0) {
+          if (location.playableAreaCount > 0) {
+            InfoMetaChip(
+              label = "Areas",
+              value = "${location.playableAreaCount} Active",
+              accent = MobiusLightPalette.ElectricBlue,
+            )
+          } else if (location.playableActCount > 0) {
             InfoMetaChip(
               label = "Acts",
               value = "${location.playableActCount} Playable",
