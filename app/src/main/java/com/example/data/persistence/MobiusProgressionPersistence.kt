@@ -179,6 +179,8 @@ object MobiusPersistenceCodec {
     root.put("idleLastSavedEpochMillis", state.idleLastSavedEpochMillis.coerceAtLeast(0L))
     root.put("processedShopTransactionTokens", JSONArray(state.processedShopTransactionTokens.toList()))
     root.put("completedAreaIds", JSONArray(state.completedAreaIds.toList()))
+    root.put("unlockedSubZoneIds", JSONArray(state.unlockedSubZoneIds.toList()))
+    root.put("completedSubZoneIds", JSONArray(state.completedSubZoneIds.toList()))
     return root.toString()
   }
 
@@ -352,6 +354,8 @@ object MobiusPersistenceCodec {
         idleLastSavedEpochMillis = root.optLong("idleLastSavedEpochMillis", 0L).coerceAtLeast(0L),
         processedShopTransactionTokens = readStringSet("processedShopTransactionTokens"),
         completedAreaIds = readStringSet("completedAreaIds"),
+        unlockedSubZoneIds = readStringSet("unlockedSubZoneIds"),
+        completedSubZoneIds = readStringSet("completedSubZoneIds"),
       )
     } catch (_: Throwable) {
       null

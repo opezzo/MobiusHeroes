@@ -77,13 +77,16 @@ import com.example.domain.world.LocationImplementationStatus
 import com.example.domain.world.MobiusRegionGroup
 import com.example.domain.world.ResolvedMobiusArea
 import com.example.domain.world.ResolvedMobiusLocation
+import com.example.domain.world.ResolvedMobiusSubZone
 import com.example.ui.components.PlaceholderTag
 import com.example.ui.state.MobiusUiState
 import com.example.ui.theme.MobiusLightPalette
 import com.example.ui.theme.readableAccentOnWhite
 import com.example.ui.worldmap.LocationInfoPanel
 import com.example.ui.worldmap.PlanetMobiusGlobe
+import com.example.ui.worldmap.SubZoneEmptyNoticeCard
 import com.example.ui.worldmap.ZoneAreasSection
+import com.example.ui.worldmap.ZoneSubZoneSelectorCard
 import com.example.ui.worldmap.markerColorForStatus
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -106,6 +109,7 @@ fun HeroesScreen(
   topPadding: PaddingValues,
   modifier: Modifier = Modifier,
   onPlayAct: ((String) -> Unit)? = null,
+  onSelectSubZone: ((String?) -> Unit)? = null,
   onSelectArea: ((String) -> Unit)? = null,
   onEnterArea: ((String) -> Unit)? = null,
   onSelectWorldLocation: ((String) -> Unit)? = null,
@@ -117,13 +121,19 @@ fun HeroesScreen(
 
   if (selectedZone != null) {
     BackHandler { onExitZoneGrid() }
-    val resolvedAreas = state.resolvedAreasForZone(selectedZone.id)
+    val resolvedZone = state.zoneDefinitionById(selectedZone.id)?.let(state::resolveZone)
+    val subZones = resolvedZone?.subZones.orEmpty()
+    val selectedSubZone = state.selectedSubZoneId?.let { sid -> subZones.firstOrNull { it.id == sid } }
+    val resolvedAreas = state.resolvedAreasForActiveGeography(selectedZone.id, selectedSubZone?.id)
     ZoneExplorationGridView(
       zone = selectedZone,
       selectedNodeId = state.selectedNodeId,
+      subZones = subZones,
+      selectedSubZone = selectedSubZone,
       areas = resolvedAreas,
       selectedAreaId = state.selectedAreaId,
       isZoneComplete = state.isZoneCompleted(selectedZone.id),
+      onSelectSubZone = { subId -> onSelectSubZone?.invoke(subId) },
       onSelectArea = { areaId -> onSelectArea?.invoke(areaId) },
       onEnterArea = { area ->
         if (onEnterArea != null) {
@@ -520,9 +530,12 @@ private fun LocationDirectoryCard(
 private fun ZoneExplorationGridView(
   zone: WorldZone,
   selectedNodeId: String?,
+  subZones: List<ResolvedMobiusSubZone>,
+  selectedSubZone: ResolvedMobiusSubZone?,
   areas: List<ResolvedMobiusArea>,
   selectedAreaId: String?,
   isZoneComplete: Boolean,
+  onSelectSubZone: (String?) -> Unit,
   onSelectArea: (String) -> Unit,
   onEnterArea: (ResolvedMobiusArea) -> Unit,
   onBack: () -> Unit,
@@ -568,7 +581,11 @@ private fun ZoneExplorationGridView(
           overflow = TextOverflow.Ellipsis,
         )
         Text(
-          text = "Planet Mobius · Zone Areas & Sector Grid",
+          text = if (subZones.isNotEmpty()) {
+            "Planet Mobius · Primary Zone (${subZones.size} Sub-zone${if (subZones.size == 1) "" else "s"})"
+          } else {
+            "Planet Mobius · Primary Zone"
+          },
           style = MaterialTheme.typography.bodySmall,
           color = MobiusLightPalette.InkSecondary,
         )
@@ -596,7 +613,19 @@ private fun ZoneExplorationGridView(
 
     Spacer(modifier = Modifier.height(10.dp))
 
-    // Authoritative Zone Areas Selector (Planet Mobius -> Zone -> Areas -> Experience)
+    // Optional Geographical Sub-zone Selector (omitted cleanly when a Zone has no Sub-zones)
+    if (subZones.isNotEmpty()) {
+      ZoneSubZoneSelectorCard(
+        zoneDisplayName = zone.label,
+        subZones = subZones,
+        selectedSubZoneId = selectedSubZone?.id,
+        zoneAccent = zoneAccent,
+        onSelectSubZone = onSelectSubZone,
+      )
+      Spacer(modifier = Modifier.height(10.dp))
+    }
+
+    // Authoritative Zone / Sub-zone Areas Selector (Planet Mobius -> Zone -> Optional Sub-zone -> Areas)
     if (areas.isNotEmpty()) {
       ZoneAreasSection(
         areas = areas,
@@ -605,6 +634,13 @@ private fun ZoneExplorationGridView(
         zoneAccent = zoneAccent,
         onSelectArea = onSelectArea,
         onEnterArea = onEnterArea,
+        geographyHeading = selectedSubZone?.let { "${it.displayName.uppercase()} AREAS" },
+      )
+      Spacer(modifier = Modifier.height(12.dp))
+    } else if (selectedSubZone != null) {
+      SubZoneEmptyNoticeCard(
+        subZone = selectedSubZone,
+        parentZoneName = zone.label,
       )
       Spacer(modifier = Modifier.height(12.dp))
     }

@@ -297,6 +297,7 @@ fun MobiusHeroesApp(
                     },
                     onSetFactionGuideOpen = viewModel::setFactionGuideOpen,
                     onPlayAct = viewModel::openGameplay,
+                    onSelectSubZone = viewModel::selectSubZone,
                     onSelectArea = viewModel::selectArea,
                     onEnterArea = { areaId -> viewModel.enterArea(areaId) },
                     onSelectWorldLocation = viewModel::selectWorldLocation,

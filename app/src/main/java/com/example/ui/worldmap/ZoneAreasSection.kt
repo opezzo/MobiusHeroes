@@ -1,6 +1,7 @@
 package com.example.ui.worldmap
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -22,7 +24,9 @@ import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocationCity
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Terrain
 import androidx.compose.material.icons.outlined.PlayArrow
@@ -47,11 +51,229 @@ import com.example.R
 import com.example.domain.world.LocationImplementationStatus
 import com.example.domain.world.MobiusAreaType
 import com.example.domain.world.ResolvedMobiusArea
+import com.example.domain.world.ResolvedMobiusSubZone
 import com.example.ui.theme.MobiusLightPalette
 
 /**
+ * Geographical Sub-zone selector displayed inside a Primary Zone ONLY when Sub-zones exist.
+ * Primary Zones without Sub-zones omit this selector and proceed directly to their Areas.
+ *
+ * Sub-zones are strictly geographical subdivisions (never interchangeable with Acts or Areas).
+ */
+@Composable
+fun ZoneSubZoneSelectorCard(
+  zoneDisplayName: String,
+  subZones: List<ResolvedMobiusSubZone>,
+  selectedSubZoneId: String?,
+  zoneAccent: Color,
+  onSelectSubZone: (String?) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  if (subZones.isEmpty()) return
+
+  Surface(
+    color = MobiusLightPalette.PureWhite,
+    shape = RoundedCornerShape(18.dp),
+    shadowElevation = 2.dp,
+    border = BorderStroke(1.2.dp, zoneAccent.copy(alpha = 0.30f)),
+    modifier = modifier
+      .fillMaxWidth()
+      .testTag("zone_subzone_selector"),
+  ) {
+    Column(
+      modifier = Modifier.padding(12.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+      ) {
+        Icon(
+          imageVector = Icons.Filled.Map,
+          contentDescription = null,
+          tint = zoneAccent,
+          modifier = Modifier.size(16.dp),
+        )
+        Column(modifier = Modifier.weight(1f)) {
+          Text(
+            text = stringResource(R.string.heroes_zone_subzones_label),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = MobiusLightPalette.InkPrimary,
+          )
+          Text(
+            text = stringResource(R.string.heroes_zone_subzones_subtitle),
+            style = MaterialTheme.typography.labelSmall,
+            color = MobiusLightPalette.InkSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+        }
+      }
+
+      Row(
+        modifier = Modifier
+          .fillMaxWidth()
+          .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        SubZoneChoiceChip(
+          label = zoneDisplayName,
+          badge = "MAIN ZONE",
+          accent = zoneAccent,
+          isSelected = selectedSubZoneId == null,
+          onClick = { onSelectSubZone(null) },
+          testTag = "zone_subzone_chip_main",
+        )
+        subZones.forEach { subZone ->
+          val chipAccent = when (subZone.displayStatus) {
+            LocationImplementationStatus.COMPLETED -> MobiusLightPalette.EmeraldGreen
+            LocationImplementationStatus.IMPLEMENTED -> MobiusLightPalette.ElectricBlue
+            LocationImplementationStatus.PLANNED -> Color(0xFFE65100)
+            LocationImplementationStatus.LOCKED,
+            LocationImplementationStatus.PLACEHOLDER,
+            -> MobiusLightPalette.InkSecondary
+          }
+          val badgeText = when (subZone.displayStatus) {
+            LocationImplementationStatus.COMPLETED -> "CLEAR"
+            LocationImplementationStatus.IMPLEMENTED -> "SUB-ZONE"
+            LocationImplementationStatus.PLANNED -> "PLANNED"
+            LocationImplementationStatus.LOCKED -> "LOCKED"
+            LocationImplementationStatus.PLACEHOLDER -> "FUTURE"
+          }
+          SubZoneChoiceChip(
+            label = subZone.displayName,
+            badge = badgeText,
+            accent = chipAccent,
+            isSelected = selectedSubZoneId == subZone.id,
+            onClick = { onSelectSubZone(subZone.id) },
+            testTag = "zone_subzone_chip_${subZone.id}",
+          )
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun SubZoneChoiceChip(
+  label: String,
+  badge: String,
+  accent: Color,
+  isSelected: Boolean,
+  onClick: () -> Unit,
+  testTag: String,
+) {
+  Surface(
+    onClick = onClick,
+    shape = RoundedCornerShape(14.dp),
+    color = if (isSelected) accent else MobiusLightPalette.PearlSurface,
+    border = BorderStroke(1.2.dp, if (isSelected) accent else MobiusLightPalette.SoftDivider),
+    shadowElevation = if (isSelected) 2.dp else 0.dp,
+    modifier = Modifier
+      .height(48.dp)
+      .testTag(testTag),
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 12.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+      Text(
+        text = label,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Bold,
+        color = if (isSelected) Color.White else MobiusLightPalette.InkPrimary,
+        maxLines = 1,
+      )
+      Surface(
+        color = if (isSelected) Color.White.copy(alpha = 0.22f) else accent.copy(alpha = 0.14f),
+        shape = RoundedCornerShape(6.dp),
+      ) {
+        Text(
+          text = badge,
+          fontSize = 8.5.sp,
+          fontWeight = FontWeight.Bold,
+          color = if (isSelected) Color.White else accent,
+          maxLines = 1,
+          modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
+        )
+      }
+    }
+  }
+}
+
+/**
+ * Honest geographical overview shown when a selected Sub-zone does not yet have playable Areas.
+ */
+@Composable
+fun SubZoneEmptyNoticeCard(
+  subZone: ResolvedMobiusSubZone,
+  parentZoneName: String,
+  modifier: Modifier = Modifier,
+) {
+  Surface(
+    color = MobiusLightPalette.PureWhite,
+    shape = RoundedCornerShape(18.dp),
+    shadowElevation = 2.dp,
+    border = BorderStroke(1.dp, MobiusLightPalette.SoftDivider),
+    modifier = modifier
+      .fillMaxWidth()
+      .testTag("zone_subzone_empty_notice"),
+  ) {
+    Column(
+      modifier = Modifier.padding(14.dp),
+      verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Column(modifier = Modifier.weight(1f)) {
+          Text(
+            text = "SUB-ZONE OF ${parentZoneName.uppercase()}",
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Bold,
+            color = MobiusLightPalette.InkSecondary,
+          )
+          Text(
+            text = subZone.displayName,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MobiusLightPalette.InkPrimary,
+          )
+        }
+        AreaMiniPill(
+          text = subZone.displayStatus.displayLabel.uppercase(),
+          color = MobiusLightPalette.InkSecondary,
+        )
+      }
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        Icon(
+          imageVector = Icons.Filled.Public,
+          contentDescription = null,
+          tint = MobiusLightPalette.InkMuted,
+          modifier = Modifier.size(18.dp),
+        )
+        Text(
+          text = subZone.definition.description
+            ?: stringResource(R.string.heroes_zone_subzone_empty_body, subZone.displayName, parentZoneName),
+          style = MaterialTheme.typography.bodySmall,
+          color = MobiusLightPalette.InkSecondary,
+        )
+      }
+    }
+  }
+}
+
+/**
  * Zone Areas selection and entry interface representing the canonical hierarchy:
- * `Planet Mobius -> Zone -> Areas -> Appropriate Experience`.
+ * `Planet Mobius -> Primary Zone -> Optional Sub-zone -> Areas -> Appropriate Experience`.
  *
  * Supports all [MobiusAreaType] destinations (Act, City, Town, Village, Puzzle, Ruins, Altar,
  * Challenge, Special Location, Story Location) with honest status indicators and preserves
@@ -67,6 +289,7 @@ fun ZoneAreasSection(
   onSelectArea: (String) -> Unit,
   onEnterArea: (ResolvedMobiusArea) -> Unit,
   modifier: Modifier = Modifier,
+  geographyHeading: String? = null,
 ) {
   if (areas.isEmpty()) return
 
@@ -102,7 +325,7 @@ fun ZoneAreasSection(
         ) {
           Column(modifier = Modifier.weight(1f)) {
             Text(
-              text = stringResource(R.string.heroes_playable_acts_label),
+              text = geographyHeading ?: stringResource(R.string.heroes_playable_acts_label),
               style = MaterialTheme.typography.labelLarge,
               fontWeight = FontWeight.Bold,
               color = MobiusLightPalette.InkPrimary,

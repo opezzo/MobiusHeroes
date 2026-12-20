@@ -3,7 +3,8 @@ package com.example.domain.world
 /**
  * Typed runtime routing outcome returned by [AreaEntryRouter.resolveEntry].
  *
- * Ensures every Area type routes through a single authoritative entry contract:
+ * Ensures every Area type — whether attached directly to a Primary Zone or to one of its Sub-zones —
+ * routes through a single authoritative entry contract:
  * - Implemented ACT Areas route directly into existing PlayableStageRuntime via [LaunchPlayableStage].
  * - Future Room-based, Puzzle, Interactive, and Challenge Areas have explicit typed contracts.
  * - PLANNED, PLACEHOLDER, LOCKED, or incomplete Areas return [Unavailable] honestly and never
@@ -12,12 +13,14 @@ package com.example.domain.world
 sealed interface AreaEntryRoute {
   val areaId: String
   val zoneId: String
+  val subZoneId: String?
 
   data class LaunchPlayableStage(
     override val areaId: String,
     override val zoneId: String,
     val levelId: String,
     val actNumber: Int?,
+    override val subZoneId: String? = null,
   ) : AreaEntryRoute
 
   data class EnterRoomExploration(
@@ -25,12 +28,14 @@ sealed interface AreaEntryRoute {
     override val zoneId: String,
     val entryRoomId: String,
     val rooms: List<MobiusRoomDefinition>,
+    override val subZoneId: String? = null,
   ) : AreaEntryRoute
 
   data class LaunchPuzzleInstance(
     override val areaId: String,
     override val zoneId: String,
     val runtimeHandlerId: String,
+    override val subZoneId: String? = null,
   ) : AreaEntryRoute
 
   data class EnterInteractionEnvironment(
@@ -38,12 +43,14 @@ sealed interface AreaEntryRoute {
     override val zoneId: String,
     val environmentId: String,
     val runtimeHandlerId: String,
+    override val subZoneId: String? = null,
   ) : AreaEntryRoute
 
   data class LaunchChallengeInstance(
     override val areaId: String,
     override val zoneId: String,
     val runtimeHandlerId: String,
+    override val subZoneId: String? = null,
   ) : AreaEntryRoute
 
   data class Unavailable(
@@ -51,6 +58,7 @@ sealed interface AreaEntryRoute {
     override val zoneId: String,
     val status: LocationImplementationStatus,
     val reason: String,
+    override val subZoneId: String? = null,
   ) : AreaEntryRoute
 }
 
@@ -94,6 +102,7 @@ object AreaEntryRouter {
       return AreaEntryRoute.Unavailable(
         areaId = def.id,
         zoneId = def.parentZoneId,
+        subZoneId = def.parentSubZoneId,
         status = def.implementationStatus,
         reason = reason,
       )
@@ -107,6 +116,8 @@ object AreaEntryRouter {
           "Complete the prerequisite area to unlock ${def.displayName}."
         is AreaUnlockRequirement.RequiresZoneCompleted ->
           "Complete the prerequisite zone to unlock ${def.displayName}."
+        is AreaUnlockRequirement.RequiresSubZoneCompleted ->
+          "Complete the prerequisite sub-zone to unlock ${def.displayName}."
         is AreaUnlockRequirement.CustomRule -> req.summary
         AreaUnlockRequirement.AlwaysUnlocked ->
           "${def.displayName} is currently locked."
@@ -114,6 +125,7 @@ object AreaEntryRouter {
       return AreaEntryRoute.Unavailable(
         areaId = def.id,
         zoneId = def.parentZoneId,
+        subZoneId = def.parentSubZoneId,
         status = LocationImplementationStatus.LOCKED,
         reason = reason,
       )
@@ -126,6 +138,7 @@ object AreaEntryRouter {
           AreaEntryRoute.Unavailable(
             areaId = def.id,
             zoneId = def.parentZoneId,
+            subZoneId = def.parentSubZoneId,
             status = LocationImplementationStatus.PLANNED,
             reason = "${def.displayName} does not have a validated stage definition yet.",
           )
@@ -133,6 +146,7 @@ object AreaEntryRouter {
           AreaEntryRoute.LaunchPlayableStage(
             areaId = def.id,
             zoneId = def.parentZoneId,
+            subZoneId = def.parentSubZoneId,
             levelId = levelId,
             actNumber = def.actNumber,
           )
@@ -145,6 +159,7 @@ object AreaEntryRouter {
           AreaEntryRoute.Unavailable(
             areaId = def.id,
             zoneId = def.parentZoneId,
+            subZoneId = def.parentSubZoneId,
             status = LocationImplementationStatus.PLANNED,
             reason = "${def.displayName} has no implemented rooms yet.",
           )
@@ -152,6 +167,7 @@ object AreaEntryRouter {
           AreaEntryRoute.EnterRoomExploration(
             areaId = def.id,
             zoneId = def.parentZoneId,
+            subZoneId = def.parentSubZoneId,
             entryRoomId = entryRoom.id,
             rooms = def.rooms.sortedBy { it.displayOrder },
           )
@@ -164,6 +180,7 @@ object AreaEntryRouter {
           AreaEntryRoute.Unavailable(
             areaId = def.id,
             zoneId = def.parentZoneId,
+            subZoneId = def.parentSubZoneId,
             status = LocationImplementationStatus.PLANNED,
             reason = "${def.displayName} puzzle runtime is not yet implemented.",
           )
@@ -171,6 +188,7 @@ object AreaEntryRouter {
           AreaEntryRoute.LaunchPuzzleInstance(
             areaId = def.id,
             zoneId = def.parentZoneId,
+            subZoneId = def.parentSubZoneId,
             runtimeHandlerId = handlerId,
           )
         }
@@ -183,6 +201,7 @@ object AreaEntryRouter {
           AreaEntryRoute.Unavailable(
             areaId = def.id,
             zoneId = def.parentZoneId,
+            subZoneId = def.parentSubZoneId,
             status = LocationImplementationStatus.PLANNED,
             reason = "${def.displayName} interactive environment is not yet implemented.",
           )
@@ -190,6 +209,7 @@ object AreaEntryRouter {
           AreaEntryRoute.EnterInteractionEnvironment(
             areaId = def.id,
             zoneId = def.parentZoneId,
+            subZoneId = def.parentSubZoneId,
             environmentId = envId,
             runtimeHandlerId = handlerId,
           )
@@ -202,6 +222,7 @@ object AreaEntryRouter {
           AreaEntryRoute.Unavailable(
             areaId = def.id,
             zoneId = def.parentZoneId,
+            subZoneId = def.parentSubZoneId,
             status = LocationImplementationStatus.PLANNED,
             reason = "${def.displayName} challenge runtime is not yet implemented.",
           )
@@ -209,6 +230,7 @@ object AreaEntryRouter {
           AreaEntryRoute.LaunchChallengeInstance(
             areaId = def.id,
             zoneId = def.parentZoneId,
+            subZoneId = def.parentSubZoneId,
             runtimeHandlerId = handlerId,
           )
         }

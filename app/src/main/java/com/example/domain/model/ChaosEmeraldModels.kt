@@ -297,6 +297,8 @@ data class PersistentMobiusState(
   val idleLastSavedEpochMillis: Long = 0L,
   val processedShopTransactionTokens: Set<String> = emptySet(),
   val completedAreaIds: Set<String> = emptySet(),
+  val unlockedSubZoneIds: Set<String> = emptySet(),
+  val completedSubZoneIds: Set<String> = emptySet(),
 ) {
   companion object {
     const val CURRENT_SCHEMA_VERSION = 3

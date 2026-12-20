@@ -117,6 +117,9 @@ data class ResolvedMobiusLocation(
   val playableActCount: Int,
   val availableDestinationCount: Int = 0,
   val playableAreaCount: Int = playableActCount,
+  val isSubZone: Boolean = false,
+  val parentZoneDisplayName: String? = null,
+  val subZoneCount: Int = 0,
 ) {
   val id: String get() = definition.id
   val displayName: String get() = definition.displayName

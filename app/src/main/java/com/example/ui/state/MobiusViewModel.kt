@@ -74,10 +74,12 @@ import com.example.domain.world.MobiusLocationCatalog
 import com.example.domain.world.MobiusLocationDefinition
 import com.example.domain.world.MobiusPlanetDefinition
 import com.example.domain.world.MobiusRegionGroup
+import com.example.domain.world.MobiusSubZoneDefinition
 import com.example.domain.world.MobiusWorldRegistry
 import com.example.domain.world.MobiusZoneDefinition
 import com.example.domain.world.ResolvedMobiusArea
 import com.example.domain.world.ResolvedMobiusLocation
+import com.example.domain.world.ResolvedMobiusSubZone
 import com.example.domain.world.ResolvedMobiusZone
 import com.example.domain.world.RoomNavigationResult
 import com.example.domain.world.WorldHierarchyValidator
@@ -127,11 +129,14 @@ data class MobiusUiState(
   val selectedLocationId: String? = MobiusLocationCatalog.FRONTIER_COAST_ID,
   val selectedRegionFilter: MobiusRegionGroup? = null,
   val planetCenterLonDeg: Float = MobiusLocationCatalog.DEFAULT_CENTER_LON_DEG,
-  // Canonical Planet -> Zone -> Area -> Room world hierarchy
+  // Canonical Planet -> 23 Primary Zones -> 22 Optional Sub-zones -> Areas -> Rooms hierarchy
   val planetDefinition: MobiusPlanetDefinition = MobiusWorldRegistry.buildPlanetMobius(),
+  val selectedSubZoneId: String? = null,
   val selectedAreaId: String? = null,
   val activeRoomIdByArea: Map<String, String> = emptyMap(),
   val completedAreaIds: Set<String> = emptySet(),
+  val unlockedSubZoneIds: Set<String> = emptySet(),
+  val completedSubZoneIds: Set<String> = emptySet(),
   // Friend Assist — separate from the 3 permanent combat deployment slots
   val selectedFriendAssistId: String? = null,
   // Side-scrolling stage / combat architecture preview
@@ -262,6 +267,9 @@ data class MobiusUiState(
   fun zoneDefinitionById(zoneId: String): MobiusZoneDefinition? =
     planetDefinition.zoneById(zoneId) ?: planetDefinition.zoneByLegacyWorldZoneId(zoneId)
 
+  fun subZoneDefinitionById(subZoneId: String): MobiusSubZoneDefinition? =
+    planetDefinition.subZoneById(subZoneId)
+
   fun resolveArea(area: MobiusAreaDefinition): ResolvedMobiusArea =
     MobiusWorldRegistry.resolveArea(
       area = area,
@@ -269,6 +277,19 @@ data class MobiusUiState(
       unlockedLevelIds = unlockedLevelIds,
       completedAreaIds = completedAreaIds,
       completedZoneIds = completedZoneIds,
+      completedSubZoneIds = completedSubZoneIds,
+      activeRoomIdByArea = activeRoomIdByArea,
+    )
+
+  fun resolveSubZone(subZone: MobiusSubZoneDefinition): ResolvedMobiusSubZone =
+    MobiusWorldRegistry.resolveSubZone(
+      subZone = subZone,
+      completedLevelIds = completedLevelIds,
+      unlockedLevelIds = unlockedLevelIds,
+      completedAreaIds = completedAreaIds,
+      completedZoneIds = completedZoneIds,
+      unlockedSubZoneIds = unlockedSubZoneIds,
+      completedSubZoneIds = completedSubZoneIds,
       activeRoomIdByArea = activeRoomIdByArea,
     )
 
@@ -281,6 +302,8 @@ data class MobiusUiState(
       unlockedLevelIds = unlockedLevelIds,
       completedAreaIds = completedAreaIds,
       completedZoneIds = completedZoneIds,
+      unlockedSubZoneIds = unlockedSubZoneIds,
+      completedSubZoneIds = completedSubZoneIds,
       activeRoomIdByArea = activeRoomIdByArea,
       legacyWorldZone = legacyZone,
     )
@@ -291,6 +314,13 @@ data class MobiusUiState(
 
   val selectedResolvedZone: ResolvedMobiusZone?
     get() = selectedZoneId?.let { zid -> zoneDefinitionById(zid)?.let(::resolveZone) }
+
+  val selectedResolvedSubZone: ResolvedMobiusSubZone?
+    get() {
+      val subId = selectedSubZoneId ?: return null
+      val activeZone = selectedResolvedZone ?: return subZoneDefinitionById(subId)?.let(::resolveSubZone)
+      return activeZone.subZones.firstOrNull { it.id == subId }
+    }
 
   fun resolvedAreasForZone(zoneId: String): List<ResolvedMobiusArea> {
     val resolvedFromPlanet = zoneDefinitionById(zoneId)?.let(::resolveZone)?.areas.orEmpty()
@@ -308,12 +338,29 @@ data class MobiusUiState(
     }
   }
 
+  /**
+   * Resolves the Areas belonging to the currently selected geographical location:
+   * - When [subZoneId] is null, returns Areas attached directly to the Primary Zone.
+   * - When [subZoneId] is non-null, returns Areas attached strictly to that Sub-zone.
+   */
+  fun resolvedAreasForActiveGeography(
+    zoneId: String,
+    subZoneId: String? = selectedSubZoneId,
+  ): List<ResolvedMobiusArea> {
+    if (subZoneId == null) return resolvedAreasForZone(zoneId)
+    val zone = zoneDefinitionById(zoneId) ?: return emptyList()
+    val subZone = zone.subZoneById(subZoneId) ?: return emptyList()
+    return resolveSubZone(subZone).areas
+  }
+
   val selectedResolvedArea: ResolvedMobiusArea?
     get() {
-      val zoneAreas = selectedZoneId?.let(::resolvedAreasForZone).orEmpty()
-      if (zoneAreas.isNotEmpty()) {
-        return selectedAreaId?.let { aid -> zoneAreas.firstOrNull { it.id == aid } }
-          ?: zoneAreas.firstOrNull()
+      val activeAreas = selectedZoneId?.let { zid ->
+        resolvedAreasForActiveGeography(zid, selectedSubZoneId)
+      }.orEmpty()
+      if (activeAreas.isNotEmpty()) {
+        return selectedAreaId?.let { aid -> activeAreas.firstOrNull { it.id == aid } }
+          ?: activeAreas.firstOrNull()
       }
       return selectedAreaId?.let { aid -> planetDefinition.areaById(aid)?.let(::resolveArea) }
     }
@@ -321,20 +368,28 @@ data class MobiusUiState(
   fun resolveLocation(definition: MobiusLocationDefinition): ResolvedMobiusLocation {
     val zone = definition.associatedZoneId?.let { zid -> zones.firstOrNull { it.id == zid } }
     val acts = definition.associatedZoneId?.let { actsForZone(it) }.orEmpty()
-    val resolvedHierarchyZone = planetDefinition.zoneByLocationCatalogId(definition.id)?.let(::resolveZone)
+    val primaryZoneDef = planetDefinition.zoneByLocationCatalogId(definition.id)
+    val subZoneDef = if (primaryZoneDef == null) {
+      planetDefinition.subZoneByLocationCatalogId(definition.id)
+    } else {
+      null
+    }
+    val parentPrimaryZoneForSub = subZoneDef?.let { planetDefinition.zoneById(it.parentZoneId) }
+    val resolvedHierarchyZone = primaryZoneDef?.let(::resolveZone)
+    val resolvedHierarchySubZone = subZoneDef?.let(::resolveSubZone)
     val hasRealPlayable = definition.hasPlayableContent
     val isCompleted = if (hasRealPlayable && definition.associatedZoneId != null) {
       isZoneCompleted(definition.associatedZoneId)
     } else {
-      false
+      resolvedHierarchySubZone?.isCompleted ?: false
     }
     val isUnlocked = if (hasRealPlayable) {
-      zone?.isUnlocked ?: definition.isUnlockedByDefault
+      zone?.isUnlocked ?: resolvedHierarchySubZone?.isUnlocked ?: definition.isUnlockedByDefault
     } else {
       false
     }
     val completion = if (hasRealPlayable) {
-      zone?.completionPercent
+      zone?.completionPercent ?: resolvedHierarchySubZone?.completionPercent
     } else {
       null
     }
@@ -344,7 +399,9 @@ data class MobiusUiState(
       0
     }
     val areaCount = if (hasRealPlayable) {
-      resolvedHierarchyZone?.playableAreaCount?.takeIf { it > 0 } ?: acts.size
+      resolvedHierarchyZone?.playableAreaCount?.takeIf { it > 0 }
+        ?: resolvedHierarchySubZone?.playableAreaCount
+        ?: acts.size
     } else {
       0
     }
@@ -364,6 +421,9 @@ data class MobiusUiState(
       playableActCount = if (hasRealPlayable) acts.size else 0,
       availableDestinationCount = destinationCount,
       playableAreaCount = areaCount,
+      isSubZone = subZoneDef != null,
+      parentZoneDisplayName = parentPrimaryZoneForSub?.displayName,
+      subZoneCount = primaryZoneDef?.subZones?.size ?: 0,
     )
   }
 
@@ -572,6 +632,8 @@ class MobiusViewModel(
         completedLevelIds = completedLevels,
         completedZoneIds = completedZones,
         completedAreaIds = saved?.completedAreaIds ?: emptySet(),
+        unlockedSubZoneIds = saved?.unlockedSubZoneIds ?: emptySet(),
+        completedSubZoneIds = saved?.completedSubZoneIds ?: emptySet(),
         upgradeMaterials = repo.getUpgradeMaterials(),
         materialInventory = saved?.materialInventory ?: repo.getInitialMaterialInventory(),
         progressionConfigs = configs,
@@ -649,6 +711,8 @@ class MobiusViewModel(
         idleLastSavedEpochMillis = state.idleEvaluationEpochMillis.coerceAtLeast(0L),
         processedShopTransactionTokens = state.processedShopTransactionTokens.toList().takeLast(MAX_STORED_CLAIM_TOKENS).toSet(),
         completedAreaIds = state.completedAreaIds,
+        unlockedSubZoneIds = state.unlockedSubZoneIds,
+        completedSubZoneIds = state.completedSubZoneIds,
       )
     }
   }
@@ -867,6 +931,7 @@ class MobiusViewModel(
       val initialAreaId = areas.firstOrNull { it.canEnterArea }?.id ?: areas.firstOrNull()?.id
       state.copy(
         selectedZoneId = zone.id,
+        selectedSubZoneId = null,
         selectedNodeId = zone.explorationNodes.firstOrNull()?.id,
         selectedAreaId = initialAreaId,
       )
@@ -874,18 +939,69 @@ class MobiusViewModel(
   }
 
   fun exitZoneGrid() {
-    _uiState.update { it.copy(selectedZoneId = null, selectedNodeId = null, selectedAreaId = null) }
+    _uiState.update {
+      it.copy(
+        selectedZoneId = null,
+        selectedSubZoneId = null,
+        selectedNodeId = null,
+        selectedAreaId = null,
+      )
+    }
   }
 
   fun selectExplorationNode(nodeId: String) {
     _uiState.update { it.copy(selectedNodeId = nodeId) }
   }
 
-  // --- Planet -> Zone -> Area -> Room Navigation & Routing ---
+  // --- Planet -> Primary Zone -> Optional Sub-zone -> Area -> Room Navigation & Routing ---
+  fun selectSubZone(subZoneId: String?) {
+    val state = _uiState.value
+    val activeZoneId = state.selectedZoneId ?: return
+    if (subZoneId == null) {
+      val zoneAreas = state.resolvedAreasForZone(activeZoneId)
+      val nextAreaId = zoneAreas.firstOrNull { it.canEnterArea }?.id ?: zoneAreas.firstOrNull()?.id
+      _uiState.update {
+        it.copy(
+          selectedSubZoneId = null,
+          selectedAreaId = nextAreaId,
+        )
+      }
+      return
+    }
+    val subZone = state.zoneDefinitionById(activeZoneId)?.subZoneById(subZoneId) ?: return
+    val subAreas = state.resolveSubZone(subZone).areas
+    val nextAreaId = subAreas.firstOrNull { it.canEnterArea }?.id ?: subAreas.firstOrNull()?.id
+    _uiState.update {
+      it.copy(
+        selectedSubZoneId = subZone.id,
+        selectedAreaId = nextAreaId,
+      )
+    }
+  }
+
+  fun unlockSubZone(subZoneId: String) {
+    val subZone = _uiState.value.subZoneDefinitionById(subZoneId) ?: return
+    updateState(persistChanges = true) { state ->
+      state.copy(unlockedSubZoneIds = state.unlockedSubZoneIds + subZone.id)
+    }
+  }
+
+  fun recordSubZoneCompleted(subZoneId: String) {
+    val subZone = _uiState.value.subZoneDefinitionById(subZoneId) ?: return
+    updateState(persistChanges = true) { state ->
+      state.copy(
+        unlockedSubZoneIds = state.unlockedSubZoneIds + subZone.id,
+        completedSubZoneIds = state.completedSubZoneIds + subZone.id,
+      )
+    }
+  }
+
   fun selectArea(areaId: String) {
     val state = _uiState.value
     val exists = state.planetDefinition.areaById(areaId) != null ||
-      state.selectedZoneId?.let { zid -> state.resolvedAreasForZone(zid).any { it.id == areaId } } == true
+      state.selectedZoneId?.let { zid ->
+        state.resolvedAreasForActiveGeography(zid, state.selectedSubZoneId).any { it.id == areaId }
+      } == true
     if (!exists) return
     _uiState.update { it.copy(selectedAreaId = areaId) }
   }
@@ -901,7 +1017,7 @@ class MobiusViewModel(
     val targetId = areaId ?: state.selectedResolvedArea?.id
     val resolvedArea = if (targetId != null) {
       state.selectedZoneId
-        ?.let { zid -> state.resolvedAreasForZone(zid).firstOrNull { it.id == targetId } }
+        ?.let { zid -> state.resolvedAreasForActiveGeography(zid, state.selectedSubZoneId).firstOrNull { it.id == targetId } }
         ?: state.planetDefinition.areaById(targetId)?.let(state::resolveArea)
     } else {
       null
@@ -911,6 +1027,7 @@ class MobiusViewModel(
       val fallback = AreaEntryRoute.Unavailable(
         areaId = targetId.orEmpty(),
         zoneId = state.selectedZoneId.orEmpty(),
+        subZoneId = state.selectedSubZoneId,
         status = com.example.domain.world.LocationImplementationStatus.PLACEHOLDER,
         reason = "Area destination is not available.",
       )

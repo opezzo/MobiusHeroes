@@ -122,12 +122,22 @@ fun LocationInfoPanel(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Column(modifier = Modifier.weight(1f)) {
+          val regionEyebrow = if (location.isSubZone && !location.parentZoneDisplayName.isNullOrBlank()) {
+            "SUB-ZONE OF ${location.parentZoneDisplayName.uppercase()}"
+          } else {
+            "PRIMARY ZONE · ${location.definition.regionGroup.label.uppercase()}"
+          }
           Text(
-            text = location.definition.regionGroup.label.uppercase(),
+            text = regionEyebrow,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
             color = Color(location.definition.regionGroup.accentColorHex),
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.testTag(
+              if (location.isSubZone) "location_panel_subzone_parent_badge"
+              else "location_panel_primary_zone_badge",
+            ),
           )
           Text(
             text = location.displayName,
@@ -150,7 +160,11 @@ fun LocationInfoPanel(
       Spacer(modifier = Modifier.height(6.dp))
 
       val descriptionText = location.definition.description
-        ?: stringResource(R.string.world_map_placeholder_description)
+        ?: if (location.isSubZone && !location.parentZoneDisplayName.isNullOrBlank()) {
+          stringResource(R.string.world_map_subzone_placeholder_description, location.parentZoneDisplayName)
+        } else {
+          stringResource(R.string.world_map_placeholder_description)
+        }
       Text(
         text = descriptionText,
         style = MaterialTheme.typography.bodySmall,
@@ -179,7 +193,13 @@ fun LocationInfoPanel(
               accent = MobiusLightPalette.ElectricBlue,
             )
           }
-          if (location.availableDestinationCount > 0) {
+          if (location.subZoneCount > 0) {
+            InfoMetaChip(
+              label = "Sub-zones",
+              value = "${location.subZoneCount}",
+              accent = MobiusLightPalette.RichPurple,
+            )
+          } else if (location.availableDestinationCount > 0) {
             InfoMetaChip(
               label = "Grid",
               value = "${location.availableDestinationCount} Open",

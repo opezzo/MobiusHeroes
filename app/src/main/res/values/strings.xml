@@ -64,6 +64,9 @@
     <string name="gameplay_return_map_action">RETURN TO MAP</string>
     <string name="heroes_playable_acts_label">ZONE AREAS</string>
     <string name="heroes_zone_areas_subtitle">Select a destination area inside this Zone to enter</string>
+    <string name="heroes_zone_subzones_label">GEOGRAPHICAL SUB-ZONES</string>
+    <string name="heroes_zone_subzones_subtitle">Browse the main Zone or one of its geographical Sub-zones</string>
+    <string name="heroes_zone_subzone_empty_body">%1$s is a future geographical Sub-zone of %2$s. No playable Areas exist here yet.</string>
     <string name="heroes_zone_enter_area">ENTER AREA</string>
     <string name="heroes_zone_sector_grid_label">SECTOR DISCOVERY GRID</string>
     <string name="heroes_zone_sector_grid_subtitle">Internal exploration &amp; scouting branches (separate from Zone Areas)</string>
@@ -91,6 +94,7 @@
     <string name="world_map_subtitle">Interactive World Map · %1$d Canonical Locations</string>
     <string name="world_map_enter_location">ENTER LOCATION</string>
     <string name="world_map_placeholder_description">Future destination on Planet Mobius. Production stages, missions, and artwork are not yet implemented.</string>
+    <string name="world_map_subzone_placeholder_description">Future geographical Sub-zone of %1$s. Production Areas, stages, and artwork are not yet implemented.</string>
     <string name="world_map_planned_notice">Planned Zone 2 destination — playable levels are not yet available.</string>
     <string name="world_map_future_notice">Future destination — no playable acts or missions exist yet.</string>
     <string name="world_map_directory_label">CANONICAL LOCATIONS</string>
