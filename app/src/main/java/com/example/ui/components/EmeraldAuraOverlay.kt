@@ -25,16 +25,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import com.example.domain.model.EmeraldAuraSpec
 import com.example.domain.progression.ChaosEmeraldCatalog
+import com.example.ui.animation.rememberSpriteAtlas
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Procedural Jetpack Compose Chaos Emerald aura rendered behind/around character sprites.
+ * Chaos Emerald aura overlay rendered behind/around character sprites across gameplay,
+ * roster, progression, and idle showcases.
  *
- * Honors honest visual disclosure: uses procedural radial pulse + orbiting diamond glints
- * (and distinct crimson spatial-warp arcs when Shadow's Red Emerald Chaos Control is active)
- * rather than claiming bespoke multi-frame aura sprite sheets.
+ * Combines radial energy pulse, orbital refraction rings, Crimson Chaos Control warp arcs,
+ * and an orbiting HD optical glass Chaos Emerald rendered from [ChaosEmeraldGlassAtlas].
  * Never alters sprite clipping frames, simulation hitboxes, collision, or camera framing.
  */
 @Composable
@@ -51,6 +52,15 @@ fun EmeraldAuraOverlay(
   val secondary = Color(aura.secondaryColorHex)
   val isCrimsonChaosControl = aura.auraEffectId == ChaosEmeraldCatalog.AURA_EFFECT_SHADOW_CHAOS_CONTROL
   val isSonicGreenResonance = aura.auraEffectId == ChaosEmeraldCatalog.AURA_EFFECT_SONIC_GREEN
+  val emeraldColor = aura.emeraldColor
+  val loadedEmeraldAtlas = if (emeraldColor != null) {
+    rememberSpriteAtlas(ChaosEmeraldGlassAtlas.ATLAS_RESOURCE_NAME)
+  } else {
+    null
+  }
+  val emeraldAtlasBitmap = loadedEmeraldAtlas?.bitmap?.takeIf {
+    ChaosEmeraldGlassAtlas.isValidAtlasBitmap(it)
+  }
 
   val orbitPhase: Float
   val pulse: Float
@@ -77,11 +87,11 @@ fun EmeraldAuraOverlay(
     orbitPhase = animatedOrbit
     pulse = animatedPulse
   } else {
-    orbitPhase = 0.12f
+    orbitPhase = 0.86f
     pulse = 0.96f
   }
 
-  val colorTag = aura.emeraldColor?.name?.lowercase() ?: "custom"
+  val colorTag = emeraldColor?.name?.lowercase() ?: "custom"
   Box(
     contentAlignment = Alignment.Center,
     modifier = modifier
@@ -89,7 +99,7 @@ fun EmeraldAuraOverlay(
       .testTag("emerald_aura_${characterId}_$colorTag")
       .semantics {
         contentDescription = buildString {
-          append("${aura.emeraldColor?.colorName ?: "Chaos"} Emerald procedural aura")
+          append("${emeraldColor?.colorName ?: "Chaos"} Emerald procedural aura")
           if (isCrimsonChaosControl) append(" (Chaos Control Crimson)")
           else if (isSonicGreenResonance) append(" (Sonic Resonance)")
         }
@@ -164,6 +174,23 @@ fun EmeraldAuraOverlay(
           close()
         }
         drawPath(diamond, color = secondary.copy(alpha = 0.88f))
+      }
+
+      // Orbiting HD optical glass Chaos Emerald satellite
+      if (emeraldColor != null) {
+        val gemAngle = (orbitPhase * 2f * PI).toFloat()
+        val gemOrbitX = cx + cos(gemAngle) * baseRadius * 0.82f
+        val gemOrbitY = cy + sin(gemAngle) * baseRadius * 0.50f - size.minDimension * 0.06f
+        val gemSize = (size.minDimension * 0.30f).coerceIn(14f, 44f)
+        drawHdGlassChaosEmerald(
+          color = emeraldColor,
+          atlasBitmap = emeraldAtlasBitmap,
+          center = Offset(gemOrbitX, gemOrbitY),
+          drawSize = gemSize,
+          showGlow = true,
+          sheenProgress = if (animate) orbitPhase else -1f,
+          alpha = 0.96f,
+        )
       }
     }
   }

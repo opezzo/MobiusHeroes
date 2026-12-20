@@ -1,124 +1,262 @@
 package com.example.ui.components
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import com.example.domain.model.ChaosEmeraldColor
+import com.example.ui.animation.rememberSpriteAtlas
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 /**
- * High-Definition (HD) glass Chaos Emerald icon modeled after classic brilliant-cut crystal gems
- * with multi-pass bevels, transparent internal refraction, and specular rim highlights
- * corresponding to the 7 canonical Chaos Emerald colors.
+ * Packed HD optical cut-glass Chaos Emeralds atlas specification (`res/drawable-nodpi/`).
+ * Contains 7 individually extracted, lossless RGBA 256x256 brilliant-cut glass Chaos Emeralds
+ * aligned 1:1 with [ChaosEmeraldColor.entries] (`GREEN, RED, BLUE, YELLOW, PURPLE, CYAN, WHITE`).
+ */
+object ChaosEmeraldGlassAtlas {
+  const val ATLAS_RESOURCE_NAME: String = "chaos_emeralds_hd_glass_atlas_v1"
+  const val CELL_SIZE_PX: Int = 256
+  const val CELL_COUNT: Int = 7
+  const val ATLAS_WIDTH_PX: Int = CELL_SIZE_PX * CELL_COUNT // 1792
+  const val ATLAS_HEIGHT_PX: Int = CELL_SIZE_PX // 256
+
+  val cellSize: IntSize = IntSize(CELL_SIZE_PX, CELL_SIZE_PX)
+
+  fun cellOffsetFor(color: ChaosEmeraldColor): IntOffset =
+    IntOffset(x = color.ordinal * CELL_SIZE_PX, y = 0)
+
+  fun isValidAtlasBitmap(bitmap: ImageBitmap?): Boolean =
+    bitmap != null && bitmap.width >= ATLAS_WIDTH_PX && bitmap.height >= ATLAS_HEIGHT_PX
+}
+
+/**
+ * Renders one of the 7 canonical Physical Chaos Emeralds using the packed HD sculpted
+ * optical glass atlas (`chaos_emeralds_hd_glass_atlas_v1`) with high-quality filtering,
+ * optional refractive color glow, optional animated crown sparkle sheen, and a crisp
+ * faceted fallback while the atlas finishes asynchronous decode.
  */
 @Composable
 fun PhysicalChaosEmeraldIcon(
   color: ChaosEmeraldColor,
   modifier: Modifier = Modifier,
+  showGlow: Boolean = true,
+  showSheen: Boolean = false,
+  alpha: Float = 1f,
 ) {
-  val accent = Color(color.accentColorHex)
-  val secondary = Color(color.auraSecondaryHex)
-  PhysicalChaosEmeraldCanvas(accent = accent, secondary = secondary, modifier = modifier)
-}
+  val loadedAtlas = rememberSpriteAtlas(ChaosEmeraldGlassAtlas.ATLAS_RESOURCE_NAME)
+  val atlasBitmap = loadedAtlas?.bitmap?.takeIf { ChaosEmeraldGlassAtlas.isValidAtlasBitmap(it) }
 
-@Composable
-fun PhysicalChaosEmeraldCanvas(
-  accent: Color,
-  secondary: Color,
-  modifier: Modifier = Modifier,
-) {
-  Canvas(modifier = modifier) {
-    val w = size.width
-    val h = size.height
-    val minDim = min(w, h)
-
-    // Outer drop shadow / depth halo
-    drawCircle(
-      color = accent.copy(alpha = 0.24f),
-      radius = minDim * 0.48f,
-      center = Offset(w * 0.5f, h * 0.54f),
-    )
-
-    // Main Gem Pavilion & Crown Path (Brilliant Cut)
-    val gemPath = Path().apply {
-      // Top table (flat top edge)
-      moveTo(w * 0.32f, h * 0.22f)
-      lineTo(w * 0.68f, h * 0.22f)
-      // Upper girdle right
-      lineTo(w * 0.88f, h * 0.42f)
-      // Lower pavilion point (bottom tip)
-      lineTo(w * 0.50f, h * 0.94f)
-      // Lower pavilion left
-      lineTo(w * 0.12f, h * 0.42f)
-      close()
-    }
-
-    // Pass 1: Transparent crystal glass body fill with radial gradient
-    drawPath(
-      path = gemPath,
-      brush = Brush.radialGradient(
-        0.0f to Color.White.copy(alpha = 0.88f),
-        0.35f to secondary.copy(alpha = 0.68f),
-        0.75f to accent.copy(alpha = 0.80f),
-        1.0f to accent.copy(alpha = 0.94f),
-        center = Offset(w * 0.45f, h * 0.38f),
-        radius = minDim * 0.55f,
+  val sheenProgress = if (showSheen) {
+    val transition = rememberInfiniteTransition(label = "hd_emerald_sheen_${color.name}")
+    val animated by transition.animateFloat(
+      initialValue = 0f,
+      targetValue = 1f,
+      animationSpec = infiniteRepeatable(
+        animation = tween(durationMillis = 3200, easing = FastOutSlowInEasing),
+        repeatMode = RepeatMode.Restart,
       ),
+      label = "hd_emerald_sheen_phase_${color.name}",
     )
+    animated
+  } else {
+    -1f
+  }
 
-    // Pass 2: Internal faceted refraction lines (brilliant-cut star & upper girdle facets)
-    val facetPath1 = Path().apply {
-      moveTo(w * 0.32f, h * 0.22f)
-      lineTo(w * 0.50f, h * 0.50f)
-      lineTo(w * 0.68f, h * 0.22f)
-    }
-    drawPath(facetPath1, color = Color.White.copy(alpha = 0.62f), style = Stroke(width = 1.8f, cap = StrokeCap.Round))
-
-    val facetPath2 = Path().apply {
-      moveTo(w * 0.32f, h * 0.22f)
-      lineTo(w * 0.12f, h * 0.42f)
-      lineTo(w * 0.50f, h * 0.50f)
-    }
-    drawPath(facetPath2, color = accent.copy(alpha = 0.50f), style = Stroke(width = 1.4f))
-
-    val facetPath3 = Path().apply {
-      moveTo(w * 0.68f, h * 0.22f)
-      lineTo(w * 0.88f, h * 0.42f)
-      lineTo(w * 0.50f, h * 0.50f)
-    }
-    drawPath(facetPath3, color = accent.copy(alpha = 0.50f), style = Stroke(width = 1.4f))
-
-    val pavilionFacets = Path().apply {
-      moveTo(w * 0.50f, h * 0.50f)
-      lineTo(w * 0.50f, h * 0.94f)
-      moveTo(w * 0.12f, h * 0.42f)
-      lineTo(w * 0.50f, h * 0.94f)
-      moveTo(w * 0.88f, h * 0.42f)
-      lineTo(w * 0.50f, h * 0.94f)
-    }
-    drawPath(pavilionFacets, color = Color.Black.copy(alpha = 0.32f), style = Stroke(width = 1.5f))
-
-    // Pass 3: Crisp top table specular highlight (glass sheen)
-    val sheenPath = Path().apply {
-      moveTo(w * 0.36f, h * 0.25f)
-      lineTo(w * 0.64f, h * 0.25f)
-      lineTo(w * 0.58f, h * 0.34f)
-      lineTo(w * 0.42f, h * 0.34f)
-      close()
-    }
-    drawPath(sheenPath, color = Color.White.copy(alpha = 0.90f))
-
-    // Pass 4: Outer beveled gem border rim
-    drawPath(
-      path = gemPath,
-      color = Color.White.copy(alpha = 0.88f),
-      style = Stroke(width = 2.2f, cap = StrokeCap.Round),
+  Canvas(modifier = modifier) {
+    drawHdGlassChaosEmerald(
+      color = color,
+      atlasBitmap = atlasBitmap,
+      center = Offset(size.width * 0.5f, size.height * 0.5f),
+      drawSize = size.minDimension,
+      showGlow = showGlow,
+      sheenProgress = sheenProgress,
+      alpha = alpha,
     )
   }
+}
+
+/**
+ * Shared DrawScope renderer for HD optical glass Chaos Emeralds, reusable across icons,
+ * showcase cards, dialogs, and orbiting aura overlays.
+ */
+fun DrawScope.drawHdGlassChaosEmerald(
+  color: ChaosEmeraldColor,
+  atlasBitmap: ImageBitmap?,
+  center: Offset,
+  drawSize: Float,
+  showGlow: Boolean = true,
+  sheenProgress: Float = -1f,
+  alpha: Float = 1f,
+) {
+  if (drawSize <= 1f || alpha <= 0.01f) return
+  val clampedAlpha = alpha.coerceIn(0f, 1f)
+  val accent = Color(color.accentColorHex)
+  val secondary = Color(color.auraSecondaryHex)
+
+  // Subtle colored caustic aura behind the sculpted optical glass gem
+  if (showGlow) {
+    val glowRadius = drawSize * 0.52f
+    drawCircle(
+      brush = Brush.radialGradient(
+        0.0f to secondary.copy(alpha = 0.34f * clampedAlpha),
+        0.55f to accent.copy(alpha = 0.18f * clampedAlpha),
+        1.0f to Color.Transparent,
+        center = Offset(center.x, center.y + drawSize * 0.04f),
+        radius = glowRadius,
+      ),
+      radius = glowRadius,
+      center = Offset(center.x, center.y + drawSize * 0.04f),
+    )
+  }
+
+  if (atlasBitmap != null && ChaosEmeraldGlassAtlas.isValidAtlasBitmap(atlasBitmap)) {
+    val sidePx = drawSize.roundToInt().coerceAtLeast(1)
+    val dstOffset = IntOffset(
+      x = (center.x - sidePx * 0.5f).roundToInt(),
+      y = (center.y - sidePx * 0.5f).roundToInt(),
+    )
+    drawImage(
+      image = atlasBitmap,
+      srcOffset = ChaosEmeraldGlassAtlas.cellOffsetFor(color),
+      srcSize = ChaosEmeraldGlassAtlas.cellSize,
+      dstOffset = dstOffset,
+      dstSize = IntSize(sidePx, sidePx),
+      alpha = clampedAlpha,
+      filterQuality = FilterQuality.High,
+    )
+
+    // Optional restrained specular glint star on the upper crystal crown
+    if (sheenProgress in 0f..1f) {
+      val glintIntensity = when {
+        sheenProgress < 0.22f -> sheenProgress / 0.22f
+        sheenProgress < 0.44f -> 1f - ((sheenProgress - 0.22f) / 0.22f)
+        else -> 0f
+      } * clampedAlpha
+      if (glintIntensity > 0.02f) {
+        val gx = center.x - drawSize * 0.12f + drawSize * 0.24f * (sheenProgress / 0.44f).coerceIn(0f, 1f)
+        val gy = center.y - drawSize * 0.22f
+        val starR = drawSize * 0.16f * (0.65f + 0.35f * glintIntensity)
+        drawCircle(
+          brush = Brush.radialGradient(
+            0.0f to Color.White.copy(alpha = 0.92f * glintIntensity),
+            0.45f to secondary.copy(alpha = 0.42f * glintIntensity),
+            1.0f to Color.Transparent,
+            center = Offset(gx, gy),
+            radius = starR,
+          ),
+          radius = starR,
+          center = Offset(gx, gy),
+          blendMode = BlendMode.Screen,
+        )
+        drawLine(
+          color = Color.White.copy(alpha = 0.85f * glintIntensity),
+          start = Offset(gx - starR * 0.85f, gy),
+          end = Offset(gx + starR * 0.85f, gy),
+          strokeWidth = (drawSize * 0.032f).coerceAtLeast(1.1f),
+          cap = StrokeCap.Round,
+        )
+        drawLine(
+          color = Color.White.copy(alpha = 0.85f * glintIntensity),
+          start = Offset(gx, gy - starR * 0.85f),
+          end = Offset(gx, gy + starR * 0.85f),
+          strokeWidth = (drawSize * 0.032f).coerceAtLeast(1.1f),
+          cap = StrokeCap.Round,
+        )
+      }
+    }
+  } else {
+    drawFallbackBrilliantEmerald(
+      accent = accent,
+      secondary = secondary,
+      center = center,
+      drawSize = drawSize,
+      alpha = clampedAlpha,
+    )
+  }
+}
+
+/**
+ * Crisp multi-faceted brilliant-cut glass vector fallback used only during async frame-0 decode
+ * or headless preview environments without bundled drawable decoding.
+ */
+private fun DrawScope.drawFallbackBrilliantEmerald(
+  accent: Color,
+  secondary: Color,
+  center: Offset,
+  drawSize: Float,
+  alpha: Float,
+) {
+  val left = center.x - drawSize * 0.5f
+  val top = center.y - drawSize * 0.5f
+  val w = drawSize
+  val h = drawSize
+  val minDim = min(w, h)
+
+  val gemPath = Path().apply {
+    moveTo(left + w * 0.28f, top + h * 0.18f)
+    lineTo(left + w * 0.72f, top + h * 0.18f)
+    lineTo(left + w * 0.92f, top + h * 0.39f)
+    lineTo(left + w * 0.50f, top + h * 0.86f)
+    lineTo(left + w * 0.08f, top + h * 0.39f)
+    close()
+  }
+
+  drawPath(
+    path = gemPath,
+    brush = Brush.radialGradient(
+      0.0f to Color.White.copy(alpha = 0.92f * alpha),
+      0.32f to secondary.copy(alpha = 0.82f * alpha),
+      0.72f to accent.copy(alpha = 0.92f * alpha),
+      1.0f to accent.copy(alpha = 0.98f * alpha),
+      center = Offset(left + w * 0.48f, top + h * 0.36f),
+      radius = minDim * 0.52f,
+    ),
+  )
+
+  val crownTable = Path().apply {
+    moveTo(left + w * 0.34f, top + h * 0.21f)
+    lineTo(left + w * 0.66f, top + h * 0.21f)
+    lineTo(left + w * 0.60f, top + h * 0.35f)
+    lineTo(left + w * 0.40f, top + h * 0.35f)
+    close()
+  }
+  drawPath(crownTable, color = Color.White.copy(alpha = 0.62f * alpha))
+
+  val facets = Path().apply {
+    moveTo(left + w * 0.08f, top + h * 0.39f)
+    lineTo(left + w * 0.92f, top + h * 0.39f)
+    moveTo(left + w * 0.40f, top + h * 0.35f)
+    lineTo(left + w * 0.50f, top + h * 0.86f)
+    moveTo(left + w * 0.60f, top + h * 0.35f)
+    lineTo(left + w * 0.50f, top + h * 0.86f)
+  }
+  drawPath(
+    path = facets,
+    color = Color.White.copy(alpha = 0.48f * alpha),
+    style = Stroke(width = (minDim * 0.025f).coerceAtLeast(1f), cap = StrokeCap.Round),
+  )
+  drawPath(
+    path = gemPath,
+    color = Color.White.copy(alpha = 0.72f * alpha),
+    style = Stroke(width = (minDim * 0.03f).coerceAtLeast(1.1f), cap = StrokeCap.Round),
+  )
 }

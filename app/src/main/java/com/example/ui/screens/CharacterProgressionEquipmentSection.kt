@@ -220,6 +220,24 @@ internal fun ProgressionHeldEquipmentSection(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
       ) {
+        equippedItem?.emeraldColor?.let { equippedColor ->
+          Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+              .size(52.dp)
+              .clip(RoundedCornerShape(16.dp))
+              .background(slotAccent.copy(alpha = 0.12f))
+              .border(1.dp, slotAccent.copy(alpha = 0.28f), RoundedCornerShape(16.dp)),
+          ) {
+            PhysicalChaosEmeraldIcon(
+              color = equippedColor,
+              showGlow = true,
+              showSheen = true,
+              modifier = Modifier.size(44.dp),
+            )
+          }
+          Spacer(modifier = Modifier.width(12.dp))
+        }
         Column(modifier = Modifier.weight(1f)) {
           Text(
             text = stringResource(R.string.equipment_slot_title),
@@ -354,7 +372,13 @@ internal fun ProgressionHeldEquipmentSection(
             .testTag("held_item_row_${item.id}"),
         ) {
           if (item.emeraldColor != null) {
-            PhysicalChaosEmeraldIcon(color = item.emeraldColor, modifier = Modifier.size(30.dp))
+            PhysicalChaosEmeraldIcon(
+              color = item.emeraldColor,
+              showGlow = ownedQty > 0,
+              showSheen = isEquippedByCurrent,
+              alpha = if (ownedQty > 0) 1f else 0.45f,
+              modifier = Modifier.size(38.dp),
+            )
           } else {
             Box(
               modifier = Modifier

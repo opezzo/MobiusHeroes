@@ -49,8 +49,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -60,7 +58,6 @@ import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -69,27 +66,23 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import com.example.R
 import com.example.domain.world.LocationImplementationStatus
 import com.example.domain.world.MobiusLocationCatalog
 import com.example.domain.world.ResolvedMobiusLocation
 import com.example.ui.theme.MobiusLightPalette
-import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.roundToInt
-import kotlin.math.sin
 import kotlinx.coroutines.launch
 
 /**
  * Interactive rotatable Planet Mobius centerpiece rendered with:
- * - True-orthographic vertical strip projection of `img_planet_mobius_map` (HD pixel-art)
- *   aligned mathematically with every marker's geographic `(lat, lon)` anchor.
+ * - Self-contained Compose Canvas orthographic projection of Mobius continents,
+ *   islands, biomes, and polar ice caps aligned mathematically with every marker's
+ *   geographic `(lat, lon)` anchor.
  * - Atmospheric halo, directional sunlit shading, subtle drifting cloud bands, and
  *   holographic orbital boundary ring separating off-world exclusions.
  * - Smooth horizontal swipe rotation with exponential decay settling, while keeping
@@ -104,7 +97,6 @@ fun PlanetMobiusGlobe(
   onSelectLocation: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val mapTexture = ImageBitmap.imageResource(id = R.drawable.img_planet_mobius_map)
   val density = LocalDensity.current
   val scope = rememberCoroutineScope()
 
@@ -330,41 +322,14 @@ fun PlanetMobiusGlobe(
         }
 
         clipPath(spherePath) {
-          // Deep ocean base fallback behind texture slices
-          drawCircle(
-            color = Color(0xFF0E6BD8),
-            radius = radiusPx,
-            center = Offset(centerX, centerY),
-          )
-
-          // Orthographic vertical-slice mapping of the equirectangular HD pixel-art texture
-          // Matches PlanetProjection longitude math (x = cx + R * sin(deltaLon))
-          val sliceCount = 48
-          val texW = mapTexture.width
-          val texH = mapTexture.height
-          val halfPi = (PI / 2.0).toFloat()
-          for (i in 0 until sliceCount) {
-            val a0 = -halfPi + (i.toFloat() / sliceCount) * PI.toFloat()
-            val a1 = -halfPi + ((i + 1).toFloat() / sliceCount) * PI.toFloat()
-            val dstLeft = centerX + sin(a0) * radiusPx
-            val dstRight = centerX + sin(a1) * radiusPx
-            val dstWidth = (dstRight - dstLeft).coerceAtLeast(1f) + 1.1f
-
-            val midDeg = ((a0 + a1) * 0.5f) * (180f / PI.toFloat())
-            val srcU = PlanetProjection.textureSourceUForLongitude(currentLonDeg + midDeg)
-            val srcLeft = (srcU * texW).toInt().coerceIn(0, texW - 1)
-            val sliceSrcW = ((texW / 2f) / sliceCount).roundToInt().coerceAtLeast(2)
-            val clampedSrcW = sliceSrcW.coerceAtMost(texW - srcLeft)
-
-            // Spherical vertical pinch gives realistic globe curvature toward the edges
-            val srcYInset = (texH * 0.04f).roundToInt()
-            drawImage(
-              image = mapTexture,
-              srcOffset = IntOffset(srcLeft, srcYInset),
-              srcSize = IntSize(clampedSrcW, (texH - srcYInset * 2).coerceAtLeast(1)),
-              dstOffset = IntOffset(dstLeft.roundToInt(), (centerY - radiusPx).roundToInt()),
-              dstSize = IntSize(dstWidth.roundToInt().coerceAtLeast(1), (radiusPx * 2f).roundToInt()),
-              filterQuality = FilterQuality.Medium,
+          // Self-contained orthographic ocean, rotating meridians, continents, biomes & polar caps
+          with(PlanetMobiusSurface) {
+            drawPlanetSurface(
+              centerX = centerX,
+              centerY = centerY,
+              radiusPx = radiusPx,
+              centerLonDeg = currentLonDeg,
+              centerLatDeg = MobiusLocationCatalog.DEFAULT_CENTER_LAT_DEG,
             )
           }
 

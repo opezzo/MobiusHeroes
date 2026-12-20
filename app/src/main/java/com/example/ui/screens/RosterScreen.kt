@@ -74,6 +74,7 @@ import com.example.domain.model.HeldEquipmentItem
 import com.example.domain.model.HeroCharacter
 import com.example.domain.animation.SonicPresentationRouter
 import com.example.ui.components.HeroAnimatedSprite
+import com.example.ui.components.PhysicalChaosEmeraldIcon
 import com.example.ui.state.MobiusUiState
 import com.example.ui.theme.CharacterVisualTheme
 import com.example.ui.theme.MobiusLightPalette
@@ -505,11 +506,21 @@ private fun RosterHeroSlide(
           )
         }
         if (equippedItem != null) {
-          val emeraldAccent = equippedItem.emeraldColor?.let { readableAccentOnWhite(it.accentColorHex) }
+          val equippedEmeraldColor = equippedItem.emeraldColor
+          val emeraldAccent = equippedEmeraldColor?.let { readableAccentOnWhite(it.accentColorHex) }
             ?: theme.primaryAccent
           BorderlessTonalTag(
             text = "HELD: ${equippedItem.name.uppercase()}",
             accent = emeraldAccent,
+            icon = equippedEmeraldColor?.let { emeraldColor ->
+              {
+                PhysicalChaosEmeraldIcon(
+                  color = emeraldColor,
+                  showGlow = false,
+                  modifier = Modifier.size(16.dp),
+                )
+              }
+            },
           )
         }
       }

@@ -55,7 +55,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -318,8 +317,10 @@ fun RedesignedShopSection(
   pendingConfirmation?.let { confirmation ->
     val liveListing = state.shopListings.firstOrNull { it.id == confirmation.listing.id } ?: confirmation.listing
     val balance = ShopTransactionEngine.availableBalanceFor(liveListing, state.wallet, state.essenceInventory)
+    val confirmationHeldItem = liveListing.rewardHeldItemId?.let { state.heldItemById(it) }
     ShopPurchaseConfirmationDialog(
       listing = liveListing,
+      heldItem = confirmationHeldItem,
       availableBalance = balance,
       onConfirm = {
         pendingConfirmation = null
@@ -716,7 +717,12 @@ private fun ShopOfferArtworkBadge(
     when (listing.category) {
       ShopItemCategory.PHYSICAL_CHAOS_EMERALD -> {
         val emeraldColor = heldItem?.emeraldColor ?: ChaosEmeraldColor.GREEN
-        PhysicalChaosEmeraldIcon(color = emeraldColor, modifier = Modifier.size(34.dp))
+        PhysicalChaosEmeraldIcon(
+          color = emeraldColor,
+          showGlow = true,
+          showSheen = true,
+          modifier = Modifier.size(40.dp),
+        )
       }
       ShopItemCategory.CHAOS_ESSENCE -> {
         val essenceColor = Color((listing.rewardEssenceColor ?: ChaosEmeraldColor.GREEN).accentColorHex)
@@ -736,35 +742,6 @@ private fun ShopOfferArtworkBadge(
         )
       }
     }
-  }
-}
-
-@Composable
-private fun PhysicalEmeraldFacetIcon(color: Color, modifier: Modifier = Modifier) {
-  Canvas(modifier = modifier) {
-    val w = size.width
-    val h = size.height
-    val outer = Path().apply {
-      moveTo(w * 0.50f, h * 0.06f)
-      lineTo(w * 0.90f, h * 0.36f)
-      lineTo(w * 0.72f, h * 0.92f)
-      lineTo(w * 0.28f, h * 0.92f)
-      lineTo(w * 0.10f, h * 0.36f)
-      close()
-    }
-    drawPath(outer, color = color)
-    drawPath(
-      path = Path().apply {
-        moveTo(w * 0.50f, h * 0.20f)
-        lineTo(w * 0.72f, h * 0.38f)
-        lineTo(w * 0.60f, h * 0.72f)
-        lineTo(w * 0.40f, h * 0.72f)
-        lineTo(w * 0.28f, h * 0.38f)
-        close()
-      },
-      color = Color.White.copy(alpha = 0.38f),
-    )
-    drawPath(outer, color = Color(0xFF142238).copy(alpha = 0.45f), style = Stroke(width = 1.6f))
   }
 }
 
@@ -799,6 +776,7 @@ private fun ShopCurrencyIcon(
 @Composable
 private fun ShopPurchaseConfirmationDialog(
   listing: ShopListing,
+  heldItem: HeldEquipmentItem?,
   availableBalance: Int,
   onConfirm: () -> Unit,
   onDismiss: () -> Unit,
@@ -822,16 +800,31 @@ private fun ShopPurchaseConfirmationDialog(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.testTag("shop_confirmation_dialog"),
       ) {
-        Text(
-          text = listing.title,
-          style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-          color = MobiusLightPalette.InkPrimary,
-        )
-        Text(
-          text = listing.description,
-          style = MaterialTheme.typography.bodySmall,
-          color = MobiusLightPalette.InkSecondary,
-        )
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+          heldItem?.emeraldColor?.let { emeraldColor ->
+            PhysicalChaosEmeraldIcon(
+              color = emeraldColor,
+              showGlow = true,
+              showSheen = true,
+              modifier = Modifier.size(44.dp),
+            )
+          }
+          Column(modifier = Modifier.weight(1f)) {
+            Text(
+              text = listing.title,
+              style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+              color = MobiusLightPalette.InkPrimary,
+            )
+            Text(
+              text = listing.description,
+              style = MaterialTheme.typography.bodySmall,
+              color = MobiusLightPalette.InkSecondary,
+            )
+          }
+        }
         Row(
           verticalAlignment = Alignment.CenterVertically,
           modifier = Modifier
@@ -904,11 +897,24 @@ private fun ShopQuickEquipDialog(
     onDismissRequest = onDismiss,
     containerColor = MobiusLightPalette.PureWhite,
     title = {
-      Text(
-        text = "Equip ${item.name}",
-        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-        color = MobiusLightPalette.InkPrimary,
-      )
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
+        item.emeraldColor?.let { emeraldColor ->
+          PhysicalChaosEmeraldIcon(
+            color = emeraldColor,
+            showGlow = true,
+            showSheen = true,
+            modifier = Modifier.size(36.dp),
+          )
+        }
+        Text(
+          text = "Equip ${item.name}",
+          style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+          color = MobiusLightPalette.InkPrimary,
+        )
+      }
     },
     text = {
       Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

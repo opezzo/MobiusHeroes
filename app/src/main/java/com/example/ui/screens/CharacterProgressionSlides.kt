@@ -57,6 +57,7 @@ import com.example.domain.model.MoveSlot
 import com.example.domain.model.UpgradeMaterial
 import com.example.domain.animation.SonicPresentationRouter
 import com.example.ui.components.HeroAnimatedSprite
+import com.example.ui.components.PhysicalChaosEmeraldIcon
 import com.example.ui.state.MobiusUiState
 import com.example.ui.theme.CharacterVisualTheme
 import com.example.ui.theme.MobiusLightPalette
@@ -173,10 +174,20 @@ internal fun ProgressionOverviewSlide(
               accent = affinityAccent,
             )
             if (equippedItem != null) {
+              val equippedEmeraldColor = equippedItem.emeraldColor
               BorderlessTonalTag(
                 text = equippedItem.name.uppercase(),
-                accent = equippedItem.emeraldColor?.let { readableAccentOnWhite(it.accentColorHex) }
+                accent = equippedEmeraldColor?.let { readableAccentOnWhite(it.accentColorHex) }
                   ?: theme.primaryAccent,
+                icon = equippedEmeraldColor?.let { emeraldColor ->
+                  {
+                    PhysicalChaosEmeraldIcon(
+                      color = emeraldColor,
+                      showGlow = false,
+                      modifier = Modifier.size(16.dp),
+                    )
+                  }
+                },
               )
             }
             if (hero.id in state.deployedCharacterIds) {

@@ -365,4 +365,68 @@ class Phase5BPlanetMobiusWorldMapTest {
     composeRule.onNodeWithTag("zone_grid_back_button").assertIsDisplayed()
     assertEquals("zone_1", vm.uiState.value.selectedZoneId)
   }
+
+  @Test
+  fun `self-contained vector landmasses rotate with longitude and stay within globe radius`() {
+    val cx = 300f
+    val cy = 300f
+    val r = 200f
+    val central = com.example.ui.worldmap.PlanetMobiusSurface.primaryLandmasses
+      .first { it.id == "central_frontier_continent" }
+    val angel = com.example.ui.worldmap.PlanetMobiusSurface.primaryLandmasses
+      .first { it.id == "angel_island_continent" }
+
+    // At Frontier Coast center (-14°), Central continent is visible and Angel Island (-138°) is on far side
+    val centralAtFrontier = com.example.ui.worldmap.PlanetMobiusSurface.projectPolygonVertices(
+      vertices = central.vertices,
+      centerLonDeg = MobiusLocationCatalog.DEFAULT_CENTER_LON_DEG,
+      centerLatDeg = MobiusLocationCatalog.DEFAULT_CENTER_LAT_DEG,
+      centerX = cx,
+      centerY = cy,
+      radiusPx = r,
+    )
+    val angelAtFrontier = com.example.ui.worldmap.PlanetMobiusSurface.projectPolygonVertices(
+      vertices = angel.vertices,
+      centerLonDeg = MobiusLocationCatalog.DEFAULT_CENTER_LON_DEG,
+      centerLatDeg = MobiusLocationCatalog.DEFAULT_CENTER_LAT_DEG,
+      centerX = cx,
+      centerY = cy,
+      radiusPx = r,
+    )
+    assertTrue("Central continent should project visibly at default longitude", centralAtFrontier.size >= 3)
+    assertTrue("Angel Island should be back-facing at default longitude", angelAtFrontier.isEmpty())
+
+    // Every projected vertex stays within the sphere radius (plus tiny floating-point tolerance)
+    centralAtFrontier.forEach { pt ->
+      val dist = kotlin.math.hypot(pt.x - cx, pt.y - cy)
+      assertTrue("Projected vertex exceeded globe radius: $dist > $r", dist <= r + 1.5f)
+    }
+
+    // Rotating to Angel Island (-138°) brings Angel Island forward and hides Central continent
+    val angelAtAngel = com.example.ui.worldmap.PlanetMobiusSurface.projectPolygonVertices(
+      vertices = angel.vertices,
+      centerLonDeg = -138f,
+      centerLatDeg = MobiusLocationCatalog.DEFAULT_CENTER_LAT_DEG,
+      centerX = cx,
+      centerY = cy,
+      radiusPx = r,
+    )
+    assertTrue("Angel Island should project visibly when rotated to -138°", angelAtAngel.size >= 3)
+
+    // Small eastward rotation shifts Central continent vertices leftward on screen
+    val centralShifted = com.example.ui.worldmap.PlanetMobiusSurface.projectPolygonVertices(
+      vertices = central.vertices,
+      centerLonDeg = MobiusLocationCatalog.DEFAULT_CENTER_LON_DEG + 15f,
+      centerLatDeg = MobiusLocationCatalog.DEFAULT_CENTER_LAT_DEG,
+      centerX = cx,
+      centerY = cy,
+      radiusPx = r,
+    )
+    val avgXBefore = centralAtFrontier.map { it.x }.average()
+    val avgXAfter = centralShifted.map { it.x }.average()
+    assertTrue(
+      "Rotating camera eastward should shift visible continent leftward ($avgXBefore -> $avgXAfter)",
+      avgXAfter < avgXBefore,
+    )
+  }
 }
