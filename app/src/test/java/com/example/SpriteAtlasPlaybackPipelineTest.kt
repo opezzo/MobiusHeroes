@@ -207,7 +207,7 @@ class SpriteAtlasPlaybackPipelineTest {
     )
     assertEquals(
       SpriteClipResolution.Unavailable(SpriteAtlasValidationFailure.CLIP_NOT_PACKED),
-      validateAndResolveClip(SonicAnimationCatalog.manifest, SonicAnimationCatalog.CLIP_ATK_H01_M1, loadedAtlas),
+      validateAndResolveClip(SonicAnimationCatalog.manifest, SonicAnimationCatalog.CLIP_ATK_H01_M2, loadedAtlas),
     )
     assertEquals(
       SpriteClipResolution.Unavailable(SpriteAtlasValidationFailure.MISSING_CLIP),

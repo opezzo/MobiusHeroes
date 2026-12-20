@@ -1,0 +1,388 @@
+{
+  "schemaVersion": 1,
+  "id": "z1_a1_frontier_coast",
+  "zoneId": "zone_1",
+  "actId": "act_1",
+  "actNumber": 1,
+  "displayName": "Frontier Coast — Act 1",
+  "dimensions": {
+    "lengthUnits": 9600.0,
+    "worldHeightUnits": 1200.0,
+    "baselineGroundY": 192.0,
+    "defaultScrollSpeedUnitsPerSec": 420.0
+  },
+  "environment": {
+    "environmentId": "env_coast",
+    "biomeId": "coast_sand",
+    "palette": {
+      "skyTopHex": "#1A7BE8",
+      "skyBottomHex": "#8FD8FF",
+      "horizonAccentHex": "#38D1FF",
+      "groundTintHex": "#E6B86A",
+      "ambientTintHex": "#FFFFFF",
+      "ambientTintAlpha": 0.12
+    },
+    "atmosphere": {
+      "fogEnabled": true,
+      "fogColorHex": "#DDF4FF",
+      "fogDensity": 0.14,
+      "fogNearRatio": 0.55,
+      "fogFarRatio": 0.98,
+      "isDarkStage": false
+    },
+    "weather": {
+      "type": "sea_spray",
+      "intensity": 0.25,
+      "windVelocityX": -65.0,
+      "tintHex": "#E8FBFF",
+      "particleAssetRef": "placeholder:vfx/weather/coastal_sea_spray.png"
+    }
+  },
+  "parallaxBands": [
+    {
+      "id": "band_sky_clouds",
+      "assetRef": "placeholder:levels/z1_frontier_coast/sky_clouds.png",
+      "depthOrder": -100,
+      "scrollFactorX": 0.08,
+      "scrollFactorY": 0.02,
+      "verticalAnchor": 0.15,
+      "scale": 1.0,
+      "repeatX": true,
+      "mirrorAlternateTiles": false,
+      "opacity": 1.0
+    },
+    {
+      "id": "band_distant_islands",
+      "assetRef": "placeholder:levels/z1_frontier_coast/distant_islands.png",
+      "depthOrder": -60,
+      "scrollFactorX": 0.22,
+      "scrollFactorY": 0.05,
+      "verticalAnchor": 0.42,
+      "scale": 1.0,
+      "repeatX": true,
+      "mirrorAlternateTiles": false,
+      "opacity": 0.95
+    },
+    {
+      "id": "band_coast_vista",
+      "assetRef": "drawable:img_env_coast_parallax",
+      "depthOrder": -30,
+      "scrollFactorX": 0.45,
+      "scrollFactorY": 0.12,
+      "verticalAnchor": 0.52,
+      "scale": 1.0,
+      "repeatX": true,
+      "mirrorAlternateTiles": true,
+      "opacity": 1.0
+    },
+    {
+      "id": "band_fg_palms",
+      "assetRef": "placeholder:levels/z1_frontier_coast/fg_palms.png",
+      "depthOrder": 40,
+      "scrollFactorX": 1.25,
+      "scrollFactorY": 0.20,
+      "verticalAnchor": 0.85,
+      "scale": 1.0,
+      "repeatX": true,
+      "mirrorAlternateTiles": false,
+      "opacity": 0.90
+    }
+  ],
+  "terrain": {
+    "tilemapRef": "placeholder:tilemaps/z1_a1_frontier_coast.tmj",
+    "tilesetRefs": [
+      "placeholder:tilesets/z1_frontier_coast_ground.png"
+    ],
+    "tileSizeUnits": 64.0,
+    "segments": [
+      {
+        "id": "seg_opening_beach",
+        "kind": "GROUND",
+        "startX": 0.0,
+        "endX": 2200.0,
+        "startY": 192.0,
+        "endY": 192.0,
+        "oneWay": false,
+        "surfaceTag": "coast_sand"
+      },
+      {
+        "id": "seg_tidal_gap",
+        "kind": "GAP",
+        "startX": 2200.0,
+        "endX": 2480.0,
+        "startY": 0.0,
+        "endY": 0.0,
+        "oneWay": false,
+        "surfaceTag": "water_drop"
+      },
+      {
+        "id": "seg_mid_boardwalk",
+        "kind": "GROUND",
+        "startX": 2480.0,
+        "endX": 4600.0,
+        "startY": 192.0,
+        "endY": 192.0,
+        "oneWay": false,
+        "surfaceTag": "timber_deck"
+      },
+      {
+        "id": "seg_upper_cliff_platform",
+        "kind": "PLATFORM",
+        "startX": 3000.0,
+        "endX": 3900.0,
+        "startY": 448.0,
+        "endY": 448.0,
+        "oneWay": true,
+        "surfaceTag": "coast_turf"
+      },
+      {
+        "id": "seg_coastal_rise",
+        "kind": "SLOPE",
+        "startX": 4600.0,
+        "endX": 5400.0,
+        "startY": 192.0,
+        "endY": 320.0,
+        "oneWay": false,
+        "surfaceTag": "coast_turf"
+      },
+      {
+        "id": "seg_suspension_bridge",
+        "kind": "BRIDGE",
+        "startX": 5400.0,
+        "endX": 6600.0,
+        "startY": 320.0,
+        "endY": 320.0,
+        "oneWay": true,
+        "surfaceTag": "rope_bridge"
+      },
+      {
+        "id": "seg_final_runway",
+        "kind": "GROUND",
+        "startX": 6600.0,
+        "endX": 9600.0,
+        "startY": 256.0,
+        "endY": 256.0,
+        "oneWay": false,
+        "surfaceTag": "coast_sand"
+      }
+    ]
+  },
+  "objects": [
+    {
+      "id": "obj_rings_opening_line",
+      "type": "collectible.ring_line",
+      "category": "COLLECTIBLE",
+      "x": 640.0,
+      "y": 240.0,
+      "assetRef": "placeholder:objects/gold_ring.png",
+      "tags": ["opening", "guide_line"],
+      "properties": {
+        "collectible": {
+          "itemKind": "gold_ring",
+          "value": 1,
+          "count": 5,
+          "pattern": "horizontal_line",
+          "spacingUnits": 64.0
+        }
+      }
+    },
+    {
+      "id": "obj_rings_gap_arc",
+      "type": "collectible.ring_arc",
+      "category": "COLLECTIBLE",
+      "x": 2220.0,
+      "y": 320.0,
+      "assetRef": "placeholder:objects/gold_ring.png",
+      "tags": ["jump_arc"],
+      "properties": {
+        "collectible": {
+          "itemKind": "gold_ring",
+          "value": 1,
+          "count": 4,
+          "pattern": "parabolic_arc",
+          "spacingUnits": 60.0
+        }
+      }
+    },
+    {
+      "id": "obj_spring_cliff",
+      "type": "traversal.spring_up",
+      "category": "TRAVERSAL",
+      "x": 2860.0,
+      "y": 192.0,
+      "width": 64.0,
+      "height": 48.0,
+      "assetRef": "placeholder:objects/red_spring_up.png",
+      "tags": ["upper_route_access"],
+      "properties": {
+        "traversal": {
+          "mechanic": "vertical_launch",
+          "directionDegrees": 90.0,
+          "impulsePower": 780.0
+        }
+      }
+    },
+    {
+      "id": "obj_dash_ring_upper",
+      "type": "traversal.dash_ring",
+      "category": "TRAVERSAL",
+      "x": 3420.0,
+      "y": 540.0,
+      "width": 72.0,
+      "height": 72.0,
+      "assetRef": "placeholder:objects/rainbow_dash_ring.png",
+      "tags": ["aerial_bonus"],
+      "properties": {
+        "traversal": {
+          "mechanic": "aerial_boost",
+          "directionDegrees": 10.0,
+          "impulsePower": 640.0,
+          "durationSeconds": 0.65,
+          "requiredTraversalTag": "High-Speed"
+        }
+      }
+    },
+    {
+      "id": "obj_chaos_shard_upper",
+      "type": "collectible.chaos_shard",
+      "category": "COLLECTIBLE",
+      "x": 3740.0,
+      "y": 512.0,
+      "assetRef": "placeholder:objects/chaos_shard.png",
+      "tags": ["upper_route", "rare_reward"],
+      "properties": {
+        "collectible": {
+          "itemKind": "chaos_shard",
+          "value": 3,
+          "count": 1
+        }
+      }
+    },
+    {
+      "id": "obj_spikes_sandbar",
+      "type": "hazard.spikes",
+      "category": "HAZARD",
+      "x": 3240.0,
+      "y": 192.0,
+      "width": 96.0,
+      "height": 48.0,
+      "assetRef": "placeholder:objects/coast_spikes.png",
+      "tags": ["ground_hazard"],
+      "properties": {
+        "hazard": {
+          "hazardKind": "static_spikes",
+          "damage": 1,
+          "knockbackPower": 260.0
+        }
+      }
+    },
+    {
+      "id": "obj_booster_boardwalk",
+      "type": "traversal.speed_booster",
+      "category": "TRAVERSAL",
+      "x": 4380.0,
+      "y": 192.0,
+      "width": 96.0,
+      "height": 24.0,
+      "assetRef": "placeholder:objects/speed_booster_pad.png",
+      "tags": ["slope_approach"],
+      "properties": {
+        "traversal": {
+          "mechanic": "speed_boost_pad",
+          "directionDegrees": 0.0,
+          "impulsePower": 560.0,
+          "durationSeconds": 1.2
+        }
+      }
+    },
+    {
+      "id": "obj_checkpoint_mid",
+      "type": "progression.checkpoint_post",
+      "category": "CHECKPOINT",
+      "x": 5460.0,
+      "y": 320.0,
+      "width": 48.0,
+      "height": 96.0,
+      "assetRef": "placeholder:objects/star_post.png",
+      "tags": ["midpoint"],
+      "properties": {
+        "checkpoint": {
+          "orderIndex": 1,
+          "respawnOffsetX": -64.0,
+          "respawnOffsetY": 16.0
+        }
+      }
+    },
+    {
+      "id": "obj_patrol_crab_bot",
+      "type": "hazard.patrol_badnik",
+      "category": "HAZARD",
+      "x": 7120.0,
+      "y": 256.0,
+      "width": 72.0,
+      "height": 64.0,
+      "assetRef": "placeholder:enemies/crab_patrol_bot.png",
+      "tags": ["badnik", "ground_patrol"],
+      "properties": {
+        "hazard": {
+          "hazardKind": "patrol_badnik",
+          "damage": 1,
+          "knockbackPower": 300.0,
+          "telegraphSeconds": 0.35,
+          "periodSeconds": 2.4,
+          "patrolDistanceUnits": 240.0
+        }
+      }
+    },
+    {
+      "id": "obj_boss_trigger_scout",
+      "type": "progression.boss_arena_trigger",
+      "category": "BOSS_TRIGGER",
+      "x": 8200.0,
+      "y": 256.0,
+      "tags": ["mini_boss"],
+      "properties": {
+        "bossEncounterId": "enc_z1_a1_scout_mech"
+      }
+    },
+    {
+      "id": "obj_goal_act1",
+      "type": "progression.goal_signpost",
+      "category": "GOAL",
+      "x": 9280.0,
+      "y": 256.0,
+      "width": 72.0,
+      "height": 128.0,
+      "assetRef": "placeholder:objects/goal_signpost.png",
+      "tags": ["act_clear"],
+      "properties": {
+        "goal": {
+          "goalKind": "act_goal",
+          "nextLevelId": "z1_a2_frontier_coast",
+          "completionRewardTag": "reward_z1_a1_clear"
+        }
+      }
+    }
+  ],
+  "bossEncounters": [
+    {
+      "id": "enc_z1_a1_scout_mech",
+      "bossId": "boss_coastal_scout_mech",
+      "triggerX": 8200.0,
+      "arenaStartX": 8000.0,
+      "arenaEndX": 9000.0,
+      "cameraPreset": "arena_lock_standard",
+      "isActFinale": false,
+      "assetManifestRef": "placeholder:bosses/coastal_scout_mech_manifest.json"
+    }
+  ],
+  "metadata": {
+    "author": "Mobius Heroes Phase 2 Data Architecture",
+    "description": "Sample data-driven level contract for Frontier Coast Act 1 demonstrating multi-layer parallax, weather, terrain segments, collectibles, traversal objects, hazards, checkpoint, boss reference, and goal.",
+    "recommendedPower": 120,
+    "targetDurationSeconds": 55,
+    "musicTrackRef": "placeholder:audio/bgm/z1_frontier_coast_act1.ogg",
+    "ambientAudioRef": "placeholder:audio/sfx/ocean_waves_loop.ogg",
+    "tags": ["zone_1", "act_1", "coastal", "sample_contract"]
+  }
+}

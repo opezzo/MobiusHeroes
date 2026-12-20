@@ -27,7 +27,10 @@ import com.example.domain.animation.AnimationLoopMode
 import com.example.domain.animation.CharacterSpriteManifest
 import com.example.domain.animation.CharacterSpriteRegistry
 import com.example.domain.animation.GlassVfxMotif
+import com.example.domain.animation.KnucklesAnimationCatalog
 import com.example.domain.animation.SonicAnimationCatalog
+import com.example.domain.animation.TailsAnimationCatalog
+import com.example.domain.model.EmeraldAuraSpec
 import com.example.domain.model.EnvironmentBackdrop
 import com.example.domain.model.HeroCharacter
 import com.example.ui.animation.LoadedSpriteAtlas
@@ -85,7 +88,10 @@ internal fun isFrameIndexAtTerminal(clip: AnimationClipSpec?, activeFrameIndex: 
  * Identifies continuous running-locomotion clips whose dust emission follows the [isRunning] flag.
  */
 internal fun isRunningLocomotionClip(clipId: String): Boolean =
-  clipId == SonicAnimationCatalog.CLIP_IDLE_RUN || clipId == SonicAnimationCatalog.CLIP_MISSION_RUN
+  clipId == SonicAnimationCatalog.CLIP_IDLE_RUN ||
+    clipId == SonicAnimationCatalog.CLIP_MISSION_RUN ||
+    clipId == TailsAnimationCatalog.CLIP_RUN ||
+    clipId == KnucklesAnimationCatalog.CLIP_RUN
 
 /**
  * Determines whether biome dust VFX should actively animate for the current sprite state.
@@ -139,9 +145,11 @@ fun HeroAnimatedSprite(
   useLightFoundation: Boolean = false,
   elevationNormalized: Float = 0f,
   vfxOverride: GlassVfxMotif? = null,
+  equippedAura: EmeraldAuraSpec? = null,
   atlasBitmap: ImageBitmap? = null,
   modifier: Modifier = Modifier,
   manifestOverride: CharacterSpriteManifest? = null,
+  freezeAnimation: Boolean = false,
   onFrameRendered: ((SpriteRenderedFrameInfo) -> Unit)? = null,
   onVfxProgressUpdated: ((Float) -> Unit)? = null,
 ) {
@@ -205,7 +213,7 @@ fun HeroAnimatedSprite(
   }
 
   val hasMultiFrameClip = clipSpec != null && clipSpec.frameCount > 1 && clipSpec.fps > 0
-  val shouldRunClock = needsContinuousVfx || (hasMultiFrameClip && !isAtTerminalFrame)
+  val shouldRunClock = !freezeAnimation && (needsContinuousVfx || (hasMultiFrameClip && !isAtTerminalFrame))
 
   val latestResolution by rememberUpdatedState(clipResolution)
   val latestClipSpec by rememberUpdatedState(clipSpec)
@@ -278,12 +286,18 @@ fun HeroAnimatedSprite(
     showDust = shouldEmitDust,
     modifier = modifier,
   ) {
-    GlassVfxStageContainer(
-      motif = activeMotif,
-      palette = glassPalette,
-      progressProvider = glassProgressProvider,
-      maxShards = maxShards,
-    ) {
+    Box(contentAlignment = Alignment.Center) {
+      EmeraldAuraOverlay(
+        aura = equippedAura,
+        spriteSize = spriteSize,
+        characterId = character.id,
+      )
+      GlassVfxStageContainer(
+        motif = activeMotif,
+        palette = glassPalette,
+        progressProvider = glassProgressProvider,
+        maxShards = maxShards,
+      ) {
       if (clipResolution is SpriteClipResolution.Ready) {
         val readyClip = clipResolution.clip
         val frameRect = readyClip.frames[activeFrameIndex.coerceIn(0, readyClip.frames.lastIndex)]
@@ -344,6 +358,7 @@ fun HeroAnimatedSprite(
             useLightFoundation = useLightFoundation,
           )
         }
+      }
       }
     }
   }

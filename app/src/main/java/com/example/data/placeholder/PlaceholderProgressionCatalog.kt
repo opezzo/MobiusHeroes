@@ -99,6 +99,7 @@ object PlaceholderProgressionCatalog {
     buildStrikerD(),
     buildTacticianE(),
     buildMysticF(),
+    buildShadow(),
   ).associateBy { it.characterId }
 
   private fun fiveUniquePassives(
@@ -612,6 +613,90 @@ object PlaceholderProgressionCatalog {
         ),
         upgradeConfig = standardUpgradeConfig(MAT_TUNING_CREST, 2, 100),
         passives = fiveUniquePassives("h06_ult", "Astral Convergence", listOf("Special AOE", "Heal", "Status", "Battlefield", "Overflow")),
+      ),
+    ),
+  )
+
+  private fun buildShadow() = CharacterProgressionConfig(
+    characterId = com.example.domain.progression.ChaosEmeraldCatalog.SHADOW_CHARACTER_ID,
+    growthConfig = AttributeGrowthConfig(
+      baseAttributes = AttributeSnapshot(
+        hp = 114, atk = 25, special = 26, def = 17, counter = 23,
+        wisdom = 19, courage = 20, fortitude = 15,
+      ),
+      perLevelGrowth = AttributeSnapshot(
+        hp = 14, atk = 3, special = 3, def = 2, counter = 3,
+        wisdom = 2, courage = 2, fortitude = 1,
+      ),
+      fortitudeToHpFactor = 4.0f,
+      wisdomToSpecialFactor = 1.8f,
+      wisdomToCounterFactor = 1.5f,
+      courageToAtkFactor = 1.7f,
+      courageToDefFactor = 1.1f,
+    ),
+    pointReserveConfig = PointReserveConfig(
+      baseMaxCapacity = 10,
+      capacityIncreasePerLevels = 1,
+      levelsPerCapacityStep = 9,
+      recoveryPerRound = 3,
+      critBonusPoints = 1,
+      specialConditionBonusPoints = 2,
+    ),
+    revivalConfig = RevivalConfig(
+      baseMotivationRequired = 64,
+      fortitudeMotivationStep = 1.25f,
+      basePostBattleSeconds = 172,
+      fortitudeSecondsReductionStep = 2.2f,
+      minPostBattleSeconds = 28,
+    ),
+    moves = listOf(
+      MoveDefinition(
+        id = "shadow_m1",
+        characterId = com.example.domain.progression.ChaosEmeraldCatalog.SHADOW_CHARACTER_ID,
+        slot = MoveSlot.STANDARD_1,
+        name = "Chaos Spear",
+        description = "Precision Chaos energy lance piercing single-target defenses.",
+        targetCategory = MoveTargetCategory.SINGLE_ENEMY,
+        pointCost = 2,
+        effects = listOf(
+          MoveEffectScaling("shadow_m1_dmg", "Spear Impact", MoveEffectType.SPECIAL_DAMAGE, DefiningAttribute.WISDOM, 31f, 1.6f, 7f),
+          MoveEffectScaling("shadow_m1_deb", "Shock Debuff", MoveEffectType.DEBUFF, DefiningAttribute.COURAGE, 10f, 0.5f, 2f),
+        ),
+        upgradeConfig = standardUpgradeConfig(MAT_KINETIC_CORE, 2, 45),
+        passives = fiveUniquePassives("shadow_m1", "Chaos Spear", listOf("Pierce", "Special", "Crit", "Shock", "Point Gain")),
+        isPlaceholder = false,
+      ),
+      MoveDefinition(
+        id = com.example.domain.progression.ChaosEmeraldCatalog.SHADOW_MOVE_CHAOS_CONTROL_ID,
+        characterId = com.example.domain.progression.ChaosEmeraldCatalog.SHADOW_CHARACTER_ID,
+        slot = MoveSlot.STANDARD_2,
+        name = "Chaos Control",
+        description = "Spatial-temporal distortion that repositions allies and disrupts enemy formations.",
+        targetCategory = MoveTargetCategory.BATTLEFIELD_WIDE,
+        pointCost = 3,
+        effects = listOf(
+          MoveEffectScaling("shadow_m2_ctrl", "Chaos Distortion", MoveEffectType.BATTLEFIELD_MANIPULATION, DefiningAttribute.WISDOM, 28f, 1.5f, 6.5f),
+          MoveEffectScaling("shadow_m2_shd", "Warp Guard", MoveEffectType.REPOSITIONING, DefiningAttribute.COURAGE, 18f, 0.9f, 4f),
+        ),
+        upgradeConfig = standardUpgradeConfig(MAT_CHAOS_PRISM, 2, 55),
+        passives = fiveUniquePassives("shadow_m2", "Chaos Control", listOf("Spatial Warp", "Reposition", "Turn Shift", "Counter", "Guard")),
+        isPlaceholder = false,
+      ),
+      MoveDefinition(
+        id = "shadow_ult",
+        characterId = com.example.domain.progression.ChaosEmeraldCatalog.SHADOW_CHARACTER_ID,
+        slot = MoveSlot.ULTIMATE,
+        name = "Chaos Blast",
+        description = "Unleashes concentrated crimson Chaos energy across all enemies.",
+        targetCategory = MoveTargetCategory.MULTIPLE_ENEMIES,
+        pointCost = 6,
+        effects = listOf(
+          MoveEffectScaling("shadow_ult_dmg", "Crimson Burst", MoveEffectType.SPECIAL_DAMAGE, DefiningAttribute.WISDOM, 60f, 2.0f, 14f),
+          MoveEffectScaling("shadow_ult_phys", "Shock Impact", MoveEffectType.PHYSICAL_DAMAGE, DefiningAttribute.COURAGE, 28f, 1.2f, 7f),
+        ),
+        upgradeConfig = standardUpgradeConfig(MAT_TUNING_CREST, 1, 95),
+        passives = fiveUniquePassives("shadow_ult", "Chaos Blast", listOf("Crimson Burst", "Armor Break", "Counter", "Overflow", "Finisher")),
+        isPlaceholder = false,
       ),
     ),
   )

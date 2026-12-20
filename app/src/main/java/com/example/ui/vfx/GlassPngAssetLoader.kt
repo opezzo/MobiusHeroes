@@ -70,7 +70,7 @@ data class GlassPngAssetBank(
    * numbered assets (e.g. glass_01.png..glass_55.png) work out of the box.
    */
   fun texturesFor(motif: GlassVfxMotif): List<GlassPngTexture> {
-    if (allTextures.isEmpty()) return emptyList()
+    if (allTextures.isEmpty() || motif == GlassVfxMotif.NONE) return emptyList()
     val preferred = when (motif) {
       GlassVfxMotif.SLASH_CRESCENT -> listOf(GlassPngCategory.SLASH_ARC, GlassPngCategory.SHARD)
       GlassVfxMotif.CHEVRON_SURGE -> listOf(GlassPngCategory.STREAK_CHEVRON, GlassPngCategory.SHARD)
@@ -93,7 +93,8 @@ data class GlassPngAssetBank(
 
   /**
    * Returns a single hero overlay texture (e.g., shield pane, shatter crack, slash arc, ice shell)
-   * when one is available for [motif].
+   * when a dedicated category asset is available for [motif], or uses shard fragments only on
+   * crystalline shatter/prism motifs where a centered shard reads cleanly.
    */
   fun heroOverlayFor(motif: GlassVfxMotif): GlassPngTexture? {
     val candidates = when (motif) {
@@ -107,7 +108,13 @@ data class GlassPngAssetBank(
       GlassVfxMotif.STATUS_FROZEN -> byCategory[GlassPngCategory.STATUS_ELEMENT]
       else -> null
     }
-    return candidates?.firstOrNull() ?: texturesFor(motif).firstOrNull()
+    if (!candidates.isNullOrEmpty()) return candidates.firstOrNull()
+    return when (motif) {
+      GlassVfxMotif.IMPACT_SHARD_HEAVY,
+      GlassVfxMotif.IMPACT_SHARD_POWERFUL,
+      GlassVfxMotif.STATUS_FROZEN -> texturesFor(motif).firstOrNull()
+      else -> null
+    }
   }
 }
 
@@ -300,6 +307,8 @@ object GlassPngAssetLoader {
   @Volatile
   private var cachedBank: GlassPngAssetBank? = null
 
+  fun peekCachedBank(): GlassPngAssetBank? = cachedBank
+
   fun clearCache() {
     cachedBank = null
   }
@@ -390,9 +399,11 @@ object GlassPngAssetLoader {
 @Composable
 fun rememberGlassPngAssetBank(): GlassPngAssetBank {
   val context = LocalContext.current
-  var bank by remember { mutableStateOf(GlassPngAssetBank()) }
+  var bank by remember { mutableStateOf(GlassPngAssetLoader.peekCachedBank() ?: GlassPngAssetBank()) }
   LaunchedEffect(context) {
-    bank = GlassPngAssetLoader.loadBank(context)
+    if (bank.isEmpty) {
+      bank = GlassPngAssetLoader.loadBank(context)
+    }
   }
   return bank
 }

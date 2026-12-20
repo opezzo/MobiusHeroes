@@ -51,6 +51,7 @@ import com.example.domain.model.AttributeSnapshot
 import com.example.domain.model.CharacterMoveState
 import com.example.domain.model.MoveDefinition
 import com.example.domain.model.MoveSlot
+import com.example.domain.model.ResolvedMoveView
 import com.example.domain.model.UpgradeMaterial
 import com.example.domain.progression.CharacterProgressionEngine
 import com.example.ui.theme.CharacterVisualTheme
@@ -81,6 +82,7 @@ fun CharacterMoveCard(
   onUpgradeMove: () -> Unit,
   onSelectPassive: (String) -> Unit,
   characterTheme: CharacterVisualTheme? = null,
+  resolvedMove: ResolvedMoveView? = null,
   modifier: Modifier = Modifier,
 ) {
   var showPassives by remember(move.id) { mutableStateOf(move.slot == MoveSlot.STANDARD_1) }
@@ -152,6 +154,13 @@ fun CharacterMoveCard(
           text = "${move.pointCost} PTS",
           accent = MobiusLightPalette.RichPurple,
         )
+        if (resolvedMove?.isEnhanced == true) {
+          BorderlessTonalTag(
+            text = resolvedMove.enhancedPresentationTag ?: "EMERALD AWAKENED",
+            accent = MobiusLightPalette.EnergeticRed,
+            modifier = Modifier.testTag("move_enhanced_badge_${move.id}"),
+          )
+        }
       }
       Spacer(modifier = Modifier.width(8.dp))
       Text(
@@ -164,13 +173,14 @@ fun CharacterMoveCard(
     Spacer(modifier = Modifier.height(10.dp))
 
     Text(
-      text = move.name,
+      text = resolvedMove?.displayName ?: move.name,
       style = MaterialTheme.typography.titleLarge,
-      color = MobiusLightPalette.InkPrimary,
+      color = if (resolvedMove?.isEnhanced == true) MobiusLightPalette.EnergeticRed else MobiusLightPalette.InkPrimary,
+      modifier = Modifier.testTag("move_title_${move.id}"),
     )
     Spacer(modifier = Modifier.height(2.dp))
     Text(
-      text = move.description,
+      text = resolvedMove?.displayDescription ?: move.description,
       style = MaterialTheme.typography.bodyMedium,
       color = MobiusLightPalette.InkSecondary,
     )
@@ -182,11 +192,13 @@ fun CharacterMoveCard(
       move.effects.forEachIndexed { idx, effect ->
         val attrColor = effect.scalingAttribute?.let { readableAccentOnWhite(it.colorHex) }
           ?: MobiusLightPalette.InkMuted
-        val magnitude = CharacterProgressionEngine.computeEffectMagnitude(
+        val baseMagnitude = CharacterProgressionEngine.computeEffectMagnitude(
           effect = effect,
           attributes = attributes,
           moveUpgradeLevel = moveState.upgradeLevel,
         )
+        val bonusPct = resolvedMove?.powerBonusPercent ?: 0
+        val magnitude = baseMagnitude * (1f + bonusPct / 100f)
         Row(
           modifier = Modifier
             .fillMaxWidth()

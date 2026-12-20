@@ -80,15 +80,30 @@ object SonicAnimationCatalog {
   const val CLIP_S_RANK_VICTORY = "sonic_win_s_rank"
   const val ALIAS_EXIT_VICTORY = "sonic_exit_victory"
 
+  // Phase 4D gameplay traversal & recovery clip IDs
+  const val CLIP_SHORT_JUMP = "sonic_short_jump"
+  const val CLIP_LONG_JUMP = "sonic_long_jump"
+  const val CLIP_AIR_BURST = "sonic_air_burst"
+  const val CLIP_LANDING = "sonic_landing"
+
   const val ATLAS_IDLE_V1 = "sonic_idle_atlas_v1" // Preserved Phase 2B recovery reference
   const val ATLAS_WAVE1_CORE_V1 = "sonic_wave1_core_atlas_v1"
   const val ATLAS_WAVE1_EMO_A_V1 = "sonic_wave1_emo_a_atlas_v1"
   const val ATLAS_WAVE1_EMO_B_V1 = "sonic_wave1_emo_b_atlas_v1"
   const val ATLAS_WAVE1_EMO_C_V1 = "sonic_wave1_emo_c_atlas_v1"
+  const val ATLAS_GAMEPLAY_A_V1 = "sonic_gameplay_a_atlas_v1"
+  const val ATLAS_GAMEPLAY_B_V1 = "sonic_gameplay_b_atlas_v1"
 
   const val CELL_WIDTH_PX = 320
   const val CELL_HEIGHT_PX = 368
+  const val GAMEPLAY_ATLAS_WIDTH_PX = 1376
+  const val GAMEPLAY_ATLAS_HEIGHT_PX = 768
   private const val ATLAS_COLUMNS = 6
+
+  val GAMEPLAY_ATLAS_DIMENSIONS: Map<String, Pair<Int, Int>> = mapOf(
+    ATLAS_GAMEPLAY_A_V1 to (GAMEPLAY_ATLAS_WIDTH_PX to GAMEPLAY_ATLAS_HEIGHT_PX),
+    ATLAS_GAMEPLAY_B_V1 to (GAMEPLAY_ATLAS_WIDTH_PX to GAMEPLAY_ATLAS_HEIGHT_PX),
+  )
 
   val WAVE1_PACKED_CLIP_IDS: Set<String> = setOf(
     CLIP_IDLE,
@@ -103,6 +118,25 @@ object SonicAnimationCatalog {
     CLIP_SURPRISE,
     CLIP_AFRAID,
     CLIP_LOW_HEALTH,
+    CLIP_VICTORY,
+  )
+
+  /**
+   * All 11 required gameplay states now backed by verified packed pixel-art animation frames.
+   * Non-gameplay Wave 2–4 clips (status, support, entrance/exit, extra hits/guard/dodge) stay
+   * explicitly marked APPROVED_PREVIEW / PENDING_GENERATION until illustrated.
+   */
+  val GAMEPLAY_COMPLETE_CLIP_IDS: Set<String> = setOf(
+    CLIP_IDLE,
+    CLIP_MISSION_RUN,
+    CLIP_SHORT_JUMP,
+    CLIP_LONG_JUMP,
+    CLIP_AIR_BURST,
+    CLIP_LANDING,
+    CLIP_ATK_H01_M1,
+    CLIP_HIT_LIGHT,
+    CLIP_LOW_HEALTH,
+    CLIP_DEFEAT,
     CLIP_VICTORY,
   )
 
@@ -185,20 +219,98 @@ object SonicAnimationCatalog {
         atlasResourceName = ATLAS_WAVE1_CORE_V1,
       ),
 
-      // Moves (3) — mapped to existing [TBD] placeholder move IDs
+      // Phase 4D Gameplay Traversal & Recovery (4) — packed in sonic_gameplay_a_atlas_v1 (1376x768)
+      AnimationClipSpec(
+        clipId = CLIP_SHORT_JUMP,
+        displayName = "Short Jump",
+        category = AnimationCategory.CORE,
+        frameCount = 2,
+        fps = 10,
+        loopMode = AnimationLoopMode.ONCE,
+        frames = listOf(
+          FrameRect(x = 121, y = 41, width = 113, height = 153),
+          FrameRect(x = 457, y = 18, width = 114, height = 160),
+        ),
+        pivot = SpritePivot(x = 0.5f, y = 1.0f),
+        aerialFrames = listOf(0, 1),
+        artStatus = ClipArtStatus.PACKED_ATLAS,
+        atlasResourceName = ATLAS_GAMEPLAY_A_V1,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_LONG_JUMP,
+        displayName = "Long Jump",
+        category = AnimationCategory.CORE,
+        frameCount = 2,
+        fps = 8,
+        loopMode = AnimationLoopMode.ONCE,
+        frames = listOf(
+          FrameRect(x = 807, y = 8, width = 140, height = 186),
+          FrameRect(x = 1112, y = 37, width = 177, height = 126),
+        ),
+        pivot = SpritePivot(x = 0.5f, y = 1.0f),
+        aerialFrames = listOf(0, 1),
+        artStatus = ClipArtStatus.PACKED_ATLAS,
+        atlasResourceName = ATLAS_GAMEPLAY_A_V1,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_AIR_BURST,
+        displayName = "Air Burst",
+        category = AnimationCategory.CORE,
+        frameCount = 4,
+        fps = 14,
+        loopMode = AnimationLoopMode.ONCE,
+        frames = listOf(
+          FrameRect(x = 110, y = 228, width = 128, height = 155),
+          FrameRect(x = 395, y = 215, width = 209, height = 179),
+          FrameRect(x = 748, y = 242, width = 233, height = 127),
+          FrameRect(x = 1134, y = 235, width = 141, height = 138),
+        ),
+        pivot = SpritePivot(x = 0.5f, y = 0.85f),
+        vfxMotif = GlassVfxMotif.CHEVRON_SURGE,
+        maxGlassShards = 12,
+        aerialFrames = listOf(0, 1, 2, 3),
+        artStatus = ClipArtStatus.PACKED_ATLAS,
+        atlasResourceName = ATLAS_GAMEPLAY_A_V1,
+      ),
+      AnimationClipSpec(
+        clipId = CLIP_LANDING,
+        displayName = "Landing & Recovery",
+        category = AnimationCategory.CORE,
+        frameCount = 2,
+        fps = 12,
+        loopMode = AnimationLoopMode.ONCE,
+        frames = listOf(
+          FrameRect(x = 90, y = 618, width = 160, height = 150),
+          FrameRect(x = 453, y = 614, width = 135, height = 154),
+        ),
+        pivot = SpritePivot(x = 0.5f, y = 1.0f),
+        dustEventFrames = listOf(0),
+        artStatus = ClipArtStatus.PACKED_ATLAS,
+        atlasResourceName = ATLAS_GAMEPLAY_A_V1,
+      ),
+
+      // Moves (3) — mapped to existing [TBD] placeholder move IDs; h01_m1 packed in sonic_gameplay_a_atlas_v1
       AnimationClipSpec(
         clipId = CLIP_ATK_H01_M1,
         displayName = "Momentum Strike [TBD]",
         category = AnimationCategory.MOVE,
-        frameCount = 6,
+        frameCount = 4,
         fps = 14,
         loopMode = AnimationLoopMode.ONCE,
+        frames = listOf(
+          FrameRect(x = 106, y = 438, width = 133, height = 152),
+          FrameRect(x = 415, y = 419, width = 205, height = 164),
+          FrameRect(x = 772, y = 420, width = 179, height = 169),
+          FrameRect(x = 1138, y = 433, width = 133, height = 157),
+        ),
+        pivot = SpritePivot(x = 0.5f, y = 1.0f),
         vfxMotif = GlassVfxMotif.SLASH_CRESCENT,
         hitStopFrames = 2,
         maxGlassShards = 10,
-        dustEventFrames = listOf(1, 4),
+        dustEventFrames = listOf(0, 3),
         linkedMoveId = "h01_m1",
-        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+        artStatus = ClipArtStatus.PACKED_ATLAS,
+        atlasResourceName = ATLAS_GAMEPLAY_A_V1,
       ),
       AnimationClipSpec(
         clipId = CLIP_ATK_H01_M2,
@@ -235,13 +347,22 @@ object SonicAnimationCatalog {
         clipId = CLIP_HIT_LIGHT,
         displayName = "Light Hit",
         category = AnimationCategory.REACTION,
-        frameCount = 6,
-        fps = 14,
+        frameCount = 4,
+        fps = 12,
         loopMode = AnimationLoopMode.ONCE,
+        frames = listOf(
+          FrameRect(x = 52, y = 34, width = 235, height = 336),
+          FrameRect(x = 357, y = 33, width = 317, height = 342),
+          FrameRect(x = 728, y = 31, width = 268, height = 302),
+          FrameRect(x = 1090, y = 55, width = 229, height = 315),
+        ),
+        pivot = SpritePivot(x = 0.5f, y = 1.0f),
         vfxMotif = GlassVfxMotif.IMPACT_SHARD_LIGHT,
         hitStopFrames = 1,
         maxGlassShards = 6,
-        artStatus = ClipArtStatus.APPROVED_PREVIEW,
+        aerialFrames = listOf(1, 2),
+        artStatus = ClipArtStatus.PACKED_ATLAS,
+        atlasResourceName = ATLAS_GAMEPLAY_B_V1,
       ),
       AnimationClipSpec(
         clipId = CLIP_HIT_HEAVY,
@@ -463,12 +584,20 @@ object SonicAnimationCatalog {
         clipId = CLIP_DEFEAT,
         displayName = "Defeat",
         category = AnimationCategory.EMOTION,
-        frameCount = 6,
-        fps = 10,
+        frameCount = 4,
+        fps = 8,
         loopMode = AnimationLoopMode.HOLD,
-        holdFrameIndex = 5,
-        dustEventFrames = listOf(2),
-        artStatus = ClipArtStatus.NEEDS_CLEANUP,
+        holdFrameIndex = 3,
+        frames = listOf(
+          FrameRect(x = 34, y = 456, width = 282, height = 309),
+          FrameRect(x = 388, y = 459, width = 254, height = 306),
+          FrameRect(x = 725, y = 477, width = 282, height = 287),
+          FrameRect(x = 1041, y = 502, width = 318, height = 266),
+        ),
+        pivot = SpritePivot(x = 0.5f, y = 1.0f),
+        dustEventFrames = listOf(1),
+        artStatus = ClipArtStatus.PACKED_ATLAS,
+        atlasResourceName = ATLAS_GAMEPLAY_B_V1,
       ),
       AnimationClipSpec(
         clipId = CLIP_AFRAID,
@@ -659,6 +788,8 @@ object SonicAnimationCatalog {
 object CharacterSpriteRegistry {
   private val manifests: Map<String, CharacterSpriteManifest> = mapOf(
     SonicAnimationCatalog.CHARACTER_ID to SonicAnimationCatalog.manifest,
+    TailsAnimationCatalog.CHARACTER_ID to TailsAnimationCatalog.manifest,
+    KnucklesAnimationCatalog.CHARACTER_ID to KnucklesAnimationCatalog.manifest,
   )
 
   fun manifestFor(characterId: String): CharacterSpriteManifest? = manifests[characterId]

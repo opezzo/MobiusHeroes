@@ -9,7 +9,9 @@
     <string name="nav_heroes">Heroes</string>
     <string name="nav_idle">Idle</string>
 
-    <string name="hud_rings_desc">Gold Rings currency</string>
+    <string name="hud_coins_label">COINS</string>
+    <string name="hud_shards_label">SHARDS</string>
+    <string name="hud_rings_desc">Coins currency</string>
     <string name="hud_shards_desc">Chaos Shards currency</string>
     <string name="hud_profile_desc">Open Player Profile</string>
 
@@ -21,9 +23,51 @@
     <string name="team_environment_label">ENVIRONMENT</string>
     <string name="team_combat_deployment">COMBAT DEPLOYMENT (3 SLOTS)</string>
     <string name="team_battle_preview">STAGE PREVIEW</string>
+    <string name="team_play_stage">PLAY STAGE</string>
     <string name="team_progression_label">MOVES</string>
     <string name="team_roster_label">Roster</string>
     <string name="team_roster_cd">Open character roster</string>
+
+    <string name="gameplay_pause_cd">Pause or resume stage</string>
+    <string name="gameplay_controls_hint">Tap: Jump · 2x: Ability · Hold: Long</string>
+    <string name="gameplay_attack_label">ATTACK</string>
+    <string name="gameplay_loading_title">Loading Stage...</string>
+    <string name="gameplay_ready_title">Ready to Run</string>
+    <string name="gameplay_ready_subtitle">Tap for short jump, double-tap for aerial ability, hold for long jump.</string>
+    <string name="gameplay_start_action">START RUN</string>
+    <string name="gameplay_paused_title">Paused</string>
+    <string name="gameplay_resume_action">RESUME</string>
+    <string name="gameplay_checkpoint_action">CHECKPOINT</string>
+    <string name="gameplay_restart_action">RESTART</string>
+    <string name="gameplay_replay_action">RUN AGAIN</string>
+    <string name="gameplay_exit_action">EXIT</string>
+    <string name="gameplay_act_clear_title">ACT CLEAR!</string>
+    <string name="gameplay_failed_title">SQUAD DOWN</string>
+    <string name="gameplay_error_title">Stage Error</string>
+    <string name="gameplay_paused_subtitle">Stage frozen · Progress is saved</string>
+    <string name="gameplay_stat_rings_held">Rings Held</string>
+    <string name="gameplay_stat_rings_earned">Rings Earned</string>
+    <string name="gameplay_stat_xp_earned">XP Earned</string>
+    <string name="gameplay_stat_enemies">Defeated</string>
+    <string name="gameplay_stat_checkpoints">Checkpoints</string>
+    <string name="gameplay_stat_time">Clear Time</string>
+    <string name="gameplay_stat_survivors">Survivors</string>
+    <string name="gameplay_stat_boss">Boss</string>
+    <string name="gameplay_boss_defeated">DEFEATED</string>
+    <string name="gameplay_boss_pending">UNCLEARED</string>
+    <string name="gameplay_boss_incoming">INCOMING!</string>
+    <string name="gameplay_boss_dodge">DODGE!</string>
+    <string name="gameplay_boss_strike">STRIKE NOW!</string>
+    <string name="gameplay_boss_active">ACTIVE</string>
+    <string name="gameplay_next_act_action">NEXT ACT</string>
+    <string name="gameplay_zone_clear_title">ZONE CLEAR!</string>
+    <string name="gameplay_return_map_action">RETURN TO MAP</string>
+    <string name="heroes_playable_acts_label">PLAYABLE ACTS</string>
+    <string name="heroes_act_play">PLAY</string>
+    <string name="heroes_act_completed">CLEAR</string>
+    <string name="heroes_act_locked">LOCKED</string>
+    <string name="heroes_zone_complete_badge">ZONE CLEAR</string>
+    <string name="heroes_act_boss_badge">BOSS</string>
 
     <string name="roster_title">ROSTER</string>
     <string name="roster_subtitle">Swipe unlocked heroes · Tap to inspect &amp; customize</string>
@@ -40,9 +84,22 @@
 
     <string name="heroes_map_title">PLANET MOBIUS</string>
     <string name="heroes_orbital_notice">Off-world orbital sectors remain locked until late-game progression</string>
+    <string name="world_map_subtitle">Interactive World Map · %1$d Canonical Locations</string>
+    <string name="world_map_enter_location">ENTER LOCATION</string>
+    <string name="world_map_placeholder_description">Future destination on Planet Mobius. Production stages, missions, and artwork are not yet implemented.</string>
+    <string name="world_map_planned_notice">Planned Zone 2 destination — playable levels are not yet available.</string>
+    <string name="world_map_future_notice">Future destination — no playable acts or missions exist yet.</string>
+    <string name="world_map_directory_label">CANONICAL LOCATIONS</string>
+    <string name="world_map_exclusions_note">Off-world &amp; Sonic Mania zones excluded from Planet Mobius.</string>
 
     <string name="profile_title">PLAYER PROFILE</string>
     <string name="profile_favorite_independent">Independent from Team Showcase &amp; Combat Deployment</string>
 
     <string name="placeholder_badge">PLACEHOLDER</string>
+
+    <string name="progression_essence_title">CHAOS EMERALD ESSENCE (7 COLORS)</string>
+    <string name="equipment_slot_title">HELD EQUIPMENT (1 SLOT)</string>
+    <string name="equipment_slot_empty_title">Empty Held Slot</string>
+    <string name="equipment_slot_empty_subtitle">Equip any owned Physical Chaos Emerald or Held Relic below. Essence stays consumable and cannot be equipped.</string>
+    <string name="equipment_vault_title">HELD EQUIPMENT &amp; PHYSICAL CHAOS EMERALDS</string>
 </resources>

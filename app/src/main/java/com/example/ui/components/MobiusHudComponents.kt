@@ -13,16 +13,19 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -53,6 +56,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -80,9 +84,41 @@ import com.example.ui.theme.readableAccentOnWhite
 import kotlin.math.abs
 import kotlin.math.sin
 
+private val HudCapsuleShape = RoundedCornerShape(percent = 50)
+
 /**
- * Persistent top HUD present across Team, Heroes, and Idle screens:
- * Left: Gold Rings / Coins | Center: Chaos Shards | Right: Player Profile trigger.
+ * Formats currency balances cleanly without locale drift or text wrapping.
+ * - `0..999_999` -> comma-grouped (`1,480`, `999,999`)
+ * - `1_000_000..999_949_999` -> compact millions (`1M`, `1.3M`, `999.9M`)
+ * - `>= 999_950_000` -> `999M+`
+ */
+internal fun formatHudBalance(amount: Int): String {
+  val safe = amount.coerceAtLeast(0)
+  if (safe < 1_000_000) {
+    val raw = safe.toString()
+    if (raw.length <= 3) return raw
+    val sb = StringBuilder(raw.length + 1)
+    for (i in raw.indices) {
+      val remaining = raw.length - i
+      if (i > 0 && remaining % 3 == 0) {
+        sb.append(',')
+      }
+      sb.append(raw[i])
+    }
+    return sb.toString()
+  }
+  if (safe >= 999_950_000) return "999M+"
+  val tenths = (safe.toLong() + 50_000L) / 100_000L
+  val whole = tenths / 10L
+  val rem = tenths % 10L
+  return if (rem == 0L) "${whole}M" else "${whole}.${rem}M"
+}
+
+/**
+ * Shared three-element rectangular-oval HUD:
+ * 1. Coins (backed by canonical `wallet.goldRings`)
+ * 2. Shards (backed by canonical `wallet.chaosShards`)
+ * 3. Profile (player identity + access to `ProfileScreen`)
  */
 @Composable
 fun PersistentTopHud(
@@ -93,111 +129,198 @@ fun PersistentTopHud(
   onProfileClick: () -> Unit,
   useLightFoundation: Boolean = false,
   environmentAccent: Color = MobiusLightPalette.ElectricBlue,
+  compact: Boolean = false,
+  applyStatusBarPadding: Boolean = true,
   modifier: Modifier = Modifier,
 ) {
-  val ringAccent = if (useLightFoundation) MobiusLightPalette.WarmGold else MobiusGoldRing
-  val shardAccent = if (useLightFoundation) MobiusLightPalette.EmeraldGreen else MobiusChaosEmerald
+  val coinsAccent = if (useLightFoundation) MobiusLightPalette.WarmGold else MobiusGoldRing
+  val shardsAccent = if (useLightFoundation) MobiusLightPalette.EmeraldGreen else MobiusChaosEmerald
   val profileAccent = if (useLightFoundation) environmentAccent else MobiusElectricCyan
-  val profileSurface = if (useLightFoundation) MobiusLightPalette.PureWhite.copy(alpha = 0.94f) else MobiusAbyssNavy.copy(alpha = 0.88f)
-  val primaryText = if (useLightFoundation) MobiusLightPalette.InkPrimary else MobiusTextPrimary
+  val coinsLabelColor = if (useLightFoundation) Color(0xFF945E00) else Color(0xFFFFE082)
+  val shardsLabelColor = if (useLightFoundation) Color(0xFF007A58) else Color(0xFF8CFFDC)
   val profileLevelColor = if (useLightFoundation) environmentAccent else MobiusElectricCyan
+  val primaryText = if (useLightFoundation) MobiusLightPalette.InkPrimary else MobiusTextPrimary
 
-  Row(
+  val formattedCoins = formatHudBalance(wallet.goldRings)
+  val formattedShards = formatHudBalance(wallet.chaosShards)
+  val coinsDesc = "${stringResource(R.string.hud_rings_desc)}: $formattedCoins"
+  val shardsDesc = "${stringResource(R.string.hud_shards_desc)}: $formattedShards"
+  val firstName = playerName.trim().substringBefore(" ").ifBlank { playerName.ifBlank { "Hero" } }
+
+  BoxWithConstraints(
     modifier = modifier
       .fillMaxWidth()
-      .statusBarsPadding()
-      .padding(horizontal = 12.dp, vertical = 8.dp),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.SpaceBetween,
+      .then(if (applyStatusBarPadding) Modifier.statusBarsPadding() else Modifier),
+    contentAlignment = Alignment.TopCenter,
   ) {
-    // Left: Gold Rings
-    CurrencyPill(
-      value = wallet.goldRings.toString(),
-      accentColor = ringAccent,
-      useLightFoundation = useLightFoundation,
-      contentDesc = stringResource(R.string.hud_rings_desc) + ": ${wallet.goldRings}",
+    val isNarrow = maxWidth < 360.dp
+    val capsuleHeight = 48.dp
+    val horizontalOuterPadding = when {
+      compact -> 0.dp
+      isNarrow -> 8.dp
+      else -> 12.dp
+    }
+    val verticalOuterPadding = if (compact) 0.dp else 8.dp
+    val itemGap = if (isNarrow || compact) 5.dp else 8.dp
+    val iconBadgeSize = if (isNarrow || compact) 20.dp else 26.dp
+    val iconInnerSize = if (isNarrow || compact) 13.dp else 16.dp
+    val avatarSize = if (isNarrow || compact) 26.dp else 30.dp
+    val innerHorizontalPad = if (isNarrow || compact) 6.dp else 9.dp
+    val innerGap = if (isNarrow || compact) 4.dp else 6.dp
+
+    Row(
       modifier = Modifier
-        .weight(1f, fill = false)
-        .testTag("hud_gold_rings"),
-      leadingIcon = { GoldRingIcon(modifier = Modifier.size(18.dp)) },
-    )
-
-    Spacer(modifier = Modifier.width(8.dp))
-
-    // Center: Chaos Shards
-    CurrencyPill(
-      value = wallet.chaosShards.toString(),
-      accentColor = shardAccent,
-      useLightFoundation = useLightFoundation,
-      contentDesc = stringResource(R.string.hud_shards_desc) + ": ${wallet.chaosShards}",
-      modifier = Modifier
-        .weight(1f, fill = false)
-        .testTag("hud_chaos_shards"),
-      leadingIcon = { ChaosShardIcon(modifier = Modifier.size(18.dp)) },
-    )
-
-    Spacer(modifier = Modifier.width(8.dp))
-
-    // Right: Player Profile trigger (guaranteed >= 48dp touch target)
-    Surface(
-      onClick = onProfileClick,
-      shape = RoundedCornerShape(24.dp),
-      color = profileSurface,
-      border = BorderStroke(
-        width = if (useLightFoundation) 1.25.dp else 1.dp,
-        color = profileAccent.copy(alpha = if (useLightFoundation) 0.55f else 0.65f),
-      ),
-      shadowElevation = if (useLightFoundation) 4.dp else 0.dp,
-      modifier = Modifier
-        .minimumInteractiveComponentSize()
-        .testTag("hud_profile_button")
-        .semantics { contentDescription = "Open profile for $playerName level $accountLevel" },
+        .widthIn(max = 580.dp)
+        .fillMaxWidth()
+        .padding(horizontal = horizontalOuterPadding, vertical = verticalOuterPadding)
+        .testTag("mobius_resource_hud"),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(itemGap),
     ) {
-      Row(
-        modifier = Modifier.padding(start = 10.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
+      // 1. Coins capsule (backed by wallet.goldRings)
+      HudResourceCapsule(
+        label = stringResource(R.string.hud_coins_label),
+        value = formattedCoins,
+        labelColor = coinsLabelColor,
+        valueColor = primaryText,
+        accentColor = coinsAccent,
+        useLightFoundation = useLightFoundation,
+        capsuleHeight = capsuleHeight,
+        iconBadgeSize = iconBadgeSize,
+        innerHorizontalPad = innerHorizontalPad,
+        innerGap = innerGap,
+        isNarrow = isNarrow,
+        contentDesc = coinsDesc,
+        modifier = Modifier
+          .weight(1f)
+          .testTag("hud_gold_rings"),
+        leadingIcon = { GoldRingIcon(modifier = Modifier.size(iconInnerSize)) },
+      )
+
+      // 2. Shards capsule (backed by wallet.chaosShards)
+      HudResourceCapsule(
+        label = stringResource(R.string.hud_shards_label),
+        value = formattedShards,
+        labelColor = shardsLabelColor,
+        valueColor = primaryText,
+        accentColor = shardsAccent,
+        useLightFoundation = useLightFoundation,
+        capsuleHeight = capsuleHeight,
+        iconBadgeSize = iconBadgeSize,
+        innerHorizontalPad = innerHorizontalPad,
+        innerGap = innerGap,
+        isNarrow = isNarrow,
+        contentDesc = shardsDesc,
+        modifier = Modifier
+          .weight(1f)
+          .testTag("hud_chaos_shards"),
+        leadingIcon = { ChaosShardIcon(modifier = Modifier.size(iconInnerSize)) },
+      )
+
+      // 3. Profile capsule (rectangular-oval match + guaranteed >= 48dp touch target)
+      val profileBrush = if (useLightFoundation) {
+        Brush.verticalGradient(
+          listOf(
+            MobiusLightPalette.PureWhite,
+            lerp(MobiusLightPalette.PureWhite, profileAccent, 0.08f),
+          ),
+        )
+      } else {
+        Brush.verticalGradient(
+          listOf(
+            MobiusAbyssNavy.copy(alpha = 0.94f),
+            MobiusDeepVoid.copy(alpha = 0.94f),
+          ),
+        )
+      }
+
+      Surface(
+        onClick = onProfileClick,
+        shape = HudCapsuleShape,
+        color = Color.Transparent,
+        border = BorderStroke(
+          width = if (useLightFoundation) 1.5.dp else 1.25.dp,
+          color = profileAccent.copy(alpha = if (useLightFoundation) 0.58f else 0.68f),
+        ),
+        shadowElevation = if (useLightFoundation) 3.dp else 0.dp,
+        modifier = Modifier
+          .weight(1.18f)
+          .minimumInteractiveComponentSize()
+          .heightIn(min = capsuleHeight)
+          .testTag("hud_profile_button")
+          .semantics { contentDescription = "Open profile for $playerName level $accountLevel" },
       ) {
-        Column(horizontalAlignment = Alignment.End) {
-          Text(
-            text = "LV.$accountLevel",
-            style = MaterialTheme.typography.labelSmall,
-            color = profileLevelColor,
-            maxLines = 1,
-          )
-          Text(
-            text = playerName.substringBefore(" "),
-            style = MaterialTheme.typography.labelMedium,
-            color = primaryText,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-          )
-        }
-        Spacer(modifier = Modifier.width(6.dp))
-        Box(
+        Row(
           modifier = Modifier
-            .size(32.dp)
-            .clip(CircleShape)
-            .background(
-              Brush.linearGradient(
-                if (useLightFoundation) {
-                  listOf(Color(favoriteColorHex), environmentAccent)
-                } else {
-                  listOf(Color(favoriteColorHex), MobiusSurfaceSlate)
-                },
-              ),
-            )
-            .border(
-              width = 1.5.dp,
-              color = if (useLightFoundation) MobiusLightPalette.PureWhite else MobiusElectricCyan,
-              shape = CircleShape,
-            ),
-          contentAlignment = Alignment.Center,
+            .fillMaxWidth()
+            .height(capsuleHeight)
+            .clip(HudCapsuleShape)
+            .background(profileBrush)
+            .padding(start = innerHorizontalPad + 2.dp, end = 5.dp),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-          Text(
-            text = playerName.take(1).uppercase(),
-            style = MaterialTheme.typography.labelLarge,
-            color = MobiusLightPalette.PureWhite,
-          )
+          Column(
+            modifier = Modifier.weight(1f),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.Center,
+          ) {
+            Text(
+              text = "LV.$accountLevel",
+              style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = if (isNarrow) 8.sp else 9.sp,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = 0.4.sp,
+                lineHeight = 10.sp,
+              ),
+              color = profileLevelColor,
+              maxLines = 1,
+              softWrap = false,
+            )
+            Text(
+              text = firstName,
+              style = MaterialTheme.typography.labelMedium.copy(
+                fontSize = if (isNarrow) 11.sp else 12.5.sp,
+                fontWeight = FontWeight.Bold,
+                lineHeight = 14.sp,
+              ),
+              color = primaryText,
+              maxLines = 1,
+              softWrap = false,
+              overflow = TextOverflow.Ellipsis,
+            )
+          }
+          Spacer(modifier = Modifier.width(innerGap))
+          Box(
+            modifier = Modifier
+              .size(avatarSize)
+              .clip(CircleShape)
+              .background(
+                Brush.linearGradient(
+                  if (useLightFoundation) {
+                    listOf(Color(favoriteColorHex), environmentAccent)
+                  } else {
+                    listOf(Color(favoriteColorHex), MobiusSurfaceSlate)
+                  },
+                ),
+              )
+              .border(
+                width = 1.5.dp,
+                color = if (useLightFoundation) MobiusLightPalette.PureWhite else MobiusElectricCyan,
+                shape = CircleShape,
+              ),
+            contentAlignment = Alignment.Center,
+          ) {
+            Text(
+              text = firstName.take(1).uppercase(),
+              style = MaterialTheme.typography.labelMedium.copy(
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = if (isNarrow) 10.5.sp else 12.sp,
+              ),
+              color = MobiusLightPalette.PureWhite,
+              maxLines = 1,
+            )
+          }
         }
       }
     }
@@ -205,53 +328,107 @@ fun PersistentTopHud(
 }
 
 @Composable
-private fun CurrencyPill(
+private fun HudResourceCapsule(
+  label: String,
   value: String,
+  labelColor: Color,
+  valueColor: Color,
   accentColor: Color,
+  useLightFoundation: Boolean,
+  capsuleHeight: Dp,
+  iconBadgeSize: Dp,
+  innerHorizontalPad: Dp,
+  innerGap: Dp,
+  isNarrow: Boolean,
   contentDesc: String,
   leadingIcon: @Composable () -> Unit,
-  useLightFoundation: Boolean = false,
   modifier: Modifier = Modifier,
 ) {
-  val shape = RoundedCornerShape(20.dp)
-  val bg = if (useLightFoundation) {
-    MobiusLightPalette.PureWhite.copy(alpha = 0.94f)
-  } else {
-    MobiusAbyssNavy.copy(alpha = 0.88f)
-  }
-  val textColor = if (useLightFoundation) MobiusLightPalette.InkPrimary else MobiusTextPrimary
-
-  Row(
-    modifier = modifier
-      .then(
-        if (useLightFoundation) {
-          Modifier.shadow(
-            elevation = 4.dp,
-            shape = shape,
-            ambientColor = MobiusLightPalette.ShadowTint.copy(alpha = 0.25f),
-            spotColor = accentColor.copy(alpha = 0.25f),
-          )
-        } else Modifier,
-      )
-      .clip(shape)
-      .background(bg)
-      .border(
-        width = if (useLightFoundation) 1.25.dp else 1.dp,
-        color = accentColor.copy(alpha = if (useLightFoundation) 0.58f else 0.55f),
-        shape = shape,
-      )
-      .padding(horizontal = 10.dp, vertical = 7.dp)
-      .semantics { contentDescription = contentDesc },
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    leadingIcon()
-    Spacer(modifier = Modifier.width(6.dp))
-    Text(
-      text = value,
-      style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-      color = textColor,
-      maxLines = 1,
+  val capsuleBrush = if (useLightFoundation) {
+    Brush.verticalGradient(
+      listOf(
+        MobiusLightPalette.PureWhite,
+        lerp(MobiusLightPalette.PureWhite, accentColor, 0.09f),
+      ),
     )
+  } else {
+    Brush.verticalGradient(
+      listOf(
+        MobiusAbyssNavy.copy(alpha = 0.94f),
+        MobiusDeepVoid.copy(alpha = 0.94f),
+      ),
+    )
+  }
+  val valueFontSize = when {
+    isNarrow && value.length >= 6 -> 11.sp
+    isNarrow -> 12.sp
+    value.length >= 6 -> 12.sp
+    else -> 13.sp
+  }
+
+  Surface(
+    shape = HudCapsuleShape,
+    color = Color.Transparent,
+    border = BorderStroke(
+      width = if (useLightFoundation) 1.5.dp else 1.25.dp,
+      color = accentColor.copy(alpha = if (useLightFoundation) 0.60f else 0.62f),
+    ),
+    shadowElevation = if (useLightFoundation) 3.dp else 0.dp,
+    modifier = modifier
+      .height(capsuleHeight)
+      .semantics(mergeDescendants = true) { contentDescription = contentDesc },
+  ) {
+    Row(
+      modifier = Modifier
+        .fillMaxWidth()
+        .height(capsuleHeight)
+        .clip(HudCapsuleShape)
+        .background(capsuleBrush)
+        .padding(horizontal = innerHorizontalPad),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Box(
+        modifier = Modifier
+          .size(iconBadgeSize)
+          .clip(CircleShape)
+          .background(accentColor.copy(alpha = if (useLightFoundation) 0.14f else 0.22f))
+          .border(1.dp, accentColor.copy(alpha = 0.40f), CircleShape),
+        contentAlignment = Alignment.Center,
+      ) {
+        leadingIcon()
+      }
+      Spacer(modifier = Modifier.width(innerGap))
+      Column(
+        modifier = Modifier.weight(1f),
+        verticalArrangement = Arrangement.Center,
+      ) {
+        Text(
+          text = label,
+          style = MaterialTheme.typography.labelSmall.copy(
+            fontSize = if (isNarrow) 8.sp else 8.5.sp,
+            fontWeight = FontWeight.ExtraBold,
+            letterSpacing = if (isNarrow) 0.4.sp else 0.6.sp,
+            lineHeight = 10.sp,
+          ),
+          color = labelColor,
+          maxLines = 1,
+          softWrap = false,
+          overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+          text = value,
+          style = MaterialTheme.typography.labelLarge.copy(
+            fontSize = valueFontSize,
+            fontWeight = FontWeight.ExtraBold,
+            lineHeight = 15.sp,
+          ),
+          color = valueColor,
+          maxLines = 1,
+          softWrap = false,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
+    }
   }
 }
 

@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -271,7 +272,11 @@ fun GlassVfxStageContainer(
   modifier: Modifier = Modifier,
   content: @Composable BoxScope.() -> Unit,
 ) {
-  val loadedBank = pngAssetBank ?: rememberGlassPngAssetBank()
+  val loadedBank = when {
+    pngAssetBank != null -> pngAssetBank
+    motif != GlassVfxMotif.NONE && preferPngAssets -> rememberGlassPngAssetBank()
+    else -> GlassPngAssetBank()
+  }
   val activeBank = if (preferPngAssets && !loadedBank.isEmpty) loadedBank else null
   val shardPool = remember { GlassShardPool(capacity = 32) }
   val reusablePath = remember { Path() }
@@ -597,6 +602,25 @@ private fun DrawScope.drawFrontGlassSpecular(
           center = Offset(w * 0.50f, h * 0.50f),
           style = Stroke(width = rimStroke * 0.9f),
         )
+        if (pngTextures.isNotEmpty()) {
+          val burstSide = (minDim * (0.24f + burstT * 0.12f)).roundToInt().coerceAtLeast(18)
+          val burstAlpha = ((1f - burstT * 0.75f) * 0.92f).coerceIn(0f, 1f)
+          for (sIdx in 0 until 6) {
+            val sa = (sIdx * (PI / 3.0) + burstT * 1.4).toFloat()
+            val sr = minDim * (0.20f + burstT * 0.28f)
+            drawRimTintedGlassPng(
+              texture = pngTextures[sIdx % pngTextures.size],
+              center = Offset(w * 0.50f + cos(sa) * sr, h * 0.50f + sin(sa) * sr),
+              drawWidthPx = burstSide,
+              drawHeightPx = burstSide,
+              rotationDeg = sa * (180f / PI.toFloat()) + 35f,
+              bodyTint = palette.corePane,
+              rimTint = if (sIdx % 2 == 0) palette.rimSpecular else palette.accentSpark,
+              alpha = burstAlpha,
+              mirrorX = (sIdx % 2 == 1),
+            )
+          }
+        }
       }
     }
 
@@ -641,6 +665,19 @@ private fun DrawScope.drawFrontGlassSpecular(
         color = palette.rimSpecular.copy(alpha = 0.94f),
         style = Stroke(width = rimStroke * 1.3f),
       )
+      if (pngTextures.isNotEmpty()) {
+        val paneSide = (r * 1.45f).roundToInt().coerceAtLeast(18)
+        drawRimTintedGlassPng(
+          texture = pngTextures[0],
+          center = Offset(cx, cy),
+          drawWidthPx = paneSide,
+          drawHeightPx = paneSide,
+          rotationDeg = 22f + sin(progress * PI).toFloat() * 10f,
+          bodyTint = palette.corePane,
+          rimTint = palette.rimSpecular,
+          alpha = 0.62f,
+        )
+      }
       // Moving diagonal glass sheen sweep across the hex pane
       val sweepOffset = (progress - 0.5f) * r * 0.8f
       drawLine(
@@ -745,16 +782,18 @@ private fun DrawScope.drawFrontGlassSpecular(
 
     if (pngTextures.isNotEmpty()) {
       val texture = pngTextures[i % pngTextures.size]
-      val drawSide = (r * 4.4f).roundToInt().coerceAtLeast(14)
+      val drawSide = (r * 4.8f).roundToInt().coerceAtLeast(16)
       drawRimTintedGlassPng(
         texture = texture,
         center = Offset(cx, cy),
         drawWidthPx = drawSide,
         drawHeightPx = drawSide,
-        rotationDeg = (slot.angleRad * (180f / PI.toFloat())),
+        rotationDeg = (slot.angleRad * (180f / PI.toFloat())) + (i * 47f),
         bodyTint = palette.corePane,
         rimTint = rimColor,
         alpha = slot.alpha.coerceIn(0f, 1f),
+        mirrorX = (i % 2 == 1),
+        mirrorY = ((i / 2) % 2 == 1),
       )
       continue
     }
@@ -800,7 +839,7 @@ private fun resolveMotifRimTint(
   else -> palette.rimSpecular
 }
 
-private fun DrawScope.drawRimTintedGlassPng(
+internal fun DrawScope.drawRimTintedGlassPng(
   texture: GlassPngTexture,
   center: Offset,
   drawWidthPx: Int,
@@ -809,6 +848,8 @@ private fun DrawScope.drawRimTintedGlassPng(
   bodyTint: Color,
   rimTint: Color,
   alpha: Float,
+  mirrorX: Boolean = false,
+  mirrorY: Boolean = false,
 ) {
   val dstOffset = IntOffset(
     x = (center.x - drawWidthPx * 0.5f).roundToInt(),
@@ -817,7 +858,16 @@ private fun DrawScope.drawRimTintedGlassPng(
   val dstSize = IntSize(drawWidthPx, drawHeightPx)
   val srcSize = IntSize(texture.width, texture.height)
 
-  rotate(degrees = rotationDeg, pivot = center) {
+  withTransform({
+    rotate(degrees = rotationDeg, pivot = center)
+    if (mirrorX || mirrorY) {
+      scale(
+        scaleX = if (mirrorX) -1f else 1f,
+        scaleY = if (mirrorY) -1f else 1f,
+        pivot = center,
+      )
+    }
+  }) {
     // Pass 1: Realistic glass interior preserving transparency & specular highlights
     drawImage(
       image = texture.baseBitmap,
@@ -826,16 +876,26 @@ private fun DrawScope.drawRimTintedGlassPng(
       dstOffset = dstOffset,
       dstSize = dstSize,
       alpha = alpha,
-      colorFilter = buildGlassBodyColorFilter(bodyTint, strength = 0.22f),
+      colorFilter = buildGlassBodyColorFilter(bodyTint, strength = 0.28f),
     )
-    // Pass 2: Precomputed bevel/rim mask tinted dynamically to character or attack color
+    // Pass 2A: Crisp pigmented bevel rim so glass shards remain sharp on sunlit stages too
     drawImage(
       image = texture.rimMaskBitmap,
       srcOffset = IntOffset.Zero,
       srcSize = srcSize,
       dstOffset = dstOffset,
       dstSize = dstSize,
-      alpha = (alpha * 0.92f).coerceIn(0f, 1f),
+      alpha = (alpha * 0.56f).coerceIn(0f, 1f),
+      colorFilter = ColorFilter.tint(rimTint, BlendMode.SrcIn),
+    )
+    // Pass 2B: Additive specular glint so beveled crystal edges pop on dark crystal stages
+    drawImage(
+      image = texture.rimMaskBitmap,
+      srcOffset = IntOffset.Zero,
+      srcSize = srcSize,
+      dstOffset = dstOffset,
+      dstSize = dstSize,
+      alpha = (alpha * 0.72f).coerceIn(0f, 1f),
       colorFilter = ColorFilter.tint(rimTint, BlendMode.SrcIn),
       blendMode = BlendMode.Screen,
     )

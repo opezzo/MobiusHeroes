@@ -12,6 +12,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -72,10 +73,17 @@ import com.example.R
 import com.example.domain.model.ExplorationNode
 import com.example.domain.model.ExplorationNodeType
 import com.example.domain.model.WorldZone
+import com.example.domain.world.LocationImplementationStatus
+import com.example.domain.world.MobiusRegionGroup
+import com.example.domain.world.ResolvedMobiusLocation
 import com.example.ui.components.PlaceholderTag
 import com.example.ui.state.MobiusUiState
+import com.example.ui.state.PlayableActSummary
 import com.example.ui.theme.MobiusLightPalette
 import com.example.ui.theme.readableAccentOnWhite
+import com.example.ui.worldmap.LocationInfoPanel
+import com.example.ui.worldmap.PlanetMobiusGlobe
+import com.example.ui.worldmap.markerColorForStatus
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -96,6 +104,11 @@ fun HeroesScreen(
   onSetFactionGuideOpen: (Boolean) -> Unit,
   topPadding: PaddingValues,
   modifier: Modifier = Modifier,
+  onPlayAct: ((String) -> Unit)? = null,
+  onSelectWorldLocation: ((String) -> Unit)? = null,
+  onEnterWorldLocation: ((String) -> Unit)? = null,
+  onSetRegionFilter: ((MobiusRegionGroup?) -> Unit)? = null,
+  onRotationSettled: ((Float) -> Unit)? = null,
 ) {
   val selectedZone = state.selectedZone
 
@@ -104,6 +117,11 @@ fun HeroesScreen(
     ZoneExplorationGridView(
       zone = selectedZone,
       selectedNodeId = state.selectedNodeId,
+      acts = state.actsForZone(selectedZone.id),
+      unlockedLevelIds = state.unlockedLevelIds,
+      completedLevelIds = state.completedLevelIds,
+      isZoneComplete = state.isZoneCompleted(selectedZone.id),
+      onPlayAct = onPlayAct,
       onBack = onExitZoneGrid,
       onSelectNode = onSelectNode,
       onDiscoverSecrets = onDiscoverSecrets,
@@ -121,7 +139,21 @@ fun HeroesScreen(
   } else {
     HolographicMobiusMapView(
       state = state,
-      onSelectZone = onSelectZone,
+      onSelectLocation = { locationId ->
+        onSelectWorldLocation?.invoke(locationId)
+      },
+      onEnterLocation = { locationId ->
+        if (onEnterWorldLocation != null) {
+          onEnterWorldLocation(locationId)
+        } else {
+          val zoneId = state.locationById(locationId)?.associatedZoneId
+          if (zoneId != null && state.resolveLocation(state.locationById(locationId)!!).canEnterLocation) {
+            onSelectZone(zoneId)
+          }
+        }
+      },
+      onSetRegionFilter = { filter -> onSetRegionFilter?.invoke(filter) },
+      onRotationSettled = { lon -> onRotationSettled?.invoke(lon) },
       onOpenFactionGuide = { onSetFactionGuideOpen(true) },
       topPadding = topPadding,
       modifier = modifier,
@@ -204,21 +236,17 @@ fun HeroesScreen(
 @Composable
 private fun HolographicMobiusMapView(
   state: MobiusUiState,
-  onSelectZone: (String) -> Unit,
+  onSelectLocation: (String) -> Unit,
+  onEnterLocation: (String) -> Unit,
+  onSetRegionFilter: (MobiusRegionGroup?) -> Unit,
+  onRotationSettled: (Float) -> Unit,
   onOpenFactionGuide: () -> Unit,
   topPadding: PaddingValues,
   modifier: Modifier = Modifier,
 ) {
-  val infinite = rememberInfiniteTransition(label = "holo_globe")
-  val sweep by infinite.animateFloat(
-    initialValue = 0f,
-    targetValue = 1f,
-    animationSpec = infiniteRepeatable(
-      animation = tween(8000, easing = LinearEasing),
-      repeatMode = RepeatMode.Restart,
-    ),
-    label = "sweep",
-  )
+  val allLocations = state.resolvedLocations
+  val filteredLocations = state.filteredLocations
+  val selectedLocation = state.selectedResolvedLocation ?: allLocations.firstOrNull()
 
   Column(
     modifier = modifier
@@ -242,14 +270,16 @@ private fun HolographicMobiusMapView(
       horizontalArrangement = Arrangement.SpaceBetween,
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      Column {
+      Column(modifier = Modifier.weight(1f)) {
         Text(
           text = stringResource(R.string.heroes_map_title),
           style = MaterialTheme.typography.headlineMedium,
           color = MobiusLightPalette.ElectricBlue,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
         )
         Text(
-          text = "Holographic World Map · Placeholder Geography",
+          text = stringResource(R.string.world_map_subtitle, allLocations.size),
           style = MaterialTheme.typography.bodySmall,
           color = MobiusLightPalette.InkSecondary,
         )
@@ -274,295 +304,202 @@ private fun HolographicMobiusMapView(
       }
     }
 
-    Spacer(modifier = Modifier.height(12.dp))
+    Spacer(modifier = Modifier.height(10.dp))
 
-    // Luminous DS Lite Holographic Globe Tabletop Container
-    Surface(
-      color = MobiusLightPalette.PureWhite,
-      shape = RoundedCornerShape(24.dp),
-      shadowElevation = 6.dp,
-      border = BorderStroke(1.25.dp, MobiusLightPalette.SkyBlue.copy(alpha = 0.45f)),
+    // Interactive rotating Planet Mobius centerpiece (HD pixel-art orthographic globe)
+    PlanetMobiusGlobe(
+      locations = allLocations,
+      selectedLocationId = selectedLocation?.id,
+      centerLonDeg = state.planetCenterLonDeg,
+      onRotationSettled = onRotationSettled,
+      onSelectLocation = onSelectLocation,
       modifier = Modifier
         .fillMaxWidth()
-        .height(320.dp),
+        .height(336.dp),
+    )
+
+    Spacer(modifier = Modifier.height(12.dp))
+
+    // Selected location information panel (honest status, real art only, Frontier Coast entry)
+    if (selectedLocation != null) {
+      LocationInfoPanel(
+        location = selectedLocation,
+        onEnterLocation = onEnterLocation,
+      )
+      Spacer(modifier = Modifier.height(14.dp))
+    }
+
+    // Region filter chips for browsing the 45 canonical locations cleanly
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
     ) {
-      BoxWithConstraints(
-        modifier = Modifier
-          .fillMaxSize()
-          .background(
-            Brush.radialGradient(
-              colors = listOf(Color(0xFFD9F1FF), Color(0xFFF3F9FF), MobiusLightPalette.PureWhite),
-            ),
-          ),
-      ) {
-        val wPx = constraints.maxWidth.toFloat()
-        val hPx = constraints.maxHeight.toFloat()
+      Text(
+        text = stringResource(R.string.world_map_directory_label),
+        style = MaterialTheme.typography.labelSmall,
+        color = MobiusLightPalette.InkSecondary,
+        fontWeight = FontWeight.Bold,
+      )
+      Text(
+        text = "${filteredLocations.size} shown",
+        style = MaterialTheme.typography.labelSmall,
+        color = MobiusLightPalette.InkMuted,
+      )
+    }
 
-        Canvas(modifier = Modifier.fillMaxSize()) {
-          // Subtle sky-blue holographic grid
-          val step = 36f
-          var gx = 0f
-          while (gx < size.width) {
-            drawLine(
-              color = MobiusLightPalette.SkyBlue.copy(alpha = 0.14f),
-              start = Offset(gx, 0f),
-              end = Offset(gx, size.height),
-              strokeWidth = 1f,
-            )
-            gx += step
-          }
-          var gy = 0f
-          while (gy < size.height) {
-            drawLine(
-              color = MobiusLightPalette.SkyBlue.copy(alpha = 0.14f),
-              start = Offset(0f, gy),
-              end = Offset(size.width, gy),
-              strokeWidth = 1f,
-            )
-            gy += step
-          }
+    Spacer(modifier = Modifier.height(6.dp))
 
-          val globeCenter = Offset(size.width * 0.46f, size.height * 0.54f)
-          val globeRadius = size.minDimension * 0.38f
-
-          // Soft sunlit sky aura
-          drawCircle(
-            brush = Brush.radialGradient(
-              colors = listOf(MobiusLightPalette.SkyBlue.copy(alpha = 0.35f), Color.Transparent),
-              center = globeCenter,
-              radius = globeRadius * 1.48f,
-            ),
-            radius = globeRadius * 1.48f,
-            center = globeCenter,
-          )
-
-          // Planet Mobius vibrant jewel-like sphere
-          drawCircle(
-            brush = Brush.radialGradient(
-              colors = listOf(Color(0xFF7BE3FF), Color(0xFF1995FF), Color(0xFF004F9E)),
-              center = Offset(globeCenter.x - globeRadius * 0.25f, globeCenter.y - globeRadius * 0.28f),
-              radius = globeRadius * 1.18f,
-            ),
-            radius = globeRadius,
-            center = globeCenter,
-          )
-          // Specular highlight gloss
-          drawCircle(
-            color = Color.White.copy(alpha = 0.42f),
-            radius = globeRadius * 0.26f,
-            center = Offset(globeCenter.x - globeRadius * 0.32f, globeCenter.y - globeRadius * 0.34f),
-          )
-          drawCircle(
-            color = MobiusLightPalette.PureWhite.copy(alpha = 0.9f),
-            radius = globeRadius,
-            center = globeCenter,
-            style = Stroke(width = 3f),
-          )
-
-          // Latitude arcs
-          for (f in listOf(-0.45f, 0f, 0.45f)) {
-            drawOval(
-              color = Color.White.copy(alpha = 0.45f),
-              topLeft = Offset(globeCenter.x - globeRadius, globeCenter.y + globeRadius * f - globeRadius * 0.14f),
-              size = Size(globeRadius * 2f, globeRadius * 0.28f),
-              style = Stroke(width = 1.5f),
-            )
-          }
-          // Rotating meridian pulse
-          val meridianWidth = globeRadius * (0.2f + 0.78f * abs(sin(sweep * Math.PI).toFloat()))
-          drawOval(
-            color = Color(0xFF9BFFDF).copy(alpha = 0.65f),
-            topLeft = Offset(globeCenter.x - meridianWidth, globeCenter.y - globeRadius),
-            size = Size(meridianWidth * 2f, globeRadius * 2f),
-            style = Stroke(width = 1.6f),
-          )
-
-          // Outer orbital boundary dashed ring (separates off-world destinations)
-          drawCircle(
-            color = MobiusLightPalette.RichPurple.copy(alpha = 0.55f),
-            radius = globeRadius * 1.28f,
-            center = globeCenter,
-            style = Stroke(
-              width = 1.8f,
-              pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f)),
-            ),
-          )
-
-          // Dotted route connecting planetary zones only (excludes off-world)
-          val planetary = state.zones.filter { !it.isOffWorld }.sortedBy { it.zoneNumber }
-          for (i in 0 until planetary.lastIndex) {
-            val a = planetary[i]
-            val b = planetary[i + 1]
-            drawLine(
-              color = if (b.isUnlocked) MobiusLightPalette.EmeraldGreen else MobiusLightPalette.InkMuted.copy(alpha = 0.48f),
-              start = Offset(a.mapPositionX * size.width, a.mapPositionY * size.height),
-              end = Offset(b.mapPositionX * size.width, b.mapPositionY * size.height),
-              strokeWidth = 3f,
-              pathEffect = if (b.isUnlocked) null else PathEffect.dashPathEffect(floatArrayOf(8f, 8f)),
-            )
-          }
-        }
-
-        // Interactive White-Pill Zone Markers
-        state.zones.forEach { zone ->
-          val color = when {
-            zone.isOffWorld -> MobiusLightPalette.RichPurple
-            zone.isUnlocked -> readableAccentOnWhite(zone.factionConcept.colorHex)
-            else -> MobiusLightPalette.InkMuted
-          }
-          Box(
-            modifier = Modifier
-              .offset {
-                IntOffset(
-                  (zone.mapPositionX * wPx).roundToInt() - 36,
-                  (zone.mapPositionY * hPx).roundToInt() - 28,
-                )
-              }
-              .shadow(4.dp, RoundedCornerShape(14.dp), ambientColor = MobiusLightPalette.ShadowTint.copy(alpha = 0.2f))
-              .clip(RoundedCornerShape(14.dp))
-              .background(MobiusLightPalette.PureWhite.copy(alpha = 0.96f))
-              .border(1.5.dp, color, RoundedCornerShape(14.dp))
-              .clickable { onSelectZone(zone.id) }
-              .padding(horizontal = 8.dp, vertical = 5.dp)
-              .testTag("map_zone_${zone.id}"),
-          ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-              if (!zone.isUnlocked) {
-                Icon(Icons.Filled.Lock, contentDescription = "Locked", tint = color, modifier = Modifier.size(12.dp))
-                Spacer(modifier = Modifier.width(3.dp))
-              } else {
-                Box(
-                  modifier = Modifier
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(color),
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-              }
-              Text(
-                text = if (zone.isOffWorld) "ORBITAL" else "Z${zone.zoneNumber}",
-                style = MaterialTheme.typography.labelSmall,
-                color = if (zone.isUnlocked) MobiusLightPalette.InkPrimary else color,
-              )
-            }
-          }
-        }
-
-        // Legend pill
-        PlaceholderTag(
-          text = "LITTLE PLANET EXCLUDED · OFF-WORLD SEPARATED",
-          accent = MobiusLightPalette.RichPurple,
-          useLightFoundation = true,
-          modifier = Modifier
-            .align(Alignment.BottomCenter)
-            .padding(bottom = 10.dp),
+    Row(
+      modifier = Modifier
+        .fillMaxWidth()
+        .horizontalScroll(rememberScrollState()),
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      RegionFilterChip(
+        label = "All (${allLocations.size})",
+        accent = MobiusLightPalette.ElectricBlue,
+        selected = state.selectedRegionFilter == null,
+        onClick = { onSetRegionFilter(null) },
+        testTag = "region_filter_all",
+      )
+      MobiusRegionGroup.entries.forEach { group ->
+        val count = allLocations.count { it.definition.regionGroup == group }
+        RegionFilterChip(
+          label = "${group.label} ($count)",
+          accent = Color(group.accentColorHex),
+          selected = state.selectedRegionFilter == group,
+          onClick = { onSetRegionFilter(group) },
+          testTag = "region_filter_${group.name.lowercase()}",
         )
       }
     }
 
-    Spacer(modifier = Modifier.height(14.dp))
+    Spacer(modifier = Modifier.height(10.dp))
 
-    Text(
-      text = "AVAILABLE & LOCKED ZONES",
-      style = MaterialTheme.typography.labelSmall,
-      color = MobiusLightPalette.InkSecondary,
-    )
-    Spacer(modifier = Modifier.height(8.dp))
-
-    state.zones.forEach { zone ->
-      ZoneListCard(
-        zone = zone,
-        onClick = { onSelectZone(zone.id) },
+    filteredLocations.forEach { loc ->
+      LocationDirectoryCard(
+        location = loc,
+        isSelected = loc.id == selectedLocation?.id,
+        onClick = {
+          onSelectLocation(loc.id)
+          onRotationSettled(loc.definition.anchor.longitudeDeg)
+        },
         modifier = Modifier
           .fillMaxWidth()
-          .padding(bottom = 10.dp)
-          .testTag("zone_card_${zone.id}"),
+          .padding(bottom = 8.dp)
+          .testTag("location_card_${loc.id}"),
       )
     }
 
-    Spacer(modifier = Modifier.height(16.dp))
+    Text(
+      text = stringResource(R.string.world_map_exclusions_note),
+      style = MaterialTheme.typography.labelSmall,
+      color = MobiusLightPalette.InkMuted,
+      modifier = Modifier.padding(vertical = 8.dp),
+    )
+
+    Spacer(modifier = Modifier.height(12.dp))
   }
 }
 
 @Composable
-private fun ZoneListCard(
-  zone: WorldZone,
+private fun RegionFilterChip(
+  label: String,
+  accent: Color,
+  selected: Boolean,
+  onClick: () -> Unit,
+  testTag: String,
+) {
+  Surface(
+    onClick = onClick,
+    shape = RoundedCornerShape(14.dp),
+    color = if (selected) accent else MobiusLightPalette.PureWhite,
+    border = BorderStroke(1.2.dp, if (selected) accent else MobiusLightPalette.SoftDivider),
+    shadowElevation = if (selected) 2.dp else 0.dp,
+    modifier = Modifier
+      .height(48.dp)
+      .testTag(testTag),
+  ) {
+    Box(
+      contentAlignment = Alignment.Center,
+      modifier = Modifier.padding(horizontal = 12.dp),
+    ) {
+      Text(
+        text = label,
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.Bold,
+        color = if (selected) Color.White else MobiusLightPalette.InkPrimary,
+        maxLines = 1,
+      )
+    }
+  }
+}
+
+@Composable
+private fun LocationDirectoryCard(
+  location: ResolvedMobiusLocation,
+  isSelected: Boolean,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val accent = if (zone.isOffWorld) {
-    MobiusLightPalette.RichPurple
-  } else {
-    readableAccentOnWhite(zone.factionConcept.colorHex)
-  }
+  val status = location.displayStatus
+  val statusColor = markerColorForStatus(status, location.definition.regionGroup.accentColorHex)
+  val isPlayable = location.definition.hasPlayableContent
+
   Surface(
     onClick = onClick,
-    shape = RoundedCornerShape(18.dp),
-    color = if (zone.isUnlocked) MobiusLightPalette.PureWhite else MobiusLightPalette.SoftFrost,
-    shadowElevation = if (zone.isUnlocked) 3.dp else 0.dp,
+    shape = RoundedCornerShape(16.dp),
+    color = when {
+      isSelected -> MobiusLightPalette.PureWhite
+      isPlayable -> MobiusLightPalette.PureWhite
+      else -> MobiusLightPalette.SoftFrost
+    },
+    shadowElevation = if (isSelected || isPlayable) 3.dp else 0.dp,
     border = BorderStroke(
-      width = 1.2.dp,
-      color = if (zone.isUnlocked) accent.copy(alpha = 0.48f) else MobiusLightPalette.SoftDivider,
+      width = if (isSelected) 1.8.dp else 1.dp,
+      color = if (isSelected) statusColor else if (isPlayable) statusColor.copy(alpha = 0.45f) else MobiusLightPalette.SoftDivider,
     ),
     modifier = modifier,
   ) {
     Row(
       modifier = Modifier
-        .background(
-          if (zone.isUnlocked) {
-            Brush.horizontalGradient(listOf(accent.copy(alpha = 0.08f), MobiusLightPalette.PureWhite))
-          } else {
-            Brush.horizontalGradient(listOf(MobiusLightPalette.SoftFrost, MobiusLightPalette.PearlSurface))
-          },
-        )
-        .padding(14.dp),
+        .fillMaxWidth()
+        .padding(horizontal = 12.dp, vertical = 10.dp),
       verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
       Box(
         modifier = Modifier
-          .size(44.dp)
-          .clip(RoundedCornerShape(12.dp))
-          .background(accent.copy(alpha = 0.14f))
-          .border(1.dp, accent.copy(alpha = 0.45f), RoundedCornerShape(12.dp)),
-        contentAlignment = Alignment.Center,
-      ) {
-        if (zone.isUnlocked) {
-          Text(
-            text = "Z${zone.zoneNumber}",
-            style = MaterialTheme.typography.titleMedium,
-            color = accent,
-          )
-        } else {
-          Icon(Icons.Filled.Lock, contentDescription = "Locked", tint = accent, modifier = Modifier.size(20.dp))
-        }
-      }
-      Spacer(modifier = Modifier.width(12.dp))
+          .size(12.dp)
+          .clip(CircleShape)
+          .background(statusColor),
+      )
       Column(modifier = Modifier.weight(1f)) {
         Text(
-          text = zone.label,
+          text = location.displayName,
           style = MaterialTheme.typography.titleSmall,
-          color = if (zone.isUnlocked) MobiusLightPalette.InkPrimary else MobiusLightPalette.InkSecondary,
+          fontWeight = if (isPlayable || isSelected) FontWeight.Bold else FontWeight.Medium,
+          color = if (isPlayable || isSelected) MobiusLightPalette.InkPrimary else MobiusLightPalette.InkSecondary,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
         )
         Text(
-          text = zone.subtitle,
-          style = MaterialTheme.typography.bodySmall,
-          color = MobiusLightPalette.InkSecondary,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-          text = if (zone.isOffWorld) "Off-World Late Unlock" else "Influence: ${zone.factionConcept.conceptTitle}",
+          text = location.definition.regionGroup.label,
           style = MaterialTheme.typography.labelSmall,
-          color = accent,
+          color = MobiusLightPalette.InkMuted,
           maxLines = 1,
         )
       }
       PlaceholderTag(
-        text = if (zone.isUnlocked) "${zone.completionPercent}%" else "LOCKED",
-        accent = if (zone.isUnlocked) MobiusLightPalette.EmeraldGreen else MobiusLightPalette.InkMuted,
+        text = when (status) {
+          LocationImplementationStatus.COMPLETED -> "100%"
+          LocationImplementationStatus.IMPLEMENTED -> location.completionPercent?.let { "$it%" } ?: "PLAYABLE"
+          LocationImplementationStatus.PLANNED -> "PLANNED"
+          LocationImplementationStatus.LOCKED -> "LOCKED"
+          LocationImplementationStatus.PLACEHOLDER -> "FUTURE"
+        },
+        accent = statusColor,
         useLightFoundation = true,
       )
     }
@@ -573,6 +510,11 @@ private fun ZoneListCard(
 private fun ZoneExplorationGridView(
   zone: WorldZone,
   selectedNodeId: String?,
+  acts: List<PlayableActSummary>,
+  unlockedLevelIds: Set<String>,
+  completedLevelIds: Set<String>,
+  isZoneComplete: Boolean,
+  onPlayAct: ((String) -> Unit)?,
   onBack: () -> Unit,
   onSelectNode: (String) -> Unit,
   onDiscoverSecrets: () -> Unit,
@@ -643,6 +585,165 @@ private fun ZoneExplorationGridView(
     }
 
     Spacer(modifier = Modifier.height(10.dp))
+
+    // Repository-backed Playable Campaign Acts strip (connected to PlayableStageRuntime)
+    if (acts.isNotEmpty() && onPlayAct != null) {
+      Surface(
+        color = MobiusLightPalette.PureWhite,
+        shape = RoundedCornerShape(18.dp),
+        shadowElevation = 3.dp,
+        border = BorderStroke(
+          1.25.dp,
+          if (isZoneComplete) MobiusLightPalette.EmeraldGreen.copy(alpha = 0.55f)
+          else zoneAccent.copy(alpha = 0.30f),
+        ),
+        modifier = Modifier
+          .fillMaxWidth()
+          .testTag("zone_playable_acts_card"),
+      ) {
+        Column(
+          modifier = Modifier.padding(12.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Text(
+              text = stringResource(R.string.heroes_playable_acts_label),
+              style = MaterialTheme.typography.labelLarge,
+              fontWeight = FontWeight.Bold,
+              color = MobiusLightPalette.InkPrimary,
+            )
+            if (isZoneComplete) {
+              Surface(
+                color = MobiusLightPalette.EmeraldGreen.copy(alpha = 0.14f),
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier.testTag("zone_complete_badge"),
+              ) {
+                Text(
+                  text = stringResource(R.string.heroes_zone_complete_badge),
+                  fontSize = 10.sp,
+                  fontWeight = FontWeight.Bold,
+                  color = MobiusLightPalette.EmeraldGreen,
+                  modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                )
+              }
+            }
+          }
+
+          acts.forEach { act ->
+            val isCompleted = act.levelId in completedLevelIds
+            val isUnlocked = act.levelId in unlockedLevelIds || isCompleted
+            val statusColor = when {
+              isCompleted -> MobiusLightPalette.EmeraldGreen
+              isUnlocked -> MobiusLightPalette.ElectricBlue
+              else -> MobiusLightPalette.InkMuted
+            }
+            val statusLabel = when {
+              isCompleted -> stringResource(R.string.heroes_act_completed)
+              isUnlocked -> "READY"
+              else -> stringResource(R.string.heroes_act_locked)
+            }
+            Surface(
+              color = if (isUnlocked) MobiusLightPalette.PearlSurface else MobiusLightPalette.PearlSurface.copy(alpha = 0.55f),
+              shape = RoundedCornerShape(14.dp),
+              border = BorderStroke(
+                width = 1.dp,
+                color = if (isCompleted) MobiusLightPalette.EmeraldGreen.copy(alpha = 0.45f)
+                else MobiusLightPalette.SoftDivider,
+              ),
+              modifier = Modifier
+                .fillMaxWidth()
+                .testTag("zone_act_row_${act.levelId}"),
+            ) {
+              Row(
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+              ) {
+                Column(modifier = Modifier.weight(1f)) {
+                  Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                  ) {
+                    Text(
+                      text = "Act ${act.actNumber}",
+                      style = MaterialTheme.typography.labelLarge,
+                      fontWeight = FontWeight.Bold,
+                      color = if (isUnlocked) MobiusLightPalette.InkPrimary else MobiusLightPalette.InkMuted,
+                    )
+                    Surface(
+                      color = statusColor.copy(alpha = 0.14f),
+                      shape = RoundedCornerShape(6.dp),
+                    ) {
+                      Text(
+                        text = statusLabel,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = statusColor,
+                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
+                      )
+                    }
+                    if (act.hasBossEncounter) {
+                      Surface(
+                        color = Color(0xFFD32F2F).copy(alpha = 0.12f),
+                        shape = RoundedCornerShape(6.dp),
+                      ) {
+                        Text(
+                          text = stringResource(R.string.heroes_act_boss_badge),
+                          fontSize = 9.sp,
+                          fontWeight = FontWeight.Bold,
+                          color = Color(0xFFD32F2F),
+                          modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
+                        )
+                      }
+                    }
+                  }
+                  Text(
+                    text = act.displayName,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MobiusLightPalette.InkSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                  )
+                }
+
+                Button(
+                  onClick = { onPlayAct(act.levelId) },
+                  enabled = isUnlocked,
+                  shape = RoundedCornerShape(12.dp),
+                  colors = ButtonDefaults.buttonColors(
+                    containerColor = if (isCompleted) MobiusLightPalette.EmeraldGreen else MobiusLightPalette.ElectricBlue,
+                    contentColor = MobiusLightPalette.PureWhite,
+                    disabledContainerColor = MobiusLightPalette.SoftDivider,
+                    disabledContentColor = MobiusLightPalette.InkMuted,
+                  ),
+                  contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                  modifier = Modifier
+                    .height(48.dp)
+                    .testTag("zone_act_play_${act.levelId}"),
+                ) {
+                  if (isUnlocked) {
+                    Icon(Icons.Outlined.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(3.dp))
+                    Text(stringResource(R.string.heroes_act_play), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                  } else {
+                    Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(14.dp))
+                    Spacer(modifier = Modifier.width(3.dp))
+                    Text(stringResource(R.string.heroes_act_locked), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      Spacer(modifier = Modifier.height(10.dp))
+    }
 
     // Luminous Branching Grid Tabletop Card
     Surface(

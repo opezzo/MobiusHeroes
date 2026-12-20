@@ -73,7 +73,7 @@ class SonicIdleProductionSliceTest {
     manifest!!
 
     assertEquals(SonicAnimationCatalog.ATLAS_WAVE1_CORE_V1, manifest.atlasResourceName)
-    assertEquals(43, manifest.clips.size)
+    assertEquals(47, manifest.clips.size)
     assertEquals(3, manifest.aliases.size)
 
     val repo = SpriteAtlasRepository()
@@ -113,9 +113,10 @@ class SonicIdleProductionSliceTest {
       ready.clip.frames,
     )
 
-    // Strictly verify all 30 non-Wave-1 clips and the 2 non-Wave-1 aliases stay unpacked and preserve fallback
-    val nonWave1Clips = manifest.clips.filter { it.clipId !in SonicAnimationCatalog.WAVE1_PACKED_CLIP_IDS }
-    assertEquals(30, nonWave1Clips.size)
+    // Strictly verify all 27 non-Wave-1, non-gameplay clips and the 2 non-Wave-1 aliases stay unpacked and preserve fallback
+    val packedIds = SonicAnimationCatalog.WAVE1_PACKED_CLIP_IDS + SonicAnimationCatalog.GAMEPLAY_COMPLETE_CLIP_IDS
+    val nonWave1Clips = manifest.clips.filter { it.clipId !in packedIds }
+    assertEquals(27, nonWave1Clips.size)
     for (clip in nonWave1Clips) {
       assertTrue("Clip ${clip.clipId} must not be PACKED_ATLAS before Wave 2+", clip.artStatus != ClipArtStatus.PACKED_ATLAS)
       assertTrue("Clip ${clip.clipId} must not have packed FrameRects before Wave 2+", clip.frames.isEmpty())
@@ -266,7 +267,7 @@ class SonicIdleProductionSliceTest {
           // Unpacked Wave 2+ Sonic clip must stay safely on ChibiRunnerCanvasSprite fallback
           HeroAnimatedSprite(
             character = sonic.copy(id = "sonic_unpacked_check"),
-            clipId = SonicAnimationCatalog.CLIP_ATK_H01_M1,
+            clipId = SonicAnimationCatalog.CLIP_ATK_H01_M2,
             spriteSize = 72.dp,
             isRunning = false,
             manifestOverride = SonicAnimationCatalog.manifest,

@@ -175,9 +175,10 @@ class SonicWave1IntegrationTest {
       (aliasResolution as SpriteClipResolution.Ready).clip.clipId,
     )
 
-    // Remaining 30 non-Wave-1 clips and 2 non-Wave-1 aliases must stay unpacked
-    val unpackedClips = manifest.clips.filter { it.clipId !in SonicAnimationCatalog.WAVE1_PACKED_CLIP_IDS }
-    assertEquals(30, unpackedClips.size)
+    // Remaining 27 non-Wave-1, non-gameplay clips and 2 non-Wave-1 aliases must stay unpacked
+    val packedIds = SonicAnimationCatalog.WAVE1_PACKED_CLIP_IDS + SonicAnimationCatalog.GAMEPLAY_COMPLETE_CLIP_IDS
+    val unpackedClips = manifest.clips.filter { it.clipId !in packedIds }
+    assertEquals(27, unpackedClips.size)
     for (clip in unpackedClips) {
       assertFalse(manifest.hasPackedAtlasFor(clip.clipId))
       assertEquals(

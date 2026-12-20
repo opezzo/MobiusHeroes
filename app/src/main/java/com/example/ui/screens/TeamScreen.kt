@@ -94,6 +94,7 @@ fun TeamScreen(
   onToggleShowcaseCharacter: (String) -> Unit,
   onAssignCombatSlot: (slotIndex: Int, characterId: String) -> Unit,
   onOpenStagePreview: () -> Unit,
+  onPlayStage: () -> Unit = {},
   onOpenProgression: () -> Unit = {},
   onOpenRoster: () -> Unit = {},
   topPadding: PaddingValues,
@@ -141,6 +142,7 @@ fun TeamScreen(
           phaseOffset = idx * 0.9f,
           showCodeLabel = true,
           useLightFoundation = true,
+          equippedAura = state.effectiveAuraFor(character.id),
         )
       }
     }
@@ -235,6 +237,20 @@ fun TeamScreen(
           modifier = Modifier.testTag("team_showcase_picker_button"),
         )
         QuickPearlChip(
+          label = stringResource(R.string.team_play_stage),
+          accent = MobiusLightPalette.ElectricBlue,
+          icon = {
+            Icon(
+              Icons.Outlined.PlayCircleOutline,
+              contentDescription = null,
+              modifier = Modifier.size(16.dp),
+              tint = MobiusLightPalette.ElectricBlue,
+            )
+          },
+          onClick = onPlayStage,
+          modifier = Modifier.testTag("team_play_stage_button"),
+        )
+        QuickPearlChip(
           label = stringResource(R.string.team_battle_preview),
           accent = MobiusLightPalette.WarmGold,
           icon = {
@@ -314,6 +330,7 @@ fun TeamScreen(
               CombatDeploymentSlotCard(
                 slotNumber = slotIndex + 1,
                 character = hero,
+                equippedAura = hero?.let { state.effectiveAuraFor(it.id) },
                 onClick = { editingSlotIndex = slotIndex },
                 modifier = Modifier
                   .weight(1f)
@@ -592,6 +609,7 @@ private fun QuickPearlChip(
 private fun CombatDeploymentSlotCard(
   slotNumber: Int,
   character: HeroCharacter?,
+  equippedAura: com.example.domain.model.EmeraldAuraSpec? = null,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -625,6 +643,7 @@ private fun CombatDeploymentSlotCard(
         spriteSize = 34.dp,
         isRunning = false,
         useLightFoundation = true,
+        equippedAura = equippedAura,
       )
       Spacer(modifier = Modifier.width(3.dp))
       Column(modifier = Modifier.weight(1f)) {

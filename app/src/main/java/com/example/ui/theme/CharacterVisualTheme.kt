@@ -22,6 +22,7 @@ enum class CharacterMotifKind {
   GLIDE_LINES,
   GRID_CIRCUIT,
   AURA_DIAMONDS,
+  CHAOS_SPARKS,
   DEFAULT_DOTS,
 }
 
@@ -63,6 +64,7 @@ private fun resolveMotifKind(silhouetteTag: String?): CharacterMotifKind =
     "agile" -> CharacterMotifKind.GLIDE_LINES
     "tech" -> CharacterMotifKind.GRID_CIRCUIT
     "mystic" -> CharacterMotifKind.AURA_DIAMONDS
+    "chaos-spear" -> CharacterMotifKind.CHAOS_SPARKS
     else -> CharacterMotifKind.DEFAULT_DOTS
   }
 
@@ -239,6 +241,22 @@ fun DrawScope.drawCharacterMotif(theme: CharacterVisualTheme) {
       diamond(w * 0.82f, h * 0.28f, minOf(w, h) * 0.24f, p)
       diamond(w * 0.90f, h * 0.56f, minOf(w, h) * 0.16f, s)
       diamond(w * 0.66f, h * 0.18f, minOf(w, h) * 0.08f, hi)
+    }
+
+    CharacterMotifKind.CHAOS_SPARKS -> {
+      val lance1 = Path().apply {
+        moveTo(w * 0.56f, h * 0.28f)
+        lineTo(w * 0.88f, h * 0.14f)
+        lineTo(w * 0.78f, h * 0.36f)
+        lineTo(w * 1.00f, h * 0.26f)
+      }
+      val lance2 = Path().apply {
+        moveTo(w * 0.64f, h * 0.64f)
+        lineTo(w * 0.94f, h * 0.50f)
+        lineTo(w * 0.84f, h * 0.74f)
+      }
+      drawPath(lance1, color = hi, style = Stroke(width = 6f, cap = StrokeCap.Round))
+      drawPath(lance2, color = s, style = Stroke(width = 4.5f, cap = StrokeCap.Round))
     }
 
     CharacterMotifKind.DEFAULT_DOTS -> {

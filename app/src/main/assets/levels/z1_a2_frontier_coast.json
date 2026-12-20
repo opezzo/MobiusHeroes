@@ -1,0 +1,631 @@
+{
+  "schemaVersion": 1,
+  "id": "z1_a2_frontier_coast",
+  "zoneId": "zone_1",
+  "actId": "act_2",
+  "actNumber": 2,
+  "displayName": "Frontier Coast — Act 2",
+  "dimensions": {
+    "lengthUnits": 10800.0,
+    "worldHeightUnits": 1200.0,
+    "baselineGroundY": 192.0,
+    "defaultScrollSpeedUnitsPerSec": 440.0
+  },
+  "environment": {
+    "environmentId": "env_coast",
+    "biomeId": "coast_sand",
+    "palette": {
+      "skyTopHex": "#1570D6",
+      "skyBottomHex": "#A3E2FF",
+      "horizonAccentHex": "#3EDBFF",
+      "groundTintHex": "#DEB062",
+      "ambientTintHex": "#FFF5E1",
+      "ambientTintAlpha": 0.14
+    },
+    "atmosphere": {
+      "fogEnabled": true,
+      "fogColorHex": "#E3F6FF",
+      "fogDensity": 0.16,
+      "fogNearRatio": 0.52,
+      "fogFarRatio": 0.96,
+      "isDarkStage": false
+    },
+    "weather": {
+      "type": "sea_spray",
+      "intensity": 0.32,
+      "windVelocityX": -85.0,
+      "tintHex": "#E8FBFF",
+      "particleAssetRef": "placeholder:vfx/weather/coastal_sea_spray.png"
+    }
+  },
+  "parallaxBands": [
+    {
+      "id": "band_a2_sky_clouds",
+      "assetRef": "placeholder:levels/z1_frontier_coast/sky_clouds.png",
+      "depthOrder": -100,
+      "scrollFactorX": 0.08,
+      "scrollFactorY": 0.02,
+      "verticalAnchor": 0.15,
+      "scale": 1.0,
+      "repeatX": true,
+      "mirrorAlternateTiles": false,
+      "opacity": 1.0
+    },
+    {
+      "id": "band_a2_distant_islands",
+      "assetRef": "placeholder:levels/z1_frontier_coast/distant_islands.png",
+      "depthOrder": -60,
+      "scrollFactorX": 0.22,
+      "scrollFactorY": 0.05,
+      "verticalAnchor": 0.42,
+      "scale": 1.0,
+      "repeatX": true,
+      "mirrorAlternateTiles": false,
+      "opacity": 0.95
+    },
+    {
+      "id": "band_a2_coast_vista",
+      "assetRef": "drawable:img_env_coast_parallax",
+      "depthOrder": -30,
+      "scrollFactorX": 0.45,
+      "scrollFactorY": 0.12,
+      "verticalAnchor": 0.52,
+      "scale": 1.0,
+      "repeatX": true,
+      "mirrorAlternateTiles": true,
+      "opacity": 1.0
+    },
+    {
+      "id": "band_a2_fg_palms",
+      "assetRef": "placeholder:levels/z1_frontier_coast/fg_palms.png",
+      "depthOrder": 40,
+      "scrollFactorX": 1.25,
+      "scrollFactorY": 0.20,
+      "verticalAnchor": 0.85,
+      "scale": 1.0,
+      "repeatX": true,
+      "mirrorAlternateTiles": false,
+      "opacity": 0.90
+    }
+  ],
+  "terrain": {
+    "tilemapRef": "placeholder:tilemaps/z1_a2_frontier_coast.tmj",
+    "tilesetRefs": [
+      "placeholder:tilesets/z1_frontier_coast_ground.png"
+    ],
+    "tileSizeUnits": 64.0,
+    "segments": [
+      {
+        "id": "seg_a2_driftwood_causeway",
+        "kind": "GROUND",
+        "startX": 0.0,
+        "endX": 1600.0,
+        "startY": 192.0,
+        "endY": 192.0,
+        "oneWay": false,
+        "surfaceTag": "timber_deck"
+      },
+      {
+        "id": "seg_a2_lagoon_channel",
+        "kind": "GAP",
+        "startX": 1600.0,
+        "endX": 1920.0,
+        "startY": 0.0,
+        "endY": 0.0,
+        "oneWay": false,
+        "surfaceTag": "water_drop"
+      },
+      {
+        "id": "seg_a2_ascending_dunes",
+        "kind": "SLOPE",
+        "startX": 1920.0,
+        "endX": 3000.0,
+        "startY": 192.0,
+        "endY": 336.0,
+        "oneWay": false,
+        "surfaceTag": "coast_sand"
+      },
+      {
+        "id": "seg_a2_twin_tier_ridge",
+        "kind": "GROUND",
+        "startX": 3000.0,
+        "endX": 4400.0,
+        "startY": 336.0,
+        "endY": 336.0,
+        "oneWay": false,
+        "surfaceTag": "coast_turf"
+      },
+      {
+        "id": "seg_a2_high_cliff_deck",
+        "kind": "PLATFORM",
+        "startX": 3300.0,
+        "endX": 4250.0,
+        "startY": 528.0,
+        "endY": 528.0,
+        "oneWay": true,
+        "surfaceTag": "coast_turf"
+      },
+      {
+        "id": "seg_a2_sea_cliff_descent",
+        "kind": "SLOPE",
+        "startX": 4400.0,
+        "endX": 5120.0,
+        "startY": 336.0,
+        "endY": 224.0,
+        "oneWay": false,
+        "surfaceTag": "coast_sand"
+      },
+      {
+        "id": "seg_a2_coastal_bridge_deck",
+        "kind": "BRIDGE",
+        "startX": 5120.0,
+        "endX": 6400.0,
+        "startY": 224.0,
+        "endY": 224.0,
+        "oneWay": true,
+        "surfaceTag": "rope_bridge"
+      },
+      {
+        "id": "seg_a2_second_tidal_gap",
+        "kind": "GAP",
+        "startX": 6400.0,
+        "endX": 6720.0,
+        "startY": 0.0,
+        "endY": 0.0,
+        "oneWay": false,
+        "surfaceTag": "water_drop"
+      },
+      {
+        "id": "seg_a2_sandstone_canyon",
+        "kind": "GROUND",
+        "startX": 6720.0,
+        "endX": 8000.0,
+        "startY": 224.0,
+        "endY": 224.0,
+        "oneWay": false,
+        "surfaceTag": "coast_sand"
+      },
+      {
+        "id": "seg_a2_sunset_ascent",
+        "kind": "SLOPE",
+        "startX": 8000.0,
+        "endX": 8900.0,
+        "startY": 224.0,
+        "endY": 320.0,
+        "oneWay": false,
+        "surfaceTag": "coast_turf"
+      },
+      {
+        "id": "seg_a2_lighthouse_runway",
+        "kind": "GROUND",
+        "startX": 8900.0,
+        "endX": 10800.0,
+        "startY": 320.0,
+        "endY": 320.0,
+        "oneWay": false,
+        "surfaceTag": "timber_deck"
+      }
+    ]
+  },
+  "objects": [
+    {
+      "id": "obj_a2_rings_entry",
+      "type": "collectible.ring_line",
+      "category": "COLLECTIBLE",
+      "x": 520.0,
+      "y": 244.0,
+      "assetRef": "placeholder:objects/gold_ring.png",
+      "tags": ["opening", "guide_line"],
+      "properties": {
+        "collectible": {
+          "itemKind": "gold_ring",
+          "value": 1,
+          "count": 5,
+          "pattern": "horizontal_line",
+          "spacingUnits": 64.0
+        }
+      }
+    },
+    {
+      "id": "obj_a2_spring_diag_entry",
+      "type": "traversal.spring_diagonal",
+      "category": "TRAVERSAL",
+      "x": 1360.0,
+      "y": 192.0,
+      "width": 64.0,
+      "height": 48.0,
+      "assetRef": "placeholder:objects/red_spring_up.png",
+      "tags": ["gap_launch"],
+      "properties": {
+        "traversal": {
+          "mechanic": "directional_launch",
+          "directionDegrees": 45.0,
+          "impulsePower": 780.0,
+          "durationSeconds": 0.25
+        }
+      }
+    },
+    {
+      "id": "obj_a2_rings_lagoon_arc",
+      "type": "collectible.ring_arc",
+      "category": "COLLECTIBLE",
+      "x": 1620.0,
+      "y": 340.0,
+      "assetRef": "placeholder:objects/gold_ring.png",
+      "tags": ["jump_arc"],
+      "properties": {
+        "collectible": {
+          "itemKind": "gold_ring",
+          "value": 1,
+          "count": 5,
+          "pattern": "parabolic_arc",
+          "spacingUnits": 60.0
+        }
+      }
+    },
+    {
+      "id": "obj_a2_booster_dunes",
+      "type": "traversal.speed_booster",
+      "category": "TRAVERSAL",
+      "x": 2180.0,
+      "y": 227.0,
+      "width": 96.0,
+      "height": 24.0,
+      "assetRef": "placeholder:objects/speed_booster_pad.png",
+      "tags": ["slope_boost"],
+      "properties": {
+        "traversal": {
+          "mechanic": "speed_boost_pad",
+          "directionDegrees": 0.0,
+          "impulsePower": 600.0,
+          "durationSeconds": 1.25
+        }
+      }
+    },
+    {
+      "id": "obj_a2_spring_high_cliff",
+      "type": "traversal.spring_up",
+      "category": "TRAVERSAL",
+      "x": 3180.0,
+      "y": 336.0,
+      "width": 64.0,
+      "height": 48.0,
+      "assetRef": "placeholder:objects/red_spring_up.png",
+      "tags": ["upper_route_access"],
+      "properties": {
+        "traversal": {
+          "mechanic": "vertical_launch",
+          "directionDegrees": 90.0,
+          "impulsePower": 800.0
+        }
+      }
+    },
+    {
+      "id": "obj_a2_dash_ring_ridge",
+      "type": "traversal.dash_ring",
+      "category": "TRAVERSAL",
+      "x": 3620.0,
+      "y": 608.0,
+      "width": 72.0,
+      "height": 72.0,
+      "assetRef": "placeholder:objects/rainbow_dash_ring.png",
+      "tags": ["aerial_bonus"],
+      "properties": {
+        "traversal": {
+          "mechanic": "aerial_boost",
+          "directionDegrees": 8.0,
+          "impulsePower": 680.0,
+          "durationSeconds": 0.65,
+          "requiredTraversalTag": "High-Speed"
+        }
+      }
+    },
+    {
+      "id": "obj_a2_shard_ridge",
+      "type": "collectible.chaos_shard",
+      "category": "COLLECTIBLE",
+      "x": 4040.0,
+      "y": 592.0,
+      "assetRef": "placeholder:objects/chaos_shard.png",
+      "tags": ["upper_route", "rare_reward"],
+      "properties": {
+        "collectible": {
+          "itemKind": "chaos_shard",
+          "value": 3,
+          "count": 1
+        }
+      }
+    },
+    {
+      "id": "obj_a2_spikes_ridge",
+      "type": "hazard.spikes",
+      "category": "HAZARD",
+      "x": 3560.0,
+      "y": 336.0,
+      "width": 96.0,
+      "height": 48.0,
+      "assetRef": "placeholder:objects/coast_spikes.png",
+      "tags": ["ground_hazard"],
+      "properties": {
+        "hazard": {
+          "hazardKind": "static_spikes",
+          "damage": 1,
+          "knockbackPower": 280.0
+        }
+      }
+    },
+    {
+      "id": "obj_a2_patrol_ridge",
+      "type": "hazard.patrol_badnik",
+      "category": "HAZARD",
+      "x": 4020.0,
+      "y": 336.0,
+      "width": 72.0,
+      "height": 64.0,
+      "assetRef": "placeholder:enemies/crab_patrol_bot.png",
+      "tags": ["badnik", "ground_patrol"],
+      "properties": {
+        "hazard": {
+          "hazardKind": "patrol_badnik",
+          "damage": 1,
+          "knockbackPower": 300.0,
+          "telegraphSeconds": 0.35,
+          "periodSeconds": 2.2,
+          "patrolDistanceUnits": 220.0
+        }
+      }
+    },
+    {
+      "id": "obj_a2_booster_descent",
+      "type": "traversal.speed_booster",
+      "category": "TRAVERSAL",
+      "x": 4680.0,
+      "y": 292.0,
+      "width": 96.0,
+      "height": 24.0,
+      "assetRef": "placeholder:objects/speed_booster_pad.png",
+      "tags": ["downhill_boost"],
+      "properties": {
+        "traversal": {
+          "mechanic": "speed_boost_pad",
+          "directionDegrees": 0.0,
+          "impulsePower": 620.0,
+          "durationSeconds": 1.15
+        }
+      }
+    },
+    {
+      "id": "obj_a2_checkpoint_mid",
+      "type": "progression.checkpoint_post",
+      "category": "CHECKPOINT",
+      "x": 5240.0,
+      "y": 224.0,
+      "width": 48.0,
+      "height": 96.0,
+      "assetRef": "placeholder:objects/star_post.png",
+      "tags": ["midpoint"],
+      "properties": {
+        "checkpoint": {
+          "orderIndex": 1,
+          "respawnOffsetX": -64.0,
+          "respawnOffsetY": 16.0
+        }
+      }
+    },
+    {
+      "id": "obj_a2_zip_rail_bridge",
+      "type": "traversal.zip_rail",
+      "category": "TRAVERSAL",
+      "x": 5460.0,
+      "y": 388.0,
+      "width": 380.0,
+      "height": 24.0,
+      "assetRef": "placeholder:objects/zip_rail.png",
+      "tags": ["upper_route"],
+      "properties": {
+        "traversal": {
+          "mechanic": "zip_rail",
+          "directionDegrees": 0.0,
+          "impulsePower": 560.0
+        },
+        "extraParams": {
+          "endYOffset": "0"
+        }
+      }
+    },
+    {
+      "id": "obj_a2_turret_bridge",
+      "type": "hazard.turret_badnik",
+      "category": "HAZARD",
+      "x": 5740.0,
+      "y": 224.0,
+      "width": 64.0,
+      "height": 64.0,
+      "assetRef": "placeholder:enemies/turret_badnik.png",
+      "tags": ["badnik", "ranged"],
+      "properties": {
+        "hazard": {
+          "hazardKind": "turret_badnik",
+          "damage": 1,
+          "knockbackPower": 260.0,
+          "periodSeconds": 2.0
+        }
+      }
+    },
+    {
+      "id": "obj_a2_rock_bridge",
+      "type": "hazard.falling_rock",
+      "category": "HAZARD",
+      "x": 6120.0,
+      "y": 540.0,
+      "width": 56.0,
+      "height": 56.0,
+      "assetRef": "placeholder:objects/falling_rock.png",
+      "tags": ["dynamic_hazard"],
+      "properties": {
+        "hazard": {
+          "hazardKind": "falling_rock",
+          "damage": 1,
+          "knockbackPower": 240.0,
+          "telegraphSeconds": 0.45
+        }
+      }
+    },
+    {
+      "id": "obj_a2_dash_ring_gap2",
+      "type": "traversal.dash_ring",
+      "category": "TRAVERSAL",
+      "x": 6560.0,
+      "y": 356.0,
+      "width": 72.0,
+      "height": 72.0,
+      "assetRef": "placeholder:objects/rainbow_dash_ring.png",
+      "tags": ["gap_shortcut"],
+      "properties": {
+        "traversal": {
+          "mechanic": "aerial_boost",
+          "directionDegrees": 10.0,
+          "impulsePower": 640.0,
+          "durationSeconds": 0.55
+        }
+      }
+    },
+    {
+      "id": "obj_a2_wall_canyon",
+      "type": "traversal.breakable_wall",
+      "category": "TRAVERSAL",
+      "x": 7060.0,
+      "y": 224.0,
+      "width": 48.0,
+      "height": 128.0,
+      "assetRef": "placeholder:objects/breakable_wall.png",
+      "tags": ["wall_break"],
+      "properties": {
+        "traversal": {
+          "mechanic": "breakable_wall",
+          "requiredTraversalTag": "Wall-Break"
+        }
+      }
+    },
+    {
+      "id": "obj_a2_shard_canyon",
+      "type": "collectible.chaos_shard",
+      "category": "COLLECTIBLE",
+      "x": 7210.0,
+      "y": 288.0,
+      "assetRef": "placeholder:objects/chaos_shard.png",
+      "tags": ["bonus_reward"],
+      "properties": {
+        "collectible": {
+          "itemKind": "chaos_shard",
+          "value": 3,
+          "count": 1
+        }
+      }
+    },
+    {
+      "id": "obj_a2_patrol_canyon",
+      "type": "hazard.patrol_badnik",
+      "category": "HAZARD",
+      "x": 7600.0,
+      "y": 224.0,
+      "width": 72.0,
+      "height": 64.0,
+      "assetRef": "placeholder:enemies/crab_patrol_bot.png",
+      "tags": ["badnik", "ground_patrol"],
+      "properties": {
+        "hazard": {
+          "hazardKind": "patrol_badnik",
+          "damage": 1,
+          "knockbackPower": 300.0,
+          "telegraphSeconds": 0.35,
+          "periodSeconds": 2.1,
+          "patrolDistanceUnits": 220.0
+        }
+      }
+    },
+    {
+      "id": "obj_a2_booster_sunset",
+      "type": "traversal.speed_booster",
+      "category": "TRAVERSAL",
+      "x": 8300.0,
+      "y": 256.0,
+      "width": 96.0,
+      "height": 24.0,
+      "assetRef": "placeholder:objects/speed_booster_pad.png",
+      "tags": ["slope_boost"],
+      "properties": {
+        "traversal": {
+          "mechanic": "speed_boost_pad",
+          "directionDegrees": 0.0,
+          "impulsePower": 640.0,
+          "durationSeconds": 1.2
+        }
+      }
+    },
+    {
+      "id": "obj_a2_checkpoint_late",
+      "type": "progression.checkpoint_post",
+      "category": "CHECKPOINT",
+      "x": 9100.0,
+      "y": 320.0,
+      "width": 48.0,
+      "height": 96.0,
+      "assetRef": "placeholder:objects/star_post.png",
+      "tags": ["final_stretch"],
+      "properties": {
+        "checkpoint": {
+          "orderIndex": 2,
+          "respawnOffsetX": -64.0,
+          "respawnOffsetY": 16.0
+        }
+      }
+    },
+    {
+      "id": "obj_a2_rings_finish",
+      "type": "collectible.ring_line",
+      "category": "COLLECTIBLE",
+      "x": 9520.0,
+      "y": 376.0,
+      "assetRef": "placeholder:objects/gold_ring.png",
+      "tags": ["victory_line"],
+      "properties": {
+        "collectible": {
+          "itemKind": "gold_ring",
+          "value": 1,
+          "count": 6,
+          "pattern": "horizontal_line",
+          "spacingUnits": 64.0
+        }
+      }
+    },
+    {
+      "id": "obj_goal_act2",
+      "type": "progression.goal_signpost",
+      "category": "GOAL",
+      "x": 10420.0,
+      "y": 320.0,
+      "width": 72.0,
+      "height": 128.0,
+      "assetRef": "placeholder:objects/goal_signpost.png",
+      "tags": ["act_clear"],
+      "properties": {
+        "goal": {
+          "goalKind": "act_goal",
+          "nextLevelId": "z1_a3_frontier_coast",
+          "completionRewardTag": "reward_z1_a2_clear"
+        }
+      }
+    }
+  ],
+  "bossEncounters": [],
+  "metadata": {
+    "author": "Mobius Heroes Phase 5A Campaign Expansion",
+    "description": "Frontier Coast Act 2 featuring ascending dunes, twin-tier ridge shortcuts, zip rail bridge deck, falling rock hazard, canyon breakable wall, and high-speed lighthouse runway leading into Act 3.",
+    "recommendedPower": 180,
+    "targetDurationSeconds": 62,
+    "musicTrackRef": "placeholder:audio/bgm/z1_frontier_coast_act2.ogg",
+    "ambientAudioRef": "placeholder:audio/sfx/ocean_waves_loop.ogg",
+    "tags": ["zone_1", "act_2", "coastal", "campaign"]
+  }
+}

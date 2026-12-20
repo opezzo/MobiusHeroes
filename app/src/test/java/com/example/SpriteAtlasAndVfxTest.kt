@@ -1,11 +1,15 @@
 package com.example
 
+import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
 import com.example.data.placeholder.PlaceholderMobiusRepository
 import com.example.domain.animation.AnimationLoopMode
 import com.example.domain.animation.CharacterSpriteRegistry
@@ -20,6 +24,7 @@ import com.example.ui.state.MobiusViewModel
 import com.example.ui.theme.MobiusHeroesTheme
 import com.example.ui.vfx.EnvironmentBiomeKind
 import com.example.ui.vfx.FullscreenAttackEffectKind
+import com.example.ui.vfx.GlassPngAssetLoader
 import com.example.ui.vfx.GlassPngCategory
 import com.example.ui.vfx.GlassShardPool
 import com.example.ui.vfx.clampKnockbackOffset
@@ -28,9 +33,12 @@ import com.example.ui.vfx.computeContactShadowMetrics
 import com.example.ui.vfx.extractGlassRimMask
 import com.example.ui.vfx.normalizeGlassAlphaIfWhiteMatte
 import com.example.ui.vfx.resolveBiomeFxProfile
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -46,19 +54,21 @@ class SpriteAtlasAndVfxTest {
   val composeTestRule = createComposeRule()
 
   @Test
-  fun `sonic catalog tracks 43 unique clips, 3 aliases, and existing TBD move hooks`() {
+  fun `sonic catalog tracks 47 unique clips, 3 aliases, and existing TBD move hooks`() {
     val manifest = CharacterSpriteRegistry.manifestFor(SonicAnimationCatalog.CHARACTER_ID)
     assertNotNull(manifest)
     manifest!!
 
-    assertEquals(43, manifest.clips.size)
-    assertEquals(43, manifest.clips.map { it.clipId }.toSet().size)
+    assertEquals(47, manifest.clips.size)
+    assertEquals(47, manifest.clips.map { it.clipId }.toSet().size)
     assertEquals(3, manifest.aliases.size)
 
-    // Verify Wave 1 production integration: 13 packed clips + 17 preview/cleanup + 13 queued
+    // Verify Wave 1 + Phase 4D gameplay production integration: 20 packed (13 Wave 1 + 7 gameplay) + 14 preview/cleanup + 13 queued
     val packedClips = manifest.clips.filter { it.artStatus == ClipArtStatus.PACKED_ATLAS }
-    assertEquals(SonicAnimationCatalog.WAVE1_PACKED_CLIP_IDS, packedClips.map { it.clipId }.toSet())
-    assertEquals(13, packedClips.size)
+    val expectedPackedIds = SonicAnimationCatalog.WAVE1_PACKED_CLIP_IDS + SonicAnimationCatalog.GAMEPLAY_COMPLETE_CLIP_IDS
+    assertEquals(expectedPackedIds, packedClips.map { it.clipId }.toSet())
+    assertEquals(13, SonicAnimationCatalog.WAVE1_PACKED_CLIP_IDS.size)
+    assertEquals(20, packedClips.size)
     assertEquals(SonicAnimationCatalog.ATLAS_WAVE1_CORE_V1, manifest.atlasResourceName)
     assertEquals(8, manifest.resolveClip(SonicAnimationCatalog.CLIP_IDLE)?.frames?.size)
 
@@ -66,7 +76,7 @@ class SpriteAtlasAndVfxTest {
       it.artStatus == ClipArtStatus.APPROVED_PREVIEW || it.artStatus == ClipArtStatus.NEEDS_CLEANUP
     }
     val pendingCount = manifest.clips.count { it.artStatus == ClipArtStatus.PENDING_GENERATION }
-    assertEquals(17, previewOrCleanupCount)
+    assertEquals(14, previewOrCleanupCount)
     assertEquals(13, pendingCount)
 
     // Alias resolution
@@ -100,7 +110,8 @@ class SpriteAtlasAndVfxTest {
     assertTrue(decoded!!.hasPackedAtlasFor(SonicAnimationCatalog.CLIP_IDLE))
     assertTrue(decoded.hasPackedAtlasFor(SonicAnimationCatalog.CLIP_MISSION_RUN))
     assertTrue(decoded.hasPackedAtlasFor(SonicAnimationCatalog.ALIAS_EXIT_VICTORY))
-    assertFalse(decoded.hasPackedAtlasFor(SonicAnimationCatalog.CLIP_ATK_H01_M1))
+    assertTrue(decoded.hasPackedAtlasFor(SonicAnimationCatalog.CLIP_ATK_H01_M1))
+    assertFalse(decoded.hasPackedAtlasFor(SonicAnimationCatalog.CLIP_ATK_H01_M2))
   }
 
   @Test
@@ -271,5 +282,49 @@ class SpriteAtlasAndVfxTest {
     val bevelAlpha = (normalized.getPixel(5, 7) ushr 24) and 0xFF
     assertEquals("Pure white matte corner should become transparent", 0, bgAlpha)
     assertTrue("Teal crystal bevel should preserve strong alpha", bevelAlpha > 140)
+  }
+
+  @Test
+  fun `bundled broken glass shard assets load cleanly at 256px with transparent corners and extracted rims`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    GlassPngAssetLoader.clearCache()
+    val bank = runBlocking { GlassPngAssetLoader.loadBank(context) }
+
+    assertEquals(2, bank.count)
+    assertFalse(bank.isEmpty)
+    assertSame(bank, GlassPngAssetLoader.peekCachedBank())
+    assertEquals(listOf("shard_54", "shard_55"), bank.allTextures.map { it.displayName })
+
+    for (tex in bank.allTextures) {
+      assertEquals(GlassPngCategory.SHARD, tex.category)
+      assertEquals(256, tex.width)
+      assertEquals(256, tex.height)
+
+      val baseBmp = tex.baseBitmap.asAndroidBitmap()
+      val cornerAlpha = (baseBmp.getPixel(0, 0) ushr 24) and 0xFF
+      assertTrue("Shard corner should stay clean transparent ($cornerAlpha)", cornerAlpha <= 8)
+
+      val rimBmp = tex.rimMaskBitmap.asAndroidBitmap()
+      var litRimPixels = 0
+      for (y in 0 until rimBmp.height step 4) {
+        for (x in 0 until rimBmp.width step 4) {
+          if (((rimBmp.getPixel(x, y) ushr 24) and 0xFF) > 120) {
+            litRimPixels++
+          }
+        }
+      }
+      assertTrue("Extracted bevel rim mask should detect shard fracture ridges", litRimPixels >= 15)
+    }
+
+    // All active motifs receive shard textures for radial/orbital shard pools
+    assertEquals(2, bank.texturesFor(GlassVfxMotif.SLASH_CRESCENT).size)
+    assertEquals(2, bank.texturesFor(GlassVfxMotif.ORBIT_SHATTER_VOLLEY).size)
+    assertTrue(bank.texturesFor(GlassVfxMotif.NONE).isEmpty())
+
+    // Shards are NOT stamped flat over slash crescents or support halos, only crystalline shatter/frozen overlays
+    assertNull(bank.heroOverlayFor(GlassVfxMotif.SLASH_CRESCENT))
+    assertNull(bank.heroOverlayFor(GlassVfxMotif.SUPPORT_HALO))
+    assertNotNull(bank.heroOverlayFor(GlassVfxMotif.IMPACT_SHARD_POWERFUL))
+    assertNotNull(bank.heroOverlayFor(GlassVfxMotif.STATUS_FROZEN))
   }
 }

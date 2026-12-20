@@ -69,6 +69,8 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.domain.model.AttributeSnapshot
 import com.example.domain.model.DefiningAttribute
+import com.example.domain.model.EmeraldAuraSpec
+import com.example.domain.model.HeldEquipmentItem
 import com.example.domain.model.HeroCharacter
 import com.example.domain.animation.SonicPresentationRouter
 import com.example.ui.components.HeroAnimatedSprite
@@ -206,9 +208,16 @@ fun RosterScreen(
         val heroTheme = remember(hero) { resolveCharacterVisualTheme(hero) }
         val isDeployed = hero.id in state.deployedCharacterIds
         val isFavorite = hero.id == state.profile.favoriteCharacterId
-        val attrs = remember(hero.id, state.progressionConfigs, state.progressionStates) {
+        val attrs = remember(
+          hero.id,
+          state.progressionConfigs,
+          state.progressionStates,
+          state.equippedItemByCharacter,
+        ) {
           state.attributesFor(hero.id)
         }
+        val equippedItem = state.equippedHeldItemFor(hero.id)
+        val equippedAura = state.effectiveAuraFor(hero.id)
         val pageOffset = ((pagerState.currentPage - pageIndex) + pagerState.currentPageOffsetFraction).absoluteValue
         val scale = (1f - pageOffset * 0.055f).coerceIn(0.92f, 1f)
         val alpha = (1f - pageOffset * 0.25f).coerceIn(0.72f, 1f)
@@ -217,6 +226,8 @@ fun RosterScreen(
           character = hero,
           theme = heroTheme,
           attributes = attrs,
+          equippedItem = equippedItem,
+          equippedAura = equippedAura,
           isDeployed = isDeployed,
           isFavorite = isFavorite,
           isActivePage = pageIndex == pagerState.currentPage,
@@ -320,6 +331,8 @@ private fun RosterHeroSlide(
   character: HeroCharacter,
   theme: CharacterVisualTheme,
   attributes: AttributeSnapshot?,
+  equippedItem: HeldEquipmentItem?,
+  equippedAura: EmeraldAuraSpec?,
   isDeployed: Boolean,
   isFavorite: Boolean,
   isActivePage: Boolean,
@@ -438,6 +451,7 @@ private fun RosterHeroSlide(
           isRunning = false,
           showCodeLabel = false,
           useLightFoundation = true,
+          equippedAura = equippedAura,
         )
       }
 
@@ -483,6 +497,21 @@ private fun RosterHeroSlide(
           text = character.signatureTag,
           accent = theme.highlightAccent,
         )
+        val preferredColor = character.affinity.preferredEssenceColor
+        if (preferredColor != null) {
+          BorderlessTonalTag(
+            text = "${preferredColor.colorName.uppercase()} AFFINITY",
+            accent = readableAccentOnWhite(preferredColor.accentColorHex),
+          )
+        }
+        if (equippedItem != null) {
+          val emeraldAccent = equippedItem.emeraldColor?.let { readableAccentOnWhite(it.accentColorHex) }
+            ?: theme.primaryAccent
+          BorderlessTonalTag(
+            text = "HELD: ${equippedItem.name.uppercase()}",
+            accent = emeraldAccent,
+          )
+        }
       }
 
       Spacer(modifier = Modifier.height(18.dp))

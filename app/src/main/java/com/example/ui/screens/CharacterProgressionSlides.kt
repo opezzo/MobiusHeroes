@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.domain.model.AttributeSnapshot
+import com.example.domain.model.ChaosEmeraldColor
 import com.example.domain.model.CharacterAttribute
 import com.example.domain.model.CharacterProgressionConfig
 import com.example.domain.model.CharacterProgressionState
@@ -75,8 +76,14 @@ internal fun ProgressionOverviewSlide(
   state: MobiusUiState,
   theme: CharacterVisualTheme,
   onLevelUp: () -> Unit,
+  onSelectEssenceColor: (ChaosEmeraldColor) -> Unit = {},
+  onEquipHeldItem: (String) -> Unit = {},
+  onUnequipHeldItem: () -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
+  val selectedEssenceColor = state.selectedEssenceColorFor(hero.id)
+  val equippedItem = state.equippedHeldItemFor(hero.id)
+  val activeAura = state.effectiveAuraFor(hero.id)
   val levelFraction = (progState.level - config.minLevel).toFloat() /
     (config.maxLevel - config.minLevel).coerceAtLeast(1)
   val pointsFraction = progState.pointReserve.currentPoints.toFloat() /
@@ -132,6 +139,7 @@ internal fun ProgressionOverviewSlide(
             spriteSize = 72.dp,
             isRunning = false,
             useLightFoundation = true,
+            equippedAura = activeAura,
           )
         }
         Spacer(modifier = Modifier.width(12.dp))
@@ -157,6 +165,20 @@ internal fun ProgressionOverviewSlide(
             verticalArrangement = Arrangement.spacedBy(4.dp),
           ) {
             BorderlessTonalTag(text = hero.traversalTag.uppercase(), accent = theme.secondaryAccent)
+            val affinityAccent = hero.affinity.preferredEssenceColor?.let {
+              readableAccentOnWhite(it.accentColorHex)
+            } ?: MobiusLightPalette.InkSecondary
+            BorderlessTonalTag(
+              text = hero.affinity.statusLabel.uppercase(),
+              accent = affinityAccent,
+            )
+            if (equippedItem != null) {
+              BorderlessTonalTag(
+                text = equippedItem.name.uppercase(),
+                accent = equippedItem.emeraldColor?.let { readableAccentOnWhite(it.accentColorHex) }
+                  ?: theme.primaryAccent,
+              )
+            }
             if (hero.id in state.deployedCharacterIds) {
               BorderlessTonalTag(text = "IN TEAM", accent = MobiusLightPalette.EmeraldGreen)
             }
@@ -311,6 +333,23 @@ internal fun ProgressionOverviewSlide(
         color = MobiusLightPalette.InkMuted,
       )
     }
+
+    // Chaos Emerald Essence Selector & Character Affinity Section
+    ProgressionEssenceSection(
+      hero = hero,
+      state = state,
+      selectedColor = selectedEssenceColor,
+      onSelectEssenceColor = onSelectEssenceColor,
+    )
+
+    // One Held Equipment Slot & Physical Chaos Emerald Vault
+    ProgressionHeldEquipmentSection(
+      hero = hero,
+      state = state,
+      theme = theme,
+      onEquipItem = onEquipHeldItem,
+      onUnequipItem = onUnequipHeldItem,
+    )
 
     HorizontalDivider(color = theme.hairlineAccent, thickness = 1.dp)
 
@@ -545,7 +584,7 @@ internal fun ProgressionMovesSlide(
               color = theme.primaryAccent,
             )
             Text(
-              text = "${hero.codeLabel} · Rings ${state.wallet.goldRings}",
+              text = "${hero.codeLabel} · Coins ${com.example.ui.components.formatHudBalance(state.wallet.goldRings)}",
               style = MaterialTheme.typography.bodySmall,
               color = MobiusLightPalette.InkSecondary,
             )
@@ -573,6 +612,7 @@ internal fun ProgressionMovesSlide(
       }
     }
 
+    val resolvedByMoveId = state.resolvedMovesFor(hero.id).associateBy { it.baseMove.id }
     items(config.moves, key = { it.id }) { move ->
       val moveState = progState.moveStates[move.slot] ?: return@items
       CharacterMoveCard(
@@ -586,6 +626,7 @@ internal fun ProgressionMovesSlide(
         onUpgradeMove = { onUpgradeMove(move.slot) },
         onSelectPassive = { passiveId -> onSelectPassive(move.slot, passiveId) },
         characterTheme = theme,
+        resolvedMove = resolvedByMoveId[move.id],
       )
     }
 

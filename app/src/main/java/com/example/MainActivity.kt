@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -27,15 +28,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.data.level.AssetLevelRepository
+import com.example.data.persistence.SharedPreferencesMobiusPersistence
 import com.example.domain.model.MainTab
 import com.example.ui.components.MobiusBottomNavBar
 import com.example.ui.components.MobiusNavRail
 import com.example.ui.components.PersistentTopHud
 import com.example.ui.screens.CharacterProgressionScreen
 import com.example.ui.screens.CombatPreviewScreen
+import com.example.ui.screens.GameplayScreen
 import com.example.ui.screens.HeroesScreen
 import com.example.ui.screens.IdleScreen
 import com.example.ui.screens.ProfileScreen
@@ -43,6 +48,7 @@ import com.example.ui.screens.RosterScreen
 import com.example.ui.screens.TeamScreen
 import com.example.ui.screens.TitleScreen
 import com.example.ui.state.MobiusViewModel
+import com.example.ui.state.MobiusViewModelFactory
 import com.example.ui.theme.MobiusHeroesTheme
 import com.example.ui.theme.MobiusLightPalette
 import com.example.ui.theme.resolveEnvironmentAtmosphere
@@ -70,10 +76,22 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MobiusHeroesApp(
-  viewModel: MobiusViewModel = viewModel(),
+  viewModel: MobiusViewModel = run {
+    val ctx = LocalContext.current
+    val factory = remember(ctx.applicationContext) {
+      MobiusViewModelFactory(SharedPreferencesMobiusPersistence(ctx.applicationContext))
+    }
+    viewModel(factory = factory)
+  },
 ) {
   val state by viewModel.uiState.collectAsStateWithLifecycle()
   val snackbarHostState = remember { SnackbarHostState() }
+  val context = LocalContext.current
+
+  LaunchedEffect(Unit) {
+    val levelRepo = AssetLevelRepository(assetManager = context.assets)
+    viewModel.loadCampaignCatalog(levelRepo)
+  }
 
   LaunchedEffect(state.statusMessage) {
     val msg = state.statusMessage ?: return@LaunchedEffect
@@ -107,6 +125,60 @@ fun MobiusHeroesApp(
       TitleScreen(onEnterGame = viewModel::enterGameFromTitle)
     }
 
+    state.activeGameplayLevelId != null -> {
+      val favoriteHero = state.characterById(state.profile.favoriteCharacterId)
+      val equippedAuras = remember(state.equippedItemByCharacter, state.heldEquipmentCatalog) {
+        state.equippedItemByCharacter.keys.mapNotNull { charId ->
+          state.effectiveAuraFor(charId)?.let { charId to it }
+        }.toMap()
+      }
+      Box(modifier = Modifier.fillMaxSize()) {
+        GameplayScreen(
+          levelId = state.activeGameplayLevelId!!,
+          heroCatalog = state.characters,
+          environment = state.selectedTeamEnvironment,
+          equippedAurasByCharacterId = equippedAuras,
+          wallet = state.wallet,
+          playerName = state.profile.playerName,
+          accountLevel = state.profile.accountLevel,
+          favoriteColorHex = favoriteHero?.visualStyle?.primaryColorHex ?: 0xFF0077FF,
+          onOpenProfile = viewModel::openProfile,
+          isCoveredByOverlay = state.isProfileOpen,
+          onExit = viewModel::closeGameplay,
+          onActCompleted = { result ->
+            viewModel.recordActCompleted(
+              levelId = result.levelId,
+              zoneId = result.zoneId,
+              nextLevelId = result.nextLevelId,
+              collectedRings = result.collectedItemTotals["rings"] ?: 0,
+            )
+          },
+        )
+        if (state.isProfileOpen) {
+          Box(
+            modifier = Modifier
+              .fillMaxSize()
+              .pointerInput(Unit) {
+                awaitPointerEventScope {
+                  while (true) {
+                    val event = awaitPointerEvent()
+                    event.changes.forEach { it.consume() }
+                  }
+                }
+              },
+          ) {
+            ProfileScreen(
+              state = state,
+              onClose = viewModel::closeProfile,
+              onReturnToTitle = viewModel::returnToTitle,
+              onSetFavoriteCharacter = viewModel::setProfileFavoriteCharacter,
+              onEquipCustomization = viewModel::equipProfileCustomization,
+            )
+          }
+        }
+      }
+    }
+
     state.combatPreview != null -> {
       CombatPreviewScreen(
         state = state,
@@ -130,11 +202,14 @@ fun MobiusHeroesApp(
       CharacterProgressionScreen(
         state = state,
         onSelectCharacter = viewModel::selectProgressionCharacter,
-        onLevelUpCharacter = { id -> viewModel.levelUpCharacterProgression(id, 1) },
+        onLevelUpCharacter = { id -> viewModel.levelUpCharacterWithEssence(id) },
         onUpgradeMove = viewModel::upgradeCharacterMove,
         onSelectPassive = viewModel::selectMovePassive,
         onToggleBattleLock = viewModel::setBattleState,
         onClose = viewModel::closeCharacterProgression,
+        onSelectEssenceColor = viewModel::selectProgressionEssenceColor,
+        onEquipHeldItem = viewModel::equipHeldItem,
+        onUnequipHeldItem = viewModel::unequipHeldItem,
       )
     }
 
@@ -205,6 +280,7 @@ fun MobiusHeroesApp(
                     onToggleShowcaseCharacter = viewModel::toggleShowcaseCharacter,
                     onAssignCombatSlot = viewModel::assignCombatSlot,
                     onOpenStagePreview = { viewModel.openCombatPreview() },
+                    onPlayStage = { viewModel.openGameplay() },
                     onOpenProgression = { viewModel.openCharacterProgression() },
                     onOpenRoster = viewModel::openRoster,
                     topPadding = contentTopPadding,
@@ -220,6 +296,11 @@ fun MobiusHeroesApp(
                       viewModel.openCombatPreview(code, title, envId, isBoss)
                     },
                     onSetFactionGuideOpen = viewModel::setFactionGuideOpen,
+                    onPlayAct = viewModel::openGameplay,
+                    onSelectWorldLocation = viewModel::selectWorldLocation,
+                    onEnterWorldLocation = { locationId -> viewModel.enterWorldLocation(locationId) },
+                    onSetRegionFilter = viewModel::setRegionFilter,
+                    onRotationSettled = viewModel::updatePlanetRotation,
                     topPadding = contentTopPadding,
                   )
 
@@ -227,14 +308,29 @@ fun MobiusHeroesApp(
                     state = state,
                     onSelectSubTab = viewModel::selectIdleSubTab,
                     onAssignBannerEnvironment = viewModel::assignBannerEnvironment,
+                    onAssignIdleOperation = { charId, regionId, category, color ->
+                      viewModel.assignIdleCharacter(
+                        characterId = charId,
+                        regionId = regionId,
+                        category = category,
+                        essenceColor = color,
+                      )
+                    },
+                    onUnassignIdleOperation = viewModel::unassignIdleCharacter,
+                    onRefreshIdle = { viewModel.refreshIdleProduction() },
                     onClaimBanner = viewModel::claimIdleBanner,
                     onClaimAllBanners = viewModel::claimAllIdleBanners,
                     onLevelUpCharacter = viewModel::levelUpCharacterFromBanner,
                     onOpenCharacterProgression = { charId -> viewModel.openCharacterProgression(charId) },
                     onToggleFriendAssist = viewModel::toggleFriendAssist,
                     onPurchaseShopItem = viewModel::purchaseShopItem,
+                    onPurchaseShopItemWithToken = { listingId, token ->
+                      viewModel.purchaseShopItemWithToken(listingId, token)
+                    },
+                    onEquipHeldItem = viewModel::equipHeldItem,
                     onClaimMissionReward = viewModel::claimMissionReward,
                     topPadding = contentTopPadding,
+                    isScreenVisible = state.currentTab == MainTab.IDLE,
                   )
                 }
               }

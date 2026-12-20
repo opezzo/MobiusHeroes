@@ -201,6 +201,7 @@ fun ProfileScreen(
                   spriteSize = 74.dp,
                   isRunning = poseOption?.id == "pose_sprint",
                   useLightFoundation = true,
+                  equippedAura = state.effectiveAuraFor(favHero.id),
                 )
                 Text(
                   text = favHero.codeLabel,
@@ -223,8 +224,10 @@ fun ProfileScreen(
                   style = MaterialTheme.typography.headlineMedium,
                   color = MobiusLightPalette.InkPrimary,
                 )
+                val favHeld = state.equippedHeldItemFor(favHero.id)
+                val heldSummary = favHeld?.name ?: "No Held Item"
                 Text(
-                  text = "Account Level ${profile.accountLevel} · ${effectOption?.label ?: "No FX"}",
+                  text = "Account Level ${profile.accountLevel} · ${effectOption?.label ?: "No FX"} · $heldSummary",
                   style = MaterialTheme.typography.bodySmall,
                   color = MobiusLightPalette.InkSecondary,
                 )

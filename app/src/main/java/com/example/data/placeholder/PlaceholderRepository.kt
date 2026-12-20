@@ -26,6 +26,10 @@ import com.example.domain.model.MissionRewardBundle
 import com.example.domain.model.ShopListing
 import com.example.domain.model.UpgradeMaterial
 import com.example.domain.model.WorldZone
+import com.example.domain.model.ChaosEmeraldColor
+import com.example.domain.model.EssenceTypeDefinition
+import com.example.domain.model.HeldEquipmentItem
+import com.example.domain.progression.ChaosEmeraldCatalog
 
 /**
  * Clean repository abstraction isolating UI & systems from content sources.
@@ -50,6 +54,10 @@ interface MobiusRepository {
   fun getInitialMaterialInventory(): Map<String, Int> = PlaceholderProgressionCatalog.getInitialMaterialInventory()
   fun getProgressionConfigs(): Map<String, CharacterProgressionConfig> = PlaceholderProgressionCatalog.getProgressionConfigs()
   fun getMissionRewardBundles(): List<MissionRewardBundle> = PlaceholderProgressionCatalog.getMissionRewardBundles()
+  fun getEssenceDefinitions(): List<EssenceTypeDefinition> = ChaosEmeraldCatalog.getEssenceDefinitions()
+  fun getInitialEssenceInventory(): Map<ChaosEmeraldColor, Int> = ChaosEmeraldCatalog.defaultInitialEssenceInventory()
+  fun getHeldEquipmentCatalog(): List<HeldEquipmentItem> = ChaosEmeraldCatalog.getAllHeldEquipment()
+  fun getInitialHeldItemInventory(): Map<String, Int> = ChaosEmeraldCatalog.defaultInitialHeldInventory()
 }
 
 /**
@@ -133,6 +141,7 @@ class PlaceholderMobiusRepository : MobiusRepository {
         silhouetteTag = "Spiky",
         bobSpeedMultiplier = 1.15f,
       ),
+      affinity = ChaosEmeraldCatalog.defaultAffinities()[ChaosEmeraldCatalog.SONIC_CHARACTER_ID]!!,
     ),
     HeroCharacter(
       id = "hero_slot_02",
@@ -224,6 +233,26 @@ class PlaceholderMobiusRepository : MobiusRepository {
         bobSpeedMultiplier = 1.0f,
       ),
       unlockRequirementLabel = "Unlock via Deterministic Shop or Zone Encounter (TBD)",
+    ),
+    HeroCharacter(
+      id = ChaosEmeraldCatalog.SHADOW_CHARACTER_ID,
+      codeLabel = "SHADOW",
+      displayName = "Shadow",
+      isPlaceholder = true,
+      isUnlocked = true,
+      level = 12,
+      archetype = CharacterArchetype.MYSTIC_CASTER,
+      signatureTag = "Chaos Control",
+      traversalTag = "Chaos",
+      visualStyle = PlaceholderVisualStyle(
+        primaryColorHex = 0xFF1F2430,
+        secondaryColorHex = 0xFFF5D8C0,
+        accentColorHex = 0xFFFF2E4C,
+        shoeColorHex = 0xFFFF2E4C,
+        silhouetteTag = "chaos-spear",
+        bobSpeedMultiplier = 1.10f,
+      ),
+      affinity = ChaosEmeraldCatalog.defaultAffinities()[ChaosEmeraldCatalog.SHADOW_CHARACTER_ID]!!,
     ),
   )
 
@@ -510,54 +539,7 @@ class PlaceholderMobiusRepository : MobiusRepository {
     ),
   )
 
-  override fun getShopListings(): List<ShopListing> = listOf(
-    ShopListing(
-      id = "shop_01",
-      title = "Kinetic Core ×5 [Placeholder]",
-      description = "Move upgrade material earned strictly via gameplay Gold Rings.",
-      category = ShopItemCategory.LEVELING_MATERIAL,
-      currency = ShopCurrency.GOLD_RINGS,
-      cost = 250,
-      rewardMaterialId = PlaceholderProgressionCatalog.MAT_KINETIC_CORE,
-      rewardMaterialQuantity = 5,
-    ),
-    ShopListing(
-      id = "shop_02",
-      title = "Chaos Prism ×4 [Placeholder]",
-      description = "Support & special move upgrade material earned via Chaos Shards.",
-      category = ShopItemCategory.LEVELING_MATERIAL,
-      currency = ShopCurrency.CHAOS_SHARDS,
-      cost = 15,
-      rewardMaterialId = PlaceholderProgressionCatalog.MAT_CHAOS_PRISM,
-      rewardMaterialQuantity = 4,
-    ),
-    ShopListing(
-      id = "shop_05",
-      title = "Ultimate Crest ×2 [Placeholder]",
-      description = "Ultimate move upgrade material earned with gameplay Gold Rings (zero MTX).",
-      category = ShopItemCategory.LEVELING_MATERIAL,
-      currency = ShopCurrency.GOLD_RINGS,
-      cost = 320,
-      rewardMaterialId = PlaceholderProgressionCatalog.MAT_TUNING_CREST,
-      rewardMaterialQuantity = 2,
-    ),
-    ShopListing(
-      id = "shop_03",
-      title = "Unlock UNIT-06 [Placeholder]",
-      description = "Deterministic unlock demonstrating non-gacha character acquisition.",
-      category = ShopItemCategory.CHARACTER_UNLOCK,
-      currency = ShopCurrency.CHAOS_SHARDS,
-      cost = 40,
-    ),
-    ShopListing(
-      id = "shop_04",
-      title = "Emerald Horizon Frame [Placeholder]",
-      description = "In-game earned profile card frame cosmetic (zero microtransactions).",
-      category = ShopItemCategory.PROFILE_COSMETIC,
-      currency = ShopCurrency.GOLD_RINGS,
-      cost = 400,
-    ),
-  )
+  override fun getShopListings(): List<ShopListing> = com.example.domain.shop.ShopCatalog.defaultShopListings()
 
   override fun getInitialProfile(): PlayerProfile = PlayerProfile(
     playerName = "Mobius Explorer",

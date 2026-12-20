@@ -104,14 +104,14 @@ class RosterSlideExperienceTest {
     composeTestRule.onNodeWithTag("roster_card_hero_slot_01").assertIsDisplayed()
     composeTestRule.onNodeWithTag("roster_badge_in_team_hero_slot_01", useUnmergedTree = true).assertIsDisplayed()
     composeTestRule.onNodeWithTag("roster_card_hero_slot_01").assertTextContains("IN TEAM", substring = true)
-    composeTestRule.onNodeWithTag("roster_page_counter").assertTextContains("1 / 5", substring = true)
+    composeTestRule.onNodeWithTag("roster_page_counter").assertTextContains("1 / 6", substring = true)
 
     // Swipe horizontally to second slide: hero_slot_02 is both IN TEAM and FAV
     composeTestRule.onNodeWithTag("roster_grid").performTouchInput {
       swipeLeft(startX = right - 20f, endX = left + 20f, durationMillis = 300L)
     }
     composeTestRule.waitForIdle()
-    composeTestRule.onNodeWithTag("roster_page_counter").assertTextContains("2 / 5", substring = true)
+    composeTestRule.onNodeWithTag("roster_page_counter").assertTextContains("2 / 6", substring = true)
     composeTestRule.onNodeWithTag("roster_card_hero_slot_02").assertIsDisplayed()
     composeTestRule.onNodeWithTag("roster_badge_in_team_hero_slot_02", useUnmergedTree = true).assertIsDisplayed()
     composeTestRule.onNodeWithTag("roster_badge_fav_hero_slot_02", useUnmergedTree = true).assertIsDisplayed()
@@ -122,14 +122,14 @@ class RosterSlideExperienceTest {
     composeTestRule.onNodeWithTag("roster_indicator_3").performClick()
     composeTestRule.waitForIdle()
     composeTestRule.onNodeWithTag("roster_card_hero_slot_04").assertIsDisplayed()
-    composeTestRule.onNodeWithTag("roster_page_counter").assertTextContains("4 / 5", substring = true)
+    composeTestRule.onNodeWithTag("roster_page_counter").assertTextContains("4 / 6", substring = true)
 
     // Swipe back left -> right to hero_slot_03
     composeTestRule.onNodeWithTag("roster_grid").performTouchInput {
       swipeRight(startX = left + 20f, endX = right - 20f, durationMillis = 300L)
     }
     composeTestRule.waitForIdle()
-    composeTestRule.onNodeWithTag("roster_page_counter").assertTextContains("3 / 5", substring = true)
+    composeTestRule.onNodeWithTag("roster_page_counter").assertTextContains("3 / 6", substring = true)
     composeTestRule.onNodeWithTag("roster_card_hero_slot_03").assertIsDisplayed()
 
     // Locked hero must not be present

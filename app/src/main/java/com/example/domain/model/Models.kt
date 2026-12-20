@@ -70,6 +70,7 @@ data class HeroCharacter(
   val traversalTag: String,
   val visualStyle: PlaceholderVisualStyle,
   val unlockRequirementLabel: String = "",
+  val affinity: CharacterAffinityState = CharacterAffinityState.pending(),
 )
 
 /**

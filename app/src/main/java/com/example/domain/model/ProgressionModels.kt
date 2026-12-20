@@ -40,17 +40,46 @@ data class FriendAssistEntry(
 enum class ShopCurrency {
   GOLD_RINGS,
   CHAOS_SHARDS,
+  CHAOS_ESSENCE,
+  ;
+
+  fun displayLabel(essenceColor: ChaosEmeraldColor? = null): String = when (this) {
+    GOLD_RINGS -> "Coins"
+    CHAOS_SHARDS -> "Shards"
+    CHAOS_ESSENCE -> essenceColor?.let { "${it.colorName} Essence" } ?: "Essence"
+  }
+}
+
+enum class ShopSectionCategory(val label: String) {
+  SUPPLIES("Supplies"),
+  CHAOS_ESSENCE("Essence"),
+  HELD_EQUIPMENT("Held Gear"),
+  PHYSICAL_EMERALDS("Emeralds"),
+  FUTURE_OFFERS("Future"),
 }
 
 enum class ShopItemCategory(val label: String) {
   LEVELING_MATERIAL("Material"),
   CHARACTER_UNLOCK("Character"),
   PROFILE_COSMETIC("Cosmetic"),
+  CHAOS_ESSENCE("Chaos Essence"),
+  HELD_EQUIPMENT("Held Equipment"),
+  PHYSICAL_CHAOS_EMERALD("Physical Emerald"),
+  FUTURE_OFFER("Planned Reward"),
+  ;
+
+  fun defaultSection(): ShopSectionCategory = when (this) {
+    LEVELING_MATERIAL, CHARACTER_UNLOCK, PROFILE_COSMETIC -> ShopSectionCategory.SUPPLIES
+    CHAOS_ESSENCE -> ShopSectionCategory.CHAOS_ESSENCE
+    HELD_EQUIPMENT -> ShopSectionCategory.HELD_EQUIPMENT
+    PHYSICAL_CHAOS_EMERALD -> ShopSectionCategory.PHYSICAL_EMERALDS
+    FUTURE_OFFER -> ShopSectionCategory.FUTURE_OFFERS
+  }
 }
 
 /**
- * Deterministic in-game shop listing.
- * Zero real-money purchases, loot boxes, or paywalled exclusives.
+ * Deterministic gameplay-funded in-game shop listing.
+ * Zero real-money purchases, billing SDKs, loot boxes, or paywalled exclusives.
  */
 data class ShopListing(
   val id: String,
@@ -63,6 +92,28 @@ data class ShopListing(
   val isPlaceholder: Boolean = true,
   val rewardMaterialId: String? = null,
   val rewardMaterialQuantity: Int = 0,
+  val section: ShopSectionCategory = category.defaultSection(),
+  val priceEssenceColor: ChaosEmeraldColor? = null,
+  val rewardEssenceColor: ChaosEmeraldColor? = null,
+  val rewardEssenceQuantity: Int = 0,
+  val rewardHeldItemId: String? = null,
+  val rewardHeldItemQuantity: Int = 0,
+  val unlockCharacterId: String? = null,
+  val rewardCosmeticId: String? = null,
+  val maxOwnedQuantity: Int? = null,
+  val isOneTimePurchase: Boolean = category in setOf(
+    ShopItemCategory.CHARACTER_UNLOCK,
+    ShopItemCategory.PROFILE_COSMETIC,
+    ShopItemCategory.HELD_EQUIPMENT,
+    ShopItemCategory.PHYSICAL_CHAOS_EMERALD,
+  ),
+  val isPurchasable: Boolean = category != ShopItemCategory.FUTURE_OFFER,
+  val availabilityLabel: String = if (category == ShopItemCategory.FUTURE_OFFER) {
+    "Planned Gameplay Reward · Unavailable"
+  } else {
+    "Gameplay Earned"
+  },
+  val resonanceHint: String? = null,
 )
 
 /**
