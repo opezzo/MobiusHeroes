@@ -1,5 +1,6 @@
 package com.example.domain.simulation
 
+import com.example.domain.jewelry.ChaosJewelryItem
 import kotlin.math.abs
 import kotlin.math.hypot
 
@@ -38,6 +39,7 @@ data class EnemyArchetypeDefinition(
   val defeatXpReward: Int = 25,
   val bonusItems: Map<String, Int> = emptyMap(),
   val behaviorId: String = DEFAULT_PATROL_GROUND_BEHAVIOR_ID,
+  val equippedJewelry: ChaosJewelryItem? = null,
 ) {
   init {
     require(id.isNotBlank()) { "Enemy archetype id must not be blank." }

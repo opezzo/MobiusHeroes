@@ -108,6 +108,13 @@
     <string name="progression_essence_title">CHAOS EMERALD ESSENCE (7 COLORS)</string>
     <string name="equipment_slot_title">HELD EQUIPMENT (1 SLOT)</string>
     <string name="equipment_slot_empty_title">Empty Held Slot</string>
-    <string name="equipment_slot_empty_subtitle">Equip any owned Physical Chaos Emerald or Held Relic below. Essence stays consumable and cannot be equipped.</string>
+    <string name="equipment_slot_empty_subtitle">Equip any owned Physical Chaos Emerald, Chaos Jewelry, or Held Relic below. Essence stays consumable and cannot be equipped.</string>
     <string name="equipment_vault_title">HELD EQUIPMENT &amp; PHYSICAL CHAOS EMERALDS</string>
+    <string name="equipment_chaos_jewelry_vault_title">CHAOS JEWELRY (SINGLE HELD SLOT)</string>
+    <string name="equipment_chaos_jewelry_empty_title">No Chaos Jewelry Owned Yet</string>
+    <string name="equipment_chaos_jewelry_empty_subtitle">Earrings, Rings, Bracelets, Necklaces, and Circlets earned through gameplay appear here and share the single held-equipment slot.</string>
+    <string name="equipment_chaos_jewelry_inspect_details">INSPECT AFFIXES, CHAOS MOVE &amp; LEVEL UP</string>
+    <string name="equipment_chaos_jewelry_hide_details">HIDE JEWELRY DETAILS</string>
+    <string name="moves_chaos_move_section_title">EQUIPMENT CHAOS MOVE (WHILE EQUIPPED)</string>
+    <string name="moves_chaos_move_none_equipped">No Chaos Jewelry equipped. Equip any Chaos Jewelry piece in the single held-equipment slot to unlock its Chaos Move during battle (consumes 1 normal turn).</string>
 </resources>

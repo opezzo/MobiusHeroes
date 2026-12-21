@@ -1,5 +1,6 @@
 package com.example.domain.simulation
 
+import com.example.domain.jewelry.ChaosJewelryItem
 import kotlin.math.abs
 
 /**
@@ -62,6 +63,7 @@ data class BossDefinition(
   val defeatXpReward: Int = 200,
   val bonusItems: Map<String, Int> = emptyMap(),
   val behaviorId: String = DEFAULT_PATTERNED_BOSS_BEHAVIOR_ID,
+  val equippedJewelry: ChaosJewelryItem? = null,
 ) {
   init {
     require(bossId.isNotBlank()) { "bossId must not be blank." }

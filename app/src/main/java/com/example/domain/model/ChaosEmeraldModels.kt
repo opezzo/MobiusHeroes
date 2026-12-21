@@ -1,5 +1,8 @@
 package com.example.domain.model
 
+import com.example.domain.jewelry.ChaosJewelryItem
+import com.example.domain.jewelry.OldKingdomTempleRewardState
+
 /**
  * The seven canonical Chaos Emerald colors shared across consumable Essence
  * and non-consumable Physical Chaos Emerald equipment.
@@ -175,6 +178,7 @@ data class CharacterAffinityState(
  */
 enum class EquipmentCategory(val label: String) {
   PHYSICAL_CHAOS_EMERALD("Chaos Emerald"),
+  CHAOS_JEWELRY("Chaos Jewelry"),
   SUPPORT_RELIC("Relic"),
   COMBAT_CHARM("Charm"),
 }
@@ -299,6 +303,8 @@ data class PersistentMobiusState(
   val completedAreaIds: Set<String> = emptySet(),
   val unlockedSubZoneIds: Set<String> = emptySet(),
   val completedSubZoneIds: Set<String> = emptySet(),
+  val chaosJewelryInventory: List<ChaosJewelryItem> = emptyList(),
+  val oldKingdomRewardState: OldKingdomTempleRewardState = OldKingdomTempleRewardState(),
 ) {
   companion object {
     const val CURRENT_SCHEMA_VERSION = 3

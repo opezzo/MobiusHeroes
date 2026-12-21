@@ -55,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.domain.jewelry.ChaosJewelryEngine
 import com.example.domain.model.ChaosEmeraldColor
 import com.example.domain.model.MoveSlot
 import com.example.domain.progression.CharacterProgressionEngine
@@ -97,6 +98,7 @@ fun CharacterProgressionScreen(
   onSelectEssenceColor: (String, ChaosEmeraldColor) -> Unit = { _, _ -> },
   onEquipHeldItem: (String, String) -> Unit = { _, _ -> },
   onUnequipHeldItem: (String) -> Unit = {},
+  onLevelUpChaosJewelry: (String) -> Unit = {},
 ) {
   BackHandler { onClose() }
 
@@ -298,12 +300,15 @@ fun CharacterProgressionScreen(
 
     if (config != null && progState != null) {
       val equippedItemId = state.equippedItemByCharacter[activeHero.id]
-      val attrs = remember(config, progState.level, equippedItemId) {
+      val equippedJewelry = state.equippedJewelryFor(activeHero.id)
+      val jewelryBonuses = state.resolvedJewelryBonusesFor(activeHero.id)
+      val attrs = remember(config, progState.level, equippedItemId, equippedJewelry) {
         state.attributesFor(activeHero.id)
           ?: CharacterProgressionEngine.computeAttributes(config, progState.level)
       }
-      val postBattleSecs = remember(config, attrs.fortitude) {
-        CharacterProgressionEngine.computePostBattleReviveSeconds(config.revivalConfig, attrs.fortitude)
+      val postBattleSecs = remember(config, attrs.fortitude, jewelryBonuses) {
+        val baseSecs = CharacterProgressionEngine.computePostBattleReviveSeconds(config.revivalConfig, attrs.fortitude)
+        ChaosJewelryEngine.applyPostBattleRevivalSpeedBonus(baseSecs, jewelryBonuses)
       }
 
       // Main Horizontal Swipeable Slides Container
@@ -326,6 +331,7 @@ fun CharacterProgressionScreen(
             onSelectEssenceColor = { color -> onSelectEssenceColor(activeHero.id, color) },
             onEquipHeldItem = { itemId -> onEquipHeldItem(activeHero.id, itemId) },
             onUnequipHeldItem = { onUnequipHeldItem(activeHero.id) },
+            onLevelUpChaosJewelry = onLevelUpChaosJewelry,
           )
 
           ProgressionSlide.ATTRIBUTES -> ProgressionAttributesSlide(

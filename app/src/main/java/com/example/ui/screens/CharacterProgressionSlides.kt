@@ -80,6 +80,7 @@ internal fun ProgressionOverviewSlide(
   onSelectEssenceColor: (ChaosEmeraldColor) -> Unit = {},
   onEquipHeldItem: (String) -> Unit = {},
   onUnequipHeldItem: () -> Unit = {},
+  onLevelUpChaosJewelry: (String) -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
   val selectedEssenceColor = state.selectedEssenceColorFor(hero.id)
@@ -353,13 +354,14 @@ internal fun ProgressionOverviewSlide(
       onSelectEssenceColor = onSelectEssenceColor,
     )
 
-    // One Held Equipment Slot & Physical Chaos Emerald Vault
+    // One Held Equipment Slot, Chaos Jewelry Vault & Physical Chaos Emerald Vault
     ProgressionHeldEquipmentSection(
       hero = hero,
       state = state,
       theme = theme,
       onEquipItem = onEquipHeldItem,
       onUnequipItem = onUnequipHeldItem,
+      onLevelUpChaosJewelry = onLevelUpChaosJewelry,
     )
 
     HorizontalDivider(color = theme.hairlineAccent, thickness = 1.dp)
@@ -638,6 +640,14 @@ internal fun ProgressionMovesSlide(
         onSelectPassive = { passiveId -> onSelectPassive(move.slot, passiveId) },
         characterTheme = theme,
         resolvedMove = resolvedByMoveId[move.id],
+      )
+    }
+
+    item(key = "equipment_chaos_move") {
+      EquippedChaosMoveCard(
+        hero = hero,
+        state = state,
+        theme = theme,
       )
     }
 

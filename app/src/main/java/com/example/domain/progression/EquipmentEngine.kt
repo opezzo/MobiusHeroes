@@ -1,5 +1,7 @@
 package com.example.domain.progression
 
+import com.example.domain.jewelry.ChaosJewelryEngine
+import com.example.domain.jewelry.ChaosJewelryItem
 import com.example.domain.model.AttributeSnapshot
 import com.example.domain.model.ChaosEmeraldColor
 import com.example.domain.model.CharacterEmeraldInteractionRule
@@ -148,25 +150,36 @@ object EquipmentEngine {
   }
 
   /**
-   * Resolves a character's total power bonus from their equipped held item + any active interaction rule.
+   * Resolves a character's total power bonus from their equipped held item (Physical Emerald,
+   * Relic/Charm, or Chaos Jewelry) plus any active interaction rule.
    */
   fun computeHeldPowerBonus(
     characterId: String,
     equippedItem: HeldEquipmentItem?,
+    baseAttributes: AttributeSnapshot? = null,
+    equippedJewelry: ChaosJewelryItem? = null,
   ): Int {
+    if (equippedJewelry != null && baseAttributes != null) {
+      return ChaosJewelryEngine.evaluateBonuses(equippedJewelry, baseAttributes).powerRating
+    }
     if (equippedItem == null) return 0
     val interactionBonus = equippedItem.interactionFor(characterId)?.flatPowerBonus ?: 0
     return equippedItem.powerBonus + interactionBonus
   }
 
   /**
-   * Combines base character attributes with any held item & character interaction attribute bonuses.
+   * Combines base character attributes with any held item, character interaction,
+   * or unlocked Chaos Jewelry passive affix bonuses (using pre-jewelry base stats to prevent loops).
    */
   fun applyHeldAttributeBonuses(
     base: AttributeSnapshot,
     characterId: String,
     equippedItem: HeldEquipmentItem?,
+    equippedJewelry: ChaosJewelryItem? = null,
   ): AttributeSnapshot {
+    if (equippedJewelry != null) {
+      return ChaosJewelryEngine.applyJewelryAttributes(base, equippedJewelry)
+    }
     if (equippedItem == null) return base
     val itemBonus = equippedItem.attributeBonuses
     val ruleBonus = equippedItem.interactionFor(characterId)?.attributeBonuses

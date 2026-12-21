@@ -11,6 +11,15 @@ import com.example.data.placeholder.PlaceholderProgressionCatalog
 import com.example.domain.model.AchievementEntry
 import com.example.data.level.LevelLoadResult
 import com.example.data.level.LevelRepository
+import com.example.domain.jewelry.ChaosJewelryEngine
+import com.example.domain.jewelry.ChaosJewelryItem
+import com.example.domain.jewelry.ChaosJewelryLevelUpResult
+import com.example.domain.jewelry.ChaosMoveDefinition
+import com.example.domain.jewelry.ChaosMoveRegistry
+import com.example.domain.jewelry.OldKingdomFirstClearRewardResult
+import com.example.domain.jewelry.OldKingdomRewardEngine
+import com.example.domain.jewelry.OldKingdomTempleRewardState
+import com.example.domain.jewelry.ResolvedChaosJewelryBonuses
 import com.example.domain.level.LevelDefinition
 import com.example.domain.model.AttributeSnapshot
 import com.example.domain.model.ChallengeEntry
@@ -170,6 +179,10 @@ data class MobiusUiState(
   val purchasedShopListingIds: Set<String> = emptySet(),
   val processedShopTransactionTokens: Set<String> = emptySet(),
   val processedUpgradeTokens: Set<String> = emptySet(),
+  // Chaos Jewelry individual inventory, progression, and Old Kingdom first-clear reward state
+  val chaosJewelryInventory: List<ChaosJewelryItem> = emptyList(),
+  val oldKingdomRewardState: OldKingdomTempleRewardState = OldKingdomTempleRewardState(),
+  val processedJewelryUpgradeTokens: Set<String> = emptySet(),
   // Phase 6B: Character Idle Operations, Themed Banners & Offline Accumulation
   val idleOperationRegions: List<IdleOperationRegion> = IdleOperationsCatalog.regions,
   val idleAssignments: Map<String, IdleAssignmentState> = emptyMap(),
@@ -205,20 +218,88 @@ data class MobiusUiState(
   fun materialById(id: String): UpgradeMaterial? = upgradeMaterials.firstOrNull { it.id == id }
   fun progressionConfigFor(id: String): CharacterProgressionConfig? = progressionConfigs[id]
   fun progressionStateFor(id: String): CharacterProgressionState? = progressionStates[id]
-  fun attributesFor(id: String): AttributeSnapshot? {
+
+  fun baseAttributesFor(id: String): AttributeSnapshot? {
     val cfg = progressionConfigs[id] ?: return null
     val st = progressionStates[id] ?: return null
-    val base = CharacterProgressionEngine.computeAttributes(cfg, st.level)
-    return EquipmentEngine.applyHeldAttributeBonuses(base, id, equippedHeldItemFor(id))
+    return CharacterProgressionEngine.computeAttributes(cfg, st.level)
+  }
+
+  fun attributesFor(id: String): AttributeSnapshot? {
+    val base = baseAttributesFor(id) ?: return null
+    val jewelry = equippedJewelryFor(id)
+    val heldItem = if (jewelry != null) null else equippedHeldItemFor(id)
+    return EquipmentEngine.applyHeldAttributeBonuses(
+      base = base,
+      characterId = id,
+      equippedItem = heldItem,
+      equippedJewelry = jewelry,
+    )
   }
 
   fun essenceCount(color: ChaosEmeraldColor): Int = (essenceInventory[color] ?: 0).coerceAtLeast(0)
-  fun heldItemById(itemId: String): HeldEquipmentItem? = heldEquipmentCatalog.firstOrNull { it.id == itemId }
-  fun equippedHeldItemFor(characterId: String): HeldEquipmentItem? =
-    equippedItemByCharacter[characterId]?.let(::heldItemById)
 
-  fun heldPowerBonusFor(characterId: String): Int =
-    EquipmentEngine.computeHeldPowerBonus(characterId, equippedHeldItemFor(characterId))
+  fun jewelryById(itemId: String): ChaosJewelryItem? =
+    chaosJewelryInventory.firstOrNull { it.id == itemId }
+
+  fun equippedJewelryFor(characterId: String): ChaosJewelryItem? =
+    equippedItemByCharacter[characterId]?.let(::jewelryById)
+
+  fun evaluateJewelryForCharacter(
+    jewelry: ChaosJewelryItem,
+    characterId: String,
+  ): ResolvedChaosJewelryBonuses? {
+    val base = baseAttributesFor(characterId) ?: return null
+    return ChaosJewelryEngine.evaluateBonuses(jewelry, base)
+  }
+
+  fun resolvedJewelryBonusesFor(characterId: String): ResolvedChaosJewelryBonuses? {
+    val jewelry = equippedJewelryFor(characterId) ?: return null
+    return evaluateJewelryForCharacter(jewelry, characterId)
+  }
+
+  fun activeChaosMoveFor(characterId: String): ChaosMoveDefinition? =
+    resolvedJewelryBonusesFor(characterId)?.grantedChaosMove
+
+  fun heldItemById(itemId: String): HeldEquipmentItem? =
+    heldEquipmentCatalog.firstOrNull { it.id == itemId }
+      ?: jewelryById(itemId)?.toHeldEquipmentItem()
+
+  fun equippedHeldItemFor(characterId: String): HeldEquipmentItem? {
+    val itemId = equippedItemByCharacter[characterId] ?: return null
+    val jewelry = jewelryById(itemId)
+    if (jewelry != null) {
+      return jewelry.toHeldEquipmentItem(evaluateJewelryForCharacter(jewelry, characterId))
+    }
+    return heldEquipmentCatalog.firstOrNull { it.id == itemId }
+  }
+
+  fun allEquippableCatalogById(): Map<String, HeldEquipmentItem> = buildMap {
+    heldEquipmentCatalog.forEach { put(it.id, it) }
+    chaosJewelryInventory.filterNot { it.isEnemyOnly }.forEach { j ->
+      put(j.id, j.toHeldEquipmentItem())
+    }
+  }
+
+  fun allEquippableInventoryCounts(): Map<String, Int> = buildMap {
+    putAll(heldItemInventory)
+    chaosJewelryInventory.filterNot { it.isEnemyOnly }.forEach { j ->
+      put(j.id, 1)
+    }
+  }
+
+  fun heldPowerBonusFor(characterId: String): Int {
+    val jewelry = equippedJewelryFor(characterId)
+    if (jewelry != null) {
+      return EquipmentEngine.computeHeldPowerBonus(
+        characterId = characterId,
+        equippedItem = null,
+        baseAttributes = baseAttributesFor(characterId),
+        equippedJewelry = jewelry,
+      )
+    }
+    return EquipmentEngine.computeHeldPowerBonus(characterId, equippedHeldItemFor(characterId))
+  }
 
   fun activeEmeraldInteractionFor(characterId: String): CharacterEmeraldInteractionRule? =
     equippedHeldItemFor(characterId)?.interactionFor(characterId)
@@ -546,12 +627,16 @@ class MobiusViewModel(
         (rawEssence[color] ?: 0).coerceAtLeast(0)
       }
 
+      val restoredJewelry = (saved?.chaosJewelryInventory ?: emptyList()).filterNot { it.isEnemyOnly }
+      val restoredOldKingdom = saved?.oldKingdomRewardState ?: OldKingdomTempleRewardState()
+
       val unlockedCharIds = mergedChars.filter { it.isUnlocked }.map { it.id }.toSet()
       val (sanitizedHeldInventory, sanitizedEquippedByCharacter) = MobiusPersistenceCodec.sanitizeEquipmentAssignments(
         rawHeldInventory = saved?.heldItemInventory ?: repo.getInitialHeldItemInventory(),
         rawEquippedByCharacter = saved?.equippedItemByCharacter ?: emptyMap(),
         catalogById = heldCatalogById,
         validCharacterIds = unlockedCharIds,
+        ownedJewelry = restoredJewelry,
       )
 
       val validPurchasableShopIds = repo.getShopListings()
@@ -582,11 +667,12 @@ class MobiusViewModel(
         ?.toSet()
         ?: emptySet()
 
+      val effectiveCatalogById = heldCatalogById + restoredJewelry.associate { it.id to it.toHeldEquipmentItem() }
       val baseBanners = syncIdleBanners(
         characters = mergedChars,
         assignments = initialAssignments,
         equippedByCharacter = sanitizedEquippedByCharacter,
-        catalogById = heldCatalogById,
+        catalogById = effectiveCatalogById,
         nowMillis = safeNow,
       )
 
@@ -648,6 +734,8 @@ class MobiusViewModel(
         acquiredGrantIds = saved?.acquiredGrantIds ?: emptySet(),
         purchasedShopListingIds = purchasedShopIds,
         processedShopTransactionTokens = saved?.processedShopTransactionTokens ?: emptySet(),
+        chaosJewelryInventory = restoredJewelry,
+        oldKingdomRewardState = restoredOldKingdom,
         idleOperationRegions = IdleOperationsCatalog.regions,
         idleAssignments = initialAssignments,
         processedIdleClaimTokens = restoredClaimTokens,
@@ -713,6 +801,8 @@ class MobiusViewModel(
         completedAreaIds = state.completedAreaIds,
         unlockedSubZoneIds = state.unlockedSubZoneIds,
         completedSubZoneIds = state.completedSubZoneIds,
+        chaosJewelryInventory = state.chaosJewelryInventory.filterNot { it.isEnemyOnly },
+        oldKingdomRewardState = state.oldKingdomRewardState,
       )
     }
   }
@@ -1876,25 +1966,39 @@ class MobiusViewModel(
   fun equipHeldItem(characterId: String, itemId: String) {
     updateState(persistChanges = true) { state ->
       val hero = state.characterById(characterId) ?: return@updateState state
-      val catalogById = state.heldEquipmentCatalog.associateBy { it.id }
+      val catalogById = state.allEquippableCatalogById()
+      val effectiveInventory = state.allEquippableInventoryCounts()
+      val previousJewelry = state.equippedJewelryFor(characterId)
+      val incomingJewelry = state.jewelryById(itemId)
       when (
         val result = EquipmentEngine.equipItem(
           character = hero,
           itemId = itemId,
           catalogById = catalogById,
-          heldItemInventory = state.heldItemInventory,
+          heldItemInventory = effectiveInventory,
           equippedByCharacter = state.equippedItemByCharacter,
         )
       ) {
         is EquipHeldItemResult.Equipped -> {
           val interactionNote = result.activeInteraction?.let { " · ${it.summaryTitle} active!" } ?: ""
+          val chaosMoveNote = when {
+            incomingJewelry != null -> {
+              val moveName = ChaosMoveRegistry.findById(incomingJewelry.chaosMoveId)?.name ?: incomingJewelry.chaosMoveId
+              " · Chaos Move '$moveName' now available"
+            }
+            previousJewelry != null -> {
+              val oldMoveName = ChaosMoveRegistry.findById(previousJewelry.chaosMoveId)?.name ?: previousJewelry.chaosMoveId
+              " · Chaos Move '$oldMoveName' unavailable"
+            }
+            else -> ""
+          }
           val replacedNote = result.replacedItemId?.let { prevId ->
             val prevName = catalogById[prevId]?.name ?: prevId
             " ($prevName returned to bag)"
           }.orEmpty()
           state.copy(
             equippedItemByCharacter = result.updatedEquippedByCharacter,
-            statusMessage = "Equipped ${result.item.name} on ${hero.displayName}$replacedNote$interactionNote",
+            statusMessage = "Equipped ${result.item.name} on ${hero.displayName}$replacedNote$interactionNote$chaosMoveNote",
           )
         }
         is EquipHeldItemResult.Rejected -> state.copy(statusMessage = result.reason)
@@ -1905,12 +2009,17 @@ class MobiusViewModel(
   fun unequipHeldItem(characterId: String) {
     updateState(persistChanges = true) { state ->
       val hero = state.characterById(characterId) ?: return@updateState state
+      val removedJewelry = state.equippedJewelryFor(characterId)
       when (val result = EquipmentEngine.unequipItem(characterId, state.equippedItemByCharacter)) {
         is UnequipHeldItemResult.Unequipped -> {
           val removedName = state.heldItemById(result.removedItemId)?.name ?: result.removedItemId
+          val chaosMoveRemovedNote = removedJewelry?.let { j ->
+            val moveName = ChaosMoveRegistry.findById(j.chaosMoveId)?.name ?: j.chaosMoveId
+            " Chaos Move '$moveName' is no longer available."
+          }.orEmpty()
           state.copy(
             equippedItemByCharacter = result.updatedEquippedByCharacter,
-            statusMessage = "Unequipped $removedName from ${hero.displayName} (kept in inventory).",
+            statusMessage = "Unequipped $removedName from ${hero.displayName} (kept in inventory).$chaosMoveRemovedNote",
           )
         }
         is UnequipHeldItemResult.NothingEquipped -> state.copy(
@@ -1918,6 +2027,121 @@ class MobiusViewModel(
         )
       }
     }
+  }
+
+  /**
+   * Adds an individual player-owned [ChaosJewelryItem] instance to persistent inventory.
+   * Rejects enemy-only items and duplicate item IDs.
+   */
+  fun acquireChaosJewelry(item: ChaosJewelryItem): Boolean {
+    if (item.isEnemyOnly) return false
+    var added = false
+    updateState(persistChanges = true) { state ->
+      if (state.chaosJewelryInventory.any { it.id == item.id }) {
+        return@updateState state
+      }
+      added = true
+      state.copy(
+        chaosJewelryInventory = state.chaosJewelryInventory + item,
+        statusMessage = "Acquired ${item.rarity.displayName} Chaos Jewelry: ${item.name}!",
+      )
+    }
+    return added
+  }
+
+  /**
+   * Independently levels up one owned [ChaosJewelryItem] by +1 (max Level 20) using existing
+   * Gold Rings and Chaos Shards without modifying affix identities or unlock levels.
+   */
+  fun levelUpChaosJewelry(
+    jewelryId: String,
+    transactionToken: String? = null,
+  ): Boolean {
+    var leveled = false
+    updateState(persistChanges = true) { state ->
+      val currentItem = state.jewelryById(jewelryId) ?: return@updateState state
+      when (
+        val result = ChaosJewelryEngine.levelUpItem(
+          item = currentItem,
+          wallet = state.wallet,
+          transactionToken = transactionToken,
+          processedTokens = state.processedJewelryUpgradeTokens,
+        )
+      ) {
+        is ChaosJewelryLevelUpResult.LeveledUp -> {
+          leveled = true
+          val updatedInventory = state.chaosJewelryInventory.map { existing ->
+            if (existing.id == jewelryId) result.updatedItem else existing
+          }
+          val nextTokens = if (transactionToken != null) {
+            (state.processedJewelryUpgradeTokens + transactionToken).toList().takeLast(MAX_STORED_CLAIM_TOKENS).toSet()
+          } else {
+            state.processedJewelryUpgradeTokens
+          }
+          val unlockNote = when (result.newlyUnlockedAffixSlot) {
+            1 -> " · Affix 1 unlocked!"
+            2 -> " · Affix 2 unlocked!"
+            else -> ""
+          }
+          state.copy(
+            wallet = result.updatedWallet,
+            chaosJewelryInventory = updatedInventory,
+            processedJewelryUpgradeTokens = nextTokens,
+            statusMessage = "${result.updatedItem.name} reached Lv.${result.updatedItem.level}/${result.updatedItem.maxLevel}$unlockNote",
+          )
+        }
+        is ChaosJewelryLevelUpResult.MaxLevelReached -> state.copy(
+          statusMessage = "${currentItem.name} is already at Max Level ${result.maxLevel}.",
+        )
+        is ChaosJewelryLevelUpResult.InsufficientRings -> state.copy(
+          statusMessage = "Need ${result.required} Gold Rings to level ${currentItem.name} (have ${result.owned}).",
+        )
+        is ChaosJewelryLevelUpResult.InsufficientShards -> state.copy(
+          statusMessage = "Need ${result.required} Chaos Shards to level ${currentItem.name} (have ${result.owned}).",
+        )
+        is ChaosJewelryLevelUpResult.DuplicateTransaction -> state
+      }
+    }
+    return leveled
+  }
+
+  /**
+   * Idempotent first-clear reward transaction for the Old Kingdom Final Temple Puzzle.
+   * Awards ONE randomized Ancient Chaos Jewelry item across all 5 types on first completion,
+   * persists it immediately, and never rerolls or duplicates on reopen, reload, or replay.
+   */
+  fun completeOldKingdomFinalTemplePuzzle(
+    nowEpochMillis: Long = System.currentTimeMillis(),
+    transactionId: String = "tx_old_kingdom_first_clear_$nowEpochMillis",
+    random: kotlin.random.Random = kotlin.random.Random.Default,
+  ): OldKingdomFirstClearRewardResult {
+    var outcome: OldKingdomFirstClearRewardResult = OldKingdomFirstClearRewardResult.AlreadyClaimed(
+      existingRewardItem = null,
+      currentRewardState = _uiState.value.oldKingdomRewardState,
+    )
+    updateState(persistChanges = true) { state ->
+      val result = OldKingdomRewardEngine.claimFinalTempleFirstClearReward(
+        currentRewardState = state.oldKingdomRewardState,
+        currentJewelryInventory = state.chaosJewelryInventory,
+        nowEpochMillis = nowEpochMillis,
+        transactionId = transactionId,
+        random = random,
+      )
+      outcome = result
+      when (result) {
+        is OldKingdomFirstClearRewardResult.NewlyGranted -> state.copy(
+          chaosJewelryInventory = result.updatedJewelryInventory,
+          oldKingdomRewardState = result.updatedRewardState,
+          statusMessage = "Old Kingdom Treasure Earned: ${result.rewardItem.name} (Ancient ${result.rewardItem.type.displayName})!",
+        )
+        is OldKingdomFirstClearRewardResult.AlreadyClaimed -> state.copy(
+          statusMessage = result.existingRewardItem?.let {
+            "Old Kingdom first-clear treasure already claimed: ${it.name}."
+          } ?: "Old Kingdom first-clear treasure already claimed.",
+        )
+      }
+    }
+    return outcome
   }
 
   /**

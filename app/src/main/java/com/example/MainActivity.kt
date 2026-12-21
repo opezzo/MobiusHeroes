@@ -127,7 +127,11 @@ fun MobiusHeroesApp(
 
     state.activeGameplayLevelId != null -> {
       val favoriteHero = state.characterById(state.profile.favoriteCharacterId)
-      val equippedAuras = remember(state.equippedItemByCharacter, state.heldEquipmentCatalog) {
+      val equippedAuras = remember(
+        state.equippedItemByCharacter,
+        state.heldEquipmentCatalog,
+        state.chaosJewelryInventory,
+      ) {
         state.equippedItemByCharacter.keys.mapNotNull { charId ->
           state.effectiveAuraFor(charId)?.let { charId to it }
         }.toMap()
@@ -210,6 +214,7 @@ fun MobiusHeroesApp(
         onSelectEssenceColor = viewModel::selectProgressionEssenceColor,
         onEquipHeldItem = viewModel::equipHeldItem,
         onUnequipHeldItem = viewModel::unequipHeldItem,
+        onLevelUpChaosJewelry = { jewelryId -> viewModel.levelUpChaosJewelry(jewelryId) },
       )
     }
 

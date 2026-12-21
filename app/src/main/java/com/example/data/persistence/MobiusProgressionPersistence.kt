@@ -2,6 +2,14 @@ package com.example.data.persistence
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.example.domain.jewelry.ChaosJewelryAffixInstance
+import com.example.domain.jewelry.ChaosJewelryAffixRegistry
+import com.example.domain.jewelry.ChaosJewelryGenerator
+import com.example.domain.jewelry.ChaosJewelryItem
+import com.example.domain.jewelry.ChaosJewelryRarity
+import com.example.domain.jewelry.ChaosJewelryType
+import com.example.domain.jewelry.ChaosMoveRegistry
+import com.example.domain.jewelry.OldKingdomTempleRewardState
 import com.example.domain.model.ChaosEmeraldColor
 import com.example.domain.model.CharacterAffinityState
 import com.example.domain.model.HeldEquipmentItem
@@ -181,6 +189,38 @@ object MobiusPersistenceCodec {
     root.put("completedAreaIds", JSONArray(state.completedAreaIds.toList()))
     root.put("unlockedSubZoneIds", JSONArray(state.unlockedSubZoneIds.toList()))
     root.put("completedSubZoneIds", JSONArray(state.completedSubZoneIds.toList()))
+
+    val jewelryArray = JSONArray()
+    state.chaosJewelryInventory.filterNot { it.isEnemyOnly }.forEach { item ->
+      val jObj = JSONObject().apply {
+        put("id", item.id)
+        put("type", item.type.name)
+        put("name", item.name)
+        put("rarity", item.rarity.name)
+        put("emeraldAlignment", item.emeraldAlignment.name)
+        put("chaosMoveId", item.chaosMoveId)
+        put("level", item.level.coerceIn(ChaosJewelryItem.MIN_LEVEL, ChaosJewelryItem.MAX_LEVEL))
+        put("maxLevel", item.maxLevel)
+        put("affix1Id", item.affix1.affixId)
+        put("affix1UnlockLevel", item.affix1.unlockLevel)
+        put("affix2Id", item.affix2.affixId)
+        put("affix2UnlockLevel", item.affix2.unlockLevel)
+        put("acquisitionSource", item.acquisitionSource)
+        put("createdEpochMillis", item.createdEpochMillis.coerceAtLeast(0L))
+        put("rerollCount", item.rerollCount.coerceAtLeast(0))
+      }
+      jewelryArray.put(jObj)
+    }
+    root.put("chaosJewelryInventory", jewelryArray)
+
+    val okState = state.oldKingdomRewardState
+    val okObj = JSONObject().apply {
+      put("isFirstClearClaimed", okState.isFirstClearClaimed)
+      put("firstClearClaimedEpochMillis", okState.firstClearClaimedEpochMillis.coerceAtLeast(0L))
+      put("firstClearRewardItemId", okState.firstClearRewardItemId ?: JSONObject.NULL)
+      put("rewardClaimTransactionId", okState.rewardClaimTransactionId ?: JSONObject.NULL)
+    }
+    root.put("oldKingdomRewardState", okObj)
     return root.toString()
   }
 
@@ -330,6 +370,67 @@ object MobiusPersistenceCodec {
         }
       }
 
+      val jewelryArr = root.optJSONArray("chaosJewelryInventory")
+      val seenJewelryIds = mutableSetOf<String>()
+      val decodedJewelry = buildList {
+        if (jewelryArr != null) {
+          for (i in 0 until jewelryArr.length()) {
+            val obj = jewelryArr.optJSONObject(i) ?: continue
+            val id = obj.optString("id", "")
+            if (id.isBlank() || !seenJewelryIds.add(id)) continue
+            val type = ChaosJewelryType.entries.firstOrNull { it.name == obj.optString("type", "") } ?: continue
+            val rarity = ChaosJewelryRarity.entries.firstOrNull { it.name == obj.optString("rarity", "") } ?: continue
+            val alignment = ChaosEmeraldColor.entries.firstOrNull { it.name == obj.optString("emeraldAlignment", "") } ?: continue
+            val moveId = obj.optString("chaosMoveId", "")
+            if (ChaosMoveRegistry.findById(moveId) == null) continue
+            val affix1Id = obj.optString("affix1Id", "")
+            val affix2Id = obj.optString("affix2Id", "")
+            if (affix1Id == affix2Id) continue
+            if (ChaosJewelryAffixRegistry.findById(affix1Id) == null || ChaosJewelryAffixRegistry.findById(affix2Id) == null) continue
+            val unlock1 = obj.optInt("affix1UnlockLevel", ChaosJewelryAffixInstance.AFFIX_1_MIN_UNLOCK_LEVEL)
+            val unlock2 = obj.optInt("affix2UnlockLevel", ChaosJewelryAffixInstance.AFFIX_2_MIN_UNLOCK_LEVEL)
+            if (unlock1 !in ChaosJewelryAffixInstance.AFFIX_1_MIN_UNLOCK_LEVEL..ChaosJewelryAffixInstance.AFFIX_1_MAX_UNLOCK_LEVEL) continue
+            if (unlock2 !in ChaosJewelryAffixInstance.AFFIX_2_MIN_UNLOCK_LEVEL..ChaosJewelryAffixInstance.AFFIX_2_MAX_UNLOCK_LEVEL) continue
+            val level = obj.optInt("level", ChaosJewelryItem.MIN_LEVEL)
+              .coerceIn(ChaosJewelryItem.MIN_LEVEL, ChaosJewelryItem.MAX_LEVEL)
+            val itemName = obj.optString("name", "").ifBlank { "${rarity.displayName} ${alignment.colorName} ${type.displayName}" }
+            val candidate = ChaosJewelryItem(
+              id = id,
+              type = type,
+              name = itemName,
+              rarity = rarity,
+              emeraldAlignment = alignment,
+              chaosMoveId = moveId,
+              level = level,
+              maxLevel = ChaosJewelryItem.MAX_LEVEL,
+              affix1 = ChaosJewelryAffixInstance(slotIndex = 1, affixId = affix1Id, unlockLevel = unlock1),
+              affix2 = ChaosJewelryAffixInstance(slotIndex = 2, affixId = affix2Id, unlockLevel = unlock2),
+              acquisitionSource = obj.optString("acquisitionSource", "Chaos Discovery").ifBlank { "Chaos Discovery" },
+              createdEpochMillis = obj.optLong("createdEpochMillis", 0L).coerceAtLeast(0L),
+              isEnemyOnly = false,
+              rerollCount = obj.optInt("rerollCount", 0).coerceAtLeast(0),
+            )
+            if (ChaosJewelryGenerator.validateItem(candidate).isEmpty()) {
+              add(candidate)
+            }
+          }
+        }
+      }
+
+      val okObj = root.optJSONObject("oldKingdomRewardState")
+      val decodedOldKingdom = if (okObj != null) {
+        val rewardId = if (okObj.isNull("firstClearRewardItemId")) null else okObj.optString("firstClearRewardItemId", "").takeIf { it.isNotBlank() }
+        val txId = if (okObj.isNull("rewardClaimTransactionId")) null else okObj.optString("rewardClaimTransactionId", "").takeIf { it.isNotBlank() }
+        OldKingdomTempleRewardState(
+          isFirstClearClaimed = okObj.optBoolean("isFirstClearClaimed", false),
+          firstClearClaimedEpochMillis = okObj.optLong("firstClearClaimedEpochMillis", 0L).coerceAtLeast(0L),
+          firstClearRewardItemId = rewardId,
+          rewardClaimTransactionId = txId,
+        )
+      } else {
+        OldKingdomTempleRewardState()
+      }
+
       PersistentMobiusState(
         version = root.optInt("version", PersistentMobiusState.CURRENT_SCHEMA_VERSION).coerceAtLeast(1),
         goldRings = root.optLong("goldRings", 0L).coerceIn(0L, 999_999_999L).toInt(),
@@ -356,6 +457,8 @@ object MobiusPersistenceCodec {
         completedAreaIds = readStringSet("completedAreaIds"),
         unlockedSubZoneIds = readStringSet("unlockedSubZoneIds"),
         completedSubZoneIds = readStringSet("completedSubZoneIds"),
+        chaosJewelryInventory = decodedJewelry,
+        oldKingdomRewardState = decodedOldKingdom,
       )
     } catch (_: Throwable) {
       null
@@ -363,15 +466,19 @@ object MobiusPersistenceCodec {
   }
 
   /**
-   * Validates persisted inventory & equipment mappings against the authoritative catalog so
-   * stale/unknown item IDs, unowned equips, or duplicate single-instance assignments recover cleanly.
+   * Validates persisted inventory & equipment mappings against the authoritative catalog AND
+   * player-owned individual [ChaosJewelryItem] instances so stale/unknown item IDs, unowned equips,
+   * or duplicate single-instance assignments recover cleanly.
    */
   fun sanitizeEquipmentAssignments(
     rawHeldInventory: Map<String, Int>,
     rawEquippedByCharacter: Map<String, String>,
     catalogById: Map<String, HeldEquipmentItem>,
     validCharacterIds: Set<String>,
+    ownedJewelry: List<ChaosJewelryItem> = emptyList(),
   ): Pair<Map<String, Int>, Map<String, String>> {
+    val jewelryById = ownedJewelry.filterNot { it.isEnemyOnly }.associateBy { it.id }
+
     val sanitizedHeld = rawHeldInventory.mapNotNull { (itemId, qty) ->
       val item = catalogById[itemId]
       if (item != null && !item.isConsumable && qty > 0) {
@@ -386,6 +493,15 @@ object MobiusPersistenceCodec {
     val sanitizedEquipped = linkedMapOf<String, String>()
     rawEquippedByCharacter.forEach { (charId, itemId) ->
       if (charId !in validCharacterIds) return@forEach
+      val ownedJewelryItem = jewelryById[itemId]
+      if (ownedJewelryItem != null) {
+        val usedQty = usageCounts[itemId] ?: 0
+        if (usedQty < 1) {
+          sanitizedEquipped[charId] = itemId
+          usageCounts[itemId] = 1
+        }
+        return@forEach
+      }
       val item = catalogById[itemId] ?: return@forEach
       if (item.isConsumable) return@forEach
       val ownedQty = sanitizedHeld[itemId] ?: 0

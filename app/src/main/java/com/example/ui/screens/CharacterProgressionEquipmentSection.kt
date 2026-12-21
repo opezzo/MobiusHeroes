@@ -183,9 +183,11 @@ internal fun ProgressionHeldEquipmentSection(
   theme: CharacterVisualTheme,
   onEquipItem: (String) -> Unit,
   onUnequipItem: () -> Unit,
+  onLevelUpChaosJewelry: (String) -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
   val equippedItem = state.equippedHeldItemFor(hero.id)
+  val equippedJewelryBonuses = state.resolvedJewelryBonusesFor(hero.id)
   val activeInteraction = state.activeEmeraldInteractionFor(hero.id)
   val slotAccent = equippedItem?.emeraldColor?.let { readableAccentOnWhite(it.accentColorHex) }
     ?: theme.primaryAccent
@@ -306,6 +308,13 @@ internal fun ProgressionHeldEquipmentSection(
             modifier = Modifier.testTag("held_interaction_banner_${hero.id}"),
           )
         }
+        if (equippedJewelryBonuses != null) {
+          EquippedChaosJewelrySlotDetails(
+            bonuses = equippedJewelryBonuses,
+            heroName = hero.displayName,
+            accent = slotAccent,
+          )
+        }
         OutlinedButton(
           onClick = onUnequipItem,
           shape = RoundedCornerShape(14.dp),
@@ -326,6 +335,15 @@ internal fun ProgressionHeldEquipmentSection(
         )
       }
     }
+
+    // Owned Chaos Jewelry (shares the single held-equipment slot above)
+    ChaosJewelryVaultSection(
+      hero = hero,
+      state = state,
+      theme = theme,
+      onEquipItem = onEquipItem,
+      onLevelUpJewelry = onLevelUpChaosJewelry,
+    )
 
     // Physical Chaos Emeralds & Held Equipment Vault
     Text(
